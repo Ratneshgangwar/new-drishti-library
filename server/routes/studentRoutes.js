@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -7,76 +8,37 @@ const {
   updateProfilePhoto,
 } = require("../controllers/studentController");
 
-const authMiddleware =
-  require("../middleware/authMiddleware");
+const authMiddleware = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
-const upload =
-  require("../middleware/uploadMiddleware");
+const router = express.Router();
 
-const router =
-  express.Router();
-
-/*
- * =====================================================
- * REGISTER
- * =====================================================
- *
- * IMPORTANT:
- * Registration needs TWO files.
- *
- * photo
- * aadhaarDocument
- */
-
+// REGISTER STUDENT
 router.post(
   "/register",
   upload.fields([
-    {
-      name: "photo",
-      maxCount: 1,
-    },
-    {
-      name: "aadhaarDocument",
-      maxCount: 1,
-    },
+    { name: "photo", maxCount: 1 },
+    { name: "aadhaarDocument", maxCount: 1 },
   ]),
-  registerStudent,
+  registerStudent
 );
 
-/*
- * =====================================================
- * LOGIN
- * =====================================================
- */
+// LOGIN STUDENT
+router.post("/login", loginStudent);
 
-router.post(
-  "/login",
-  loginStudent,
-);
-
-/*
- * =====================================================
- * PROFILE
- * =====================================================
- */
-
+// GET STUDENT PROFILE
 router.get(
   "/profile",
   authMiddleware,
-  getStudentProfile,
+  getStudentProfile
 );
 
-/*
- * =====================================================
- * UPDATE PROFILE PHOTO
- * =====================================================
- */
-
+// UPDATE PROFILE PHOTO
 router.put(
   "/profile/photo",
   authMiddleware,
   upload.single("photo"),
-  updateProfilePhoto,
+  updateProfilePhoto
 );
 
 module.exports = router;

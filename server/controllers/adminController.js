@@ -1,98 +1,90 @@
 const mongoose = require("mongoose");
+const Student = require("../models/Student");
+const Seat = require("../models/Seat");
+const SeatRequest = require("../models/SeatRequest");
 
-const Student =
-  require("../models/Student");
+const { comparePassword, generateToken } = require("../utils/auth");
 
-const Seat =
-  require("../models/Seat");
+const { getR2SignedUrl, isR2Key } = require("../utils/r2Storage");
 
-const SeatRequest =
-  require("../models/SeatRequest");
+const statuses = ["pending", "active", "blocked", "inactive"];
+const seatFields = "seatNumber seatType status section floor";
 
-const {
-  comparePassword,
-  generateToken,
-} = require("../utils/auth");
+function fail(res, status, message) {
+  return res.status(status).json({ success: false, message });
+}
 
-/*
- * =====================================================
- * ADMIN LOGIN
- * =====================================================
- */
+function validId(id) {
+  return (
+    typeof id === "string" &&
+    /^[0-9a-f]{24}$/i.test(id) &&
+    mongoose.Types.ObjectId.isValid(id)
+  );
+}
 
-const loginAdmin = async (req, res) => {
+function serverError(res, error, message) {
+  console.error(message, error.name, error.code);
+  return fail(res, 500, message);
+}
+
+async function fileUrl(file) {
+  if (isR2Key(file?.publicId)) {
+    return getR2SignedUrl(file.publicId);
+  }
+
+  return file?.url || "";
+}
+
+async function summary(student) {
+  return {
+    ...student,
+    photo: {
+      url: await fileUrl(student.photo),
+      publicId: "",
+    },
+    aadhaarDocument: {
+      verified: Boolean(student.aadhaarDocument?.verified),
+    },
+  };
+}
+
+// ADMIN LOGIN
+async function loginAdmin(req, res) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required.",
-      });
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
+      return fail(res, 400, "Email and password are required.");
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
     const admin = await Student.findOne({
-      email: normalizedEmail,
+      email: email.trim().toLowerCase(),
       role: "admin",
     }).select("+password");
 
-    if (!admin) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid admin email or password.",
-      });
+    if (
+      !admin?.password ||
+      !(await comparePassword(password, admin.password))
+    ) {
+      return fail(res, 401, "Invalid admin email or password.");
     }
 
-    if (!admin.password) {
-      console.error(
-        "ADMIN LOGIN ERROR: Password hash missing:",
-        admin.email
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Password data is missing for this admin account.",
-      });
-    }
-
-    if (admin.accountStatus === "blocked") {
-      return res.status(403).json({
-        success: false,
-        message: "Admin account is blocked.",
-      });
-    }
-
-    if (admin.accountStatus === "inactive") {
-      return res.status(403).json({
-        success: false,
-        message: "Admin account is inactive.",
-      });
-    }
-
-    const isPasswordValid = await comparePassword(
-      password,
-      admin.password
-    );
-
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid admin email or password.",
-      });
+    if (["blocked", "inactive"].includes(admin.accountStatus)) {
+      return fail(res, 403, "Admin account is " + admin.accountStatus + ".");
     }
 
     admin.lastLogin = new Date();
     await admin.save();
 
-    const token = generateToken(admin);
-
-    return res.status(200).json({
+    return res.json({
       success: true,
       message: "Admin login successful.",
-      token,
+      token: generateToken(admin),
       admin: {
         _id: admin._id,
         studentId: admin.studentId,
@@ -105,677 +97,274 @@ const loginAdmin = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login Admin Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Server error during admin login.",
-    });
+    return serverError(res, error, "Server error during admin login.");
   }
-};
-/*
- * =====================================================
- * ADMIN PROFILE
- * =====================================================
- */
+}
 
-const getAdminProfile =
-  async (req, res) => {
-    try {
-      const admin =
-        await Student.findById(
-          req.user.id,
-        )
-          .select("-password")
-          .lean();
+// ADMIN PROFILE
+async function getAdminProfile(req, res) {
+  try {
+    const admin = await Student.findOne({
+      _id: req.user.id,
+      role: "admin",
+    })
+      .select("-password")
+      .lean();
 
-      if (
-        !admin ||
-        admin.role !== "admin"
-      ) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Admin not found.",
-        });
-      }
-
-      return res.status(200).json({
-        success: true,
-        admin,
-      });
-    } catch (error) {
-      console.error(
-        "Admin Profile Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Unable to fetch admin profile.",
-        error: error.message,
-      });
+    if (!admin) {
+      return fail(res, 404, "Admin not found.");
     }
-  };
 
-/*
- * =====================================================
- * DASHBOARD STATS
- * =====================================================
- */
+    return res.json({
+      success: true,
+      admin: await summary(admin),
+    });
+  } catch (error) {
+    return serverError(res, error, "Unable to fetch admin profile.");
+  }
+}
 
-const getDashboardStats =
-  async (req, res) => {
-    try {
-      const [
-        totalStudents,
-        pendingStudents,
-        activeStudents,
-        blockedStudents,
-        inactiveStudents,
-        totalSeats,
-        availableSeats,
-        occupiedSeats,
-        reservedSeats,
-        blockedSeats,
-        totalSeatRequests,
-        pendingSeatRequests,
-        approvedSeatRequests,
-        rejectedSeatRequests,
-        cancelledSeatRequests,
-      ] = await Promise.all([
-        Student.countDocuments({
-          role: "student",
-        }),
+async function statusCounts(model, base, field, values) {
+  const [total, ...counts] = await Promise.all([
+    model.countDocuments(base),
+    ...values.map((value) => model.countDocuments({ ...base, [field]: value })),
+  ]);
 
-        Student.countDocuments({
-          role: "student",
-          accountStatus:
-            "pending",
-        }),
+  const result = { total };
 
-        Student.countDocuments({
-          role: "student",
-          accountStatus:
-            "active",
-        }),
+  values.forEach((value, index) => {
+    result[value.toLowerCase()] = counts[index];
+  });
 
-        Student.countDocuments({
-          role: "student",
-          accountStatus:
-            "blocked",
-        }),
+  return result;
+}
 
-        Student.countDocuments({
-          role: "student",
-          accountStatus:
-            "inactive",
-        }),
+// DASHBOARD STATS
+async function getDashboardStats(req, res) {
+  try {
+    const [students, seats, seatRequests, recent, recentSeatRequests] =
+      await Promise.all([
+        statusCounts(Student, { role: "student" }, "accountStatus", statuses),
 
-        Seat.countDocuments(),
+        statusCounts(Seat, {}, "status", [
+          "AVAILABLE",
+          "OCCUPIED",
+          "RESERVED",
+          "BLOCKED",
+        ]),
 
-        Seat.countDocuments({
-          status: "AVAILABLE",
-        }),
+        statusCounts(SeatRequest, {}, "status", [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "CANCELLED",
+        ]),
 
-        Seat.countDocuments({
-          status: "OCCUPIED",
-        }),
+        Student.find({ role: "student" })
+          .select("-password")
+          .populate("seat", "seatNumber seatType status")
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean(),
 
-        Seat.countDocuments({
-          status: "RESERVED",
-        }),
-
-        Seat.countDocuments({
-          status: "BLOCKED",
-        }),
-
-        SeatRequest.countDocuments(),
-
-        SeatRequest.countDocuments({
-          status: "PENDING",
-        }),
-
-        SeatRequest.countDocuments({
-          status: "APPROVED",
-        }),
-
-        SeatRequest.countDocuments({
-          status: "REJECTED",
-        }),
-
-        SeatRequest.countDocuments({
-          status: "CANCELLED",
-        }),
+        SeatRequest.find()
+          .populate("student", "studentId fullName email mobile accountStatus")
+          .populate("seat", "seatNumber seatType status")
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean(),
       ]);
 
-      const recentStudents =
-        await Student.find({
-          role: "student",
-        })
-          .select("-password")
-          .populate(
-            "seat",
-            "seatNumber seatType status",
-          )
-          .sort({
-            createdAt: -1,
-          })
-          .limit(5)
-          .lean();
+    return res.json({
+      success: true,
+      students,
+      seats,
+      seatRequests,
+      recentStudents: await Promise.all(recent.map(summary)),
+      recentSeatRequests,
+    });
+  } catch (error) {
+    return serverError(
+      res,
+      error,
+      "Server error while fetching dashboard statistics.",
+    );
+  }
+}
 
-      const recentSeatRequests =
-        await SeatRequest.find()
-          .populate(
-            "student",
-            "studentId fullName email mobile accountStatus",
-          )
-          .populate(
-            "seat",
-            "seatNumber seatType status",
-          )
-          .sort({
-            createdAt: -1,
-          })
-          .limit(5)
-          .lean();
+// GET ALL STUDENTS
+async function getAllStudents(req, res) {
+  try {
+    const { status, search } = req.query;
+    const filter = { role: "student" };
 
-      return res.status(200).json({
-        success: true,
-
-        students: {
-          total: totalStudents,
-          pending:
-            pendingStudents,
-          active:
-            activeStudents,
-          blocked:
-            blockedStudents,
-          inactive:
-            inactiveStudents,
-        },
-
-        seats: {
-          total: totalSeats,
-          available:
-            availableSeats,
-          occupied:
-            occupiedSeats,
-          reserved:
-            reservedSeats,
-          blocked:
-            blockedSeats,
-        },
-
-        seatRequests: {
-          total:
-            totalSeatRequests,
-          pending:
-            pendingSeatRequests,
-          approved:
-            approvedSeatRequests,
-          rejected:
-            rejectedSeatRequests,
-          cancelled:
-            cancelledSeatRequests,
-        },
-
-        recentStudents,
-        recentSeatRequests,
-      });
-    } catch (error) {
-      console.error(
-        "Get Dashboard Stats Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Server error while fetching dashboard statistics.",
-        error: error.message,
-      });
+    if (typeof status === "string" && statuses.includes(status.toLowerCase())) {
+      filter.accountStatus = status.toLowerCase();
     }
-  };
 
-/*
- * =====================================================
- * GET ALL STUDENTS
- * =====================================================
- */
+    if (typeof search === "string" && search.trim()) {
+      const literal = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const getAllStudents =
-  async (req, res) => {
-    try {
-      const {
-        status,
-        search,
-      } = req.query;
-
-      const filter = {
-        role: "student",
-      };
-
-      if (
-        status &&
-        [
-          "pending",
-          "active",
-          "blocked",
-          "inactive",
-        ].includes(
-          status.toLowerCase(),
-        )
-      ) {
-        filter.accountStatus =
-          status.toLowerCase();
-      }
-
-      if (
-        search &&
-        search.trim()
-      ) {
-        const searchValue =
-          search.trim();
-
-        filter.$or = [
-          {
-            fullName: {
-              $regex:
-                searchValue,
-              $options: "i",
-            },
-          },
-          {
-            studentId: {
-              $regex:
-                searchValue,
-              $options: "i",
-            },
-          },
-          {
-            email: {
-              $regex:
-                searchValue,
-              $options: "i",
-            },
-          },
-          {
-            mobile: {
-              $regex:
-                searchValue,
-              $options: "i",
-            },
-          },
-        ];
-      }
-
-      const students =
-        await Student.find(filter)
-          .select("-password")
-          .populate(
-            "seat",
-            "seatNumber seatType status section floor",
-          )
-          .sort({
-            createdAt: -1,
-          })
-          .lean();
-
-      return res.status(200).json({
-        success: true,
-        count:
-          students.length,
-        students,
-      });
-    } catch (error) {
-      console.error(
-        "Get All Students Error:",
-        error,
+      filter.$or = ["fullName", "studentId", "email", "mobile"].map(
+        (field) => ({
+          [field]: { $regex: literal, $options: "i" },
+        }),
       );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Server error while fetching students.",
-        error: error.message,
-      });
     }
-  };
 
-/*
- * =====================================================
- * GET SINGLE STUDENT
- * =====================================================
- *
- * Admin can see:
- *
- * - Full name
- * - Student ID
- * - Mobile
- * - Email
- * - Father
- * - Mother
- * - Address
- * - Course
- * - Profile photo
- * - Aadhaar document
- * - Aadhaar verification
- * - Seat
- * - Seat type
- * - Seat status
- * - Section
- * - Floor
- * - Seat requests
- * - Account status
- * - Login information
- */
+    const rows = await Student.find(filter)
+      .select("-password")
+      .populate("seat", seatFields)
+      .sort({ createdAt: -1 })
+      .lean();
 
-const getStudentById =
-  async (req, res) => {
-    try {
-      const { id } =
-        req.params;
+    const students = await Promise.all(rows.map(summary));
 
-      if (
-        !mongoose.Types.ObjectId.isValid(
-          id,
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Invalid student ID.",
-        });
-      }
+    return res.json({
+      success: true,
+      count: students.length,
+      students,
+    });
+  } catch (error) {
+    return serverError(res, error, "Server error while fetching students.");
+  }
+}
 
-      const student =
-        await Student.findOne({
-          _id: id,
-          role: "student",
-        })
-          .select("-password")
-          .populate(
-            "seat",
-            "seatNumber seatType status section floor blockedReason reservedFor notes",
-          )
-          .lean();
+// GET SINGLE STUDENT — ADMIN DETAIL VIEW
+async function getStudentById(req, res) {
+  try {
+    const { id } = req.params;
 
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Student not found.",
-        });
-      }
-
-      const seatRequests =
-        await SeatRequest.find({
-          student:
-            student._id,
-        })
-          .populate(
-            "seat",
-            "seatNumber seatType status section floor",
-          )
-          .populate(
-            "reviewedBy",
-            "studentId fullName email",
-          )
-          .sort({
-            createdAt: -1,
-          })
-          .lean();
-
-      return res.status(200).json({
-        success: true,
-
-        student: {
-          ...student,
-
-          /*
-           * Never return password.
-           * Aadhaar number is not stored.
-           */
-
-          photo: {
-            url:
-              student.photo
-                ?.url || "",
-            publicId:
-              student.photo
-                ?.publicId || "",
-          },
-
-          aadhaarDocument: {
-            url:
-              student
-                .aadhaarDocument
-                ?.url || "",
-
-            publicId:
-              student
-                .aadhaarDocument
-                ?.publicId || "",
-
-            verified:
-              student
-                .aadhaarDocument
-                ?.verified ||
-              false,
-          },
-
-          seat:
-            student.seat || null,
-        },
-
-        seatRequests,
-      });
-    } catch (error) {
-      console.error(
-        "Get Student By ID Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Server error while fetching student.",
-        error: error.message,
-      });
+    if (!validId(id)) {
+      return fail(res, 400, "Invalid student ID.");
     }
-  };
 
-/*
- * =====================================================
- * UPDATE STUDENT STATUS
- * =====================================================
- */
+    const student = await Student.findOne({
+      _id: id,
+      role: "student",
+    })
+      .select("-password")
+      .populate("seat", seatFields + " blockedReason reservedFor notes")
+      .lean();
 
-const updateStudentStatus =
-  async (req, res) => {
-    try {
-      const { id } =
-        req.params;
-
-      const {
-        accountStatus,
-      } = req.body;
-
-      if (
-        !mongoose.Types.ObjectId.isValid(
-          id,
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Invalid student ID.",
-        });
-      }
-
-      const allowedStatuses = [
-        "pending",
-        "active",
-        "blocked",
-        "inactive",
-      ];
-
-      if (
-        !allowedStatuses.includes(
-          accountStatus,
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Invalid account status.",
-        });
-      }
-
-      const student =
-        await Student.findOne({
-          _id: id,
-          role: "student",
-        });
-
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Student not found.",
-        });
-      }
-
-      student.accountStatus =
-        accountStatus;
-
-      await student.save();
-
-      return res.status(200).json({
-        success: true,
-        message:
-          "Student status updated successfully.",
-        student,
-      });
-    } catch (error) {
-      console.error(
-        "Update Student Status Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Unable to update student status.",
-        error: error.message,
-      });
+    if (!student) {
+      return fail(res, 404, "Student not found.");
     }
-  };
 
-/*
- * =====================================================
- * VERIFY AADHAAR DOCUMENT
- * =====================================================
- */
+    const [view, aadhaarUrl, seatRequests] = await Promise.all([
+      summary(student),
+      fileUrl(student.aadhaarDocument),
+      SeatRequest.find({ student: student._id })
+        .populate("seat", seatFields)
+        .populate("reviewedBy", "studentId fullName email")
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
 
-const verifyStudentAadhaar =
-  async (req, res) => {
-    try {
-      const { id } =
-        req.params;
+    view.aadhaarDocument.url = aadhaarUrl;
+    view.seat = student.seat || null;
 
-      const { verified } =
-        req.body;
+    res.set("Cache-Control", "private, no-store");
 
-      if (
-        !mongoose.Types.ObjectId.isValid(
-          id,
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Invalid student ID.",
-        });
-      }
+    return res.json({
+      success: true,
+      student: view,
+      seatRequests,
+    });
+  } catch (error) {
+    return serverError(res, error, "Server error while fetching student.");
+  }
+}
 
-      if (
-        typeof verified !==
-        "boolean"
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "verified must be true or false.",
-        });
-      }
+// UPDATE STUDENT STATUS
+async function updateStudentStatus(req, res) {
+  try {
+    const { id } = req.params;
+    const { accountStatus } = req.body;
 
-      const student =
-        await Student.findOne({
-          _id: id,
-          role: "student",
-        });
-
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Student not found.",
-        });
-      }
-
-      if (
-        !student.aadhaarDocument
-          ?.url
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Student has not uploaded an Aadhaar document.",
-        });
-      }
-
-      student.aadhaarDocument.verified =
-        verified;
-
-      await student.save();
-
-      return res.status(200).json({
-        success: true,
-
-        message: verified
-          ? "Aadhaar verified successfully."
-          : "Aadhaar verification removed.",
-
-        student: {
-          id: student._id,
-
-          studentId:
-            student.studentId,
-
-          fullName:
-            student.fullName,
-
-          aadhaarDocument:
-            student.aadhaarDocument,
-        },
-      });
-    } catch (error) {
-      console.error(
-        "Verify Aadhaar Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Server error while updating Aadhaar verification.",
-        error: error.message,
-      });
+    if (!validId(id)) {
+      return fail(res, 400, "Invalid student ID.");
     }
-  };
+
+    if (!statuses.includes(accountStatus)) {
+      return fail(res, 400, "Invalid account status.");
+    }
+
+    const student = await Student.findOneAndUpdate(
+      { _id: id, role: "student" },
+      { $set: { accountStatus } },
+      { new: true, runValidators: true },
+    )
+      .select("-password")
+      .lean();
+
+    if (!student) {
+      return fail(res, 404, "Student not found.");
+    }
+
+    return res.json({
+      success: true,
+      message: "Student status updated successfully.",
+      student: await summary(student),
+    });
+  } catch (error) {
+    return serverError(res, error, "Unable to update student status.");
+  }
+}
+
+// VERIFY AADHAAR DOCUMENT
+async function verifyStudentAadhaar(req, res) {
+  try {
+    const { id } = req.params;
+    const { verified } = req.body;
+
+    if (!validId(id)) {
+      return fail(res, 400, "Invalid student ID.");
+    }
+
+    if (typeof verified !== "boolean") {
+      return fail(res, 400, "verified must be true or false.");
+    }
+
+    const student = await Student.findOne({
+      _id: id,
+      role: "student",
+    });
+
+    if (!student) {
+      return fail(res, 404, "Student not found.");
+    }
+
+    if (
+      !student.aadhaarDocument?.url &&
+      !isR2Key(student.aadhaarDocument?.publicId)
+    ) {
+      return fail(res, 400, "Student has not uploaded an Aadhaar document.");
+    }
+
+    student.aadhaarDocument.verified = verified;
+    await student.save();
+
+    return res.json({
+      success: true,
+      message: verified
+        ? "Aadhaar verified successfully."
+        : "Aadhaar verification removed.",
+      student: {
+        id: student._id,
+        studentId: student.studentId,
+        fullName: student.fullName,
+        aadhaarDocument: { verified },
+      },
+    });
+  } catch (error) {
+    return serverError(
+      res,
+      error,
+      "Server error while updating Aadhaar verification.",
+    );
+  }
+}
 
 module.exports = {
   loginAdmin,

@@ -1,4 +1,6 @@
+const mongoose = require("mongoose");
 const Student = require("../models/Student");
+const Seat = require("../models/Seat");
 
 const {
   hashPassword,
@@ -6,830 +8,419 @@ const {
   generateToken,
 } = require("../utils/auth");
 
-/*
- * =====================================================
- * GENERATE STUDENT ID
- * =====================================================
- */
+const {
+  uploadToR2,
+  getR2SignedUrl,
+  deleteR2Object,
+  isR2Key,
+} = require("../utils/r2Storage");
 
-const generateStudentId =
-  async () => {
-    const count =
-      await Student.countDocuments();
+const Counter =
+  mongoose.models.StudentIdCounter ||
+  mongoose.model(
+    "StudentIdCounter",
+    new mongoose.Schema({
+      _id: String,
+      value: Number,
+    }),
+  );
 
-    return `LIB${String(
-      count + 1,
-    ).padStart(5, "0")}`;
-  };
+async function nextStudentId() {
+  const filter = { _id: "studentId" };
 
-/*
- * =====================================================
- * REGISTER STUDENT
- * =====================================================
- */
+  let counter = await Counter.findOneAndUpdate(
+    filter,
+    { $inc: { value: 1 } },
+    { new: true },
+  );
 
-const registerStudent =
-  async (req, res) => {
-    try {
-      console.log(
-        "REGISTER BODY:",
-        req.body,
-      );
-
-      console.log(
-        "REGISTER FILES:",
-        req.files,
-      );
-
-      const {
-        fullName,
-        mobile,
-        email,
-        password,
-        fatherName,
-        motherName,
-        address,
-        course,
-      } = req.body;
-
-      /*
-       * -----------------------------------------------
-       * FILES
-       * -----------------------------------------------
-       */
-
-      const photoFile =
-        req.files?.photo?.[0] ||
-        null;
-
-      const aadhaarFile =
-        req.files?.aadhaarDocument?.[0] ||
-        null;
-
-      /*
-       * -----------------------------------------------
-       * REQUIRED FIELDS
-       * -----------------------------------------------
-       */
-
-      if (
-        !fullName?.trim() ||
-        !mobile?.trim() ||
-        !email?.trim() ||
-        !password ||
-        !fatherName?.trim() ||
-        !address?.trim()
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Please fill all required fields.",
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * PROFILE PHOTO
-       * -----------------------------------------------
-       */
-
-      if (!photoFile) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Profile photo is required. Please upload your photo.",
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * AADHAAR DOCUMENT
-       * -----------------------------------------------
-       */
-
-      if (!aadhaarFile) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Aadhaar document is required. Please upload your Aadhaar card.",
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * PASSWORD
-       * -----------------------------------------------
-       */
-
-      if (password.length < 6) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Password must be at least 6 characters.",
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * MOBILE
-       * -----------------------------------------------
-       */
-
-      const cleanMobile =
-        mobile.trim();
-
-      if (
-        !/^[0-9]{10}$/.test(
-          cleanMobile,
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Mobile number must contain exactly 10 digits.",
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * EMAIL
-       * -----------------------------------------------
-       */
-
-      const cleanEmail =
-        email
-          .trim()
-          .toLowerCase();
-
-      /*
-       * -----------------------------------------------
-       * CHECK EXISTING STUDENT
-       * -----------------------------------------------
-       */
-
-      const existingStudent =
-        await Student.findOne({
-          $or: [
-            {
-              email: cleanEmail,
+  if (!counter) {
+    // Initialize from the highest existing LIB number on first use.
+    const [last] = await Student.aggregate([
+      { $match: { studentId: /^LIB[0-9]+$/ } },
+      {
+        $project: {
+          number: {
+            $toLong: {
+              $substrBytes: [
+                "$studentId",
+                3,
+                { $subtract: [{ $strLenBytes: "$studentId" }, 3] },
+              ],
             },
-            {
-              mobile: cleanMobile,
-            },
-          ],
-        });
-
-      if (existingStudent) {
-        let message =
-          "Student already exists.";
-
-        if (
-          existingStudent.email ===
-          cleanEmail
-        ) {
-          message =
-            "Student with this email already exists.";
-        } else if (
-          existingStudent.mobile ===
-          cleanMobile
-        ) {
-          message =
-            "Student with this mobile number already exists.";
-        }
-
-        return res.status(409).json({
-          success: false,
-          message,
-        });
-      }
-
-      /*
-       * -----------------------------------------------
-       * PASSWORD HASH
-       * -----------------------------------------------
-       */
-
-      const hashedPassword =
-        await hashPassword(
-          password,
-        );
-
-      /*
-       * -----------------------------------------------
-       * STUDENT ID
-       * -----------------------------------------------
-       */
-
-      const studentId =
-        await generateStudentId();
-
-      /*
-       * -----------------------------------------------
-       * FILE URL
-       * -----------------------------------------------
-       */
-
-      const baseUrl =
-        `${req.protocol}://${req.get(
-          "host",
-        )}`;
-
-      const photoUrl =
-        `${baseUrl}/uploads/${photoFile.filename}`;
-
-      const aadhaarUrl =
-        `${baseUrl}/uploads/${aadhaarFile.filename}`;
-
-      /*
-       * -----------------------------------------------
-       * CREATE STUDENT
-       * -----------------------------------------------
-       */
-
-      const student =
-        await Student.create({
-          studentId,
-
-          fullName:
-            fullName.trim(),
-
-          mobile:
-            cleanMobile,
-
-          email:
-            cleanEmail,
-
-          password:
-            hashedPassword,
-
-          fatherName:
-            fatherName.trim(),
-
-          motherName:
-            motherName
-              ? motherName.trim()
-              : "",
-
-          address:
-            address.trim(),
-
-          course:
-            course
-              ? course.trim()
-              : "",
-
-          /*
-           * PROFILE PHOTO
-           */
-
-          photo: {
-            url: photoUrl,
-            publicId:
-              photoFile.filename,
           },
-
-          /*
-           * AADHAAR DOCUMENT ONLY
-           *
-           * Aadhaar number is NOT stored.
-           */
-
-          aadhaarDocument: {
-            url: aadhaarUrl,
-            publicId:
-              aadhaarFile.filename,
-            verified: false,
-          },
-
-          role: "student",
-
-          accountStatus:
-            "pending",
-        });
-
-      /*
-       * -----------------------------------------------
-       * TOKEN
-       * -----------------------------------------------
-       */
-
-      const token =
-        generateToken(student);
-
-      /*
-       * -----------------------------------------------
-       * RESPONSE
-       * -----------------------------------------------
-       */
-
-      return res.status(201).json({
-        success: true,
-
-        message:
-          "Student registered successfully.",
-
-        token,
-
-        student: {
-          id: student._id,
-
-          studentId:
-            student.studentId,
-
-          fullName:
-            student.fullName,
-
-          email:
-            student.email,
-
-          mobile:
-            student.mobile,
-
-          fatherName:
-            student.fatherName,
-
-          motherName:
-            student.motherName,
-
-          address:
-            student.address,
-
-          course:
-            student.course,
-
-          photo:
-            student.photo,
-
-          aadhaarDocument: {
-            url:
-              student
-                .aadhaarDocument
-                ?.url || "",
-
-            verified:
-              student
-                .aadhaarDocument
-                ?.verified ||
-              false,
-          },
-
-          role:
-            student.role,
-
-          accountStatus:
-            student.accountStatus,
         },
-      });
-    } catch (error) {
-      console.error(
-        "Register Student Error:",
-        error,
+      },
+      { $sort: { number: -1 } },
+      { $limit: 1 },
+    ]);
+
+    try {
+      await Counter.updateOne(
+        filter,
+        { $setOnInsert: { value: Number(last?.number || 0) } },
+        { upsert: true },
       );
-
-      if (
-        error.code === 11000
-      ) {
-        return res.status(409).json({
-          success: false,
-          message:
-            "A student with this information already exists.",
-        });
-      }
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Server error during registration.",
-        error: error.message,
-      });
+    } catch (error) {
+      // Another registration may have initialized the counter first.
+      if (error.code !== 11000) throw error;
     }
+
+    counter = await Counter.findOneAndUpdate(
+      filter,
+      { $inc: { value: 1 } },
+      { new: true },
+    );
+  }
+
+  return "LIB" + String(counter.value).padStart(5, "0");
+}
+
+function clean(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function fail(res, status, message) {
+  return res.status(status).json({ success: false, message });
+}
+
+async function photoResponse(photo) {
+  let url = photo?.url || "";
+
+  if (isR2Key(photo?.publicId)) {
+    try {
+      url = await getR2SignedUrl(photo.publicId);
+    } catch (error) {
+      console.error("Photo signing failed", error.name);
+    }
+  }
+
+  return { url, publicId: "" };
+}
+
+async function studentSummary(student) {
+  return {
+    id: student._id,
+    studentId: student.studentId,
+    fullName: student.fullName,
+    email: student.email,
+    mobile: student.mobile,
+    fatherName: student.fatherName,
+    motherName: student.motherName,
+    address: student.address,
+    course: student.course,
+    photo: await photoResponse(student.photo),
+    aadhaarDocument: {
+      url: "",
+      verified: Boolean(student.aadhaarDocument?.verified),
+    },
+    role: student.role,
+    accountStatus: student.accountStatus,
   };
+}
 
-/*
- * =====================================================
- * LOGIN STUDENT
- * =====================================================
- */
+async function removeObject(key) {
+  if (!isR2Key(key)) return;
 
-const loginStudent = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    await deleteR2Object(key);
+  } catch (error) {
+    console.error("R2 cleanup failed", error.name, error.$metadata?.requestId);
+  }
+}
 
-    /* ================================
-       VALIDATION
-    ================================= */
+function definiteWriteRejection(error) {
+  return (
+    error.code === 11000 ||
+    error.code === 121 ||
+    error.name === "ValidationError"
+  );
+}
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required.",
-      });
+// REGISTER STUDENT
+async function registerStudent(req, res) {
+  let photoKey;
+  let aadhaarKey;
+  let writeAttempted = false;
+  let saved = false;
+
+  try {
+    const { password } = req.body;
+    const fullName = clean(req.body.fullName);
+    const mobile = clean(req.body.mobile);
+    const email = clean(req.body.email).toLowerCase();
+    const fatherName = clean(req.body.fatherName);
+    const address = clean(req.body.address);
+
+    const photo = req.files?.photo?.[0];
+    const aadhaar = req.files?.aadhaarDocument?.[0];
+
+    if (
+      !fullName ||
+      !mobile ||
+      !email ||
+      typeof password !== "string" ||
+      !fatherName ||
+      !address
+    ) {
+      return fail(res, 400, "Please fill all required fields.");
     }
 
-    const normalizedEmail = email
-      .trim()
-      .toLowerCase();
+    if (!photo || !aadhaar) {
+      return fail(res, 400, "Profile photo and Aadhaar document are required.");
+    }
 
-    /* ================================
-       FIND STUDENT
+    if (password.length < 6) {
+      return fail(res, 400, "Password must be at least 6 characters.");
+    }
 
-       IMPORTANT:
-       password ko explicitly select
-       karna zaroori hai because Student
-       model me password: { select: false }
-       hai.
-    ================================= */
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      return fail(res, 400, "Mobile number must contain exactly 10 digits.");
+    }
+
+    if (!photo.buffer?.length || !aadhaar.buffer?.length) {
+      return fail(
+        res,
+        400,
+        "Upload non-empty files using the memory upload middleware.",
+      );
+    }
+
+    const exists = await Student.exists({
+      $or: [{ email }, { mobile }],
+    });
+
+    if (exists) {
+      return fail(
+        res,
+        409,
+        "Student with this email or mobile already exists.",
+      );
+    }
+
+    const hashedPassword = await hashPassword(password);
+    const studentId = await nextStudentId();
+
+    photoKey = await uploadToR2(photo, studentId, "photo");
+    aadhaarKey = await uploadToR2(aadhaar, studentId, "aadhaar");
+
+    writeAttempted = true;
+
+    const student = await Student.create({
+      studentId,
+      fullName,
+      mobile,
+      email,
+      password: hashedPassword,
+      fatherName,
+      motherName: clean(req.body.motherName),
+      address,
+      course: clean(req.body.course),
+      photo: {
+        url: "",
+        publicId: photoKey,
+      },
+      aadhaarDocument: {
+        url: "",
+        publicId: aadhaarKey,
+        verified: false,
+      },
+      role: "student",
+      accountStatus: "pending",
+    });
+
+    saved = true;
+
+    return res.status(201).json({
+      success: true,
+      message: "Student registered successfully.",
+      token: generateToken(student),
+      student: await studentSummary(student),
+    });
+  } catch (error) {
+    // A timeout can happen after MongoDB commits. Keep files in that case.
+    if (!saved && (!writeAttempted || definiteWriteRejection(error))) {
+      await Promise.all([removeObject(photoKey), removeObject(aadhaarKey)]);
+    }
+
+    console.error(
+      "Registration failed",
+      error.name,
+      error.code,
+      error.$metadata?.requestId,
+    );
+
+    if (error.code === 11000) {
+      return fail(res, 409, "A student with this information already exists.");
+    }
+
+    return fail(res, 500, "Server error during registration.");
+  }
+}
+
+// LOGIN STUDENT
+async function loginStudent(req, res) {
+  try {
+    const email = clean(req.body.email).toLowerCase();
+    const { password } = req.body;
+
+    if (!email || typeof password !== "string" || !password) {
+      return fail(res, 400, "Email and password are required.");
+    }
 
     const student = await Student.findOne({
-      email: normalizedEmail,
+      email,
       role: "student",
     }).select("+password");
 
-    /* ================================
-       STUDENT NOT FOUND
-    ================================= */
-
-    if (!student) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password.",
-      });
-    }
-
-    /* ================================
-       PASSWORD EXISTENCE CHECK
-    ================================= */
-
-    if (!student.password) {
-      console.error(
-        "LOGIN ERROR: Password hash missing for student:",
-        student.email,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Password data is missing for this account. Please register again.",
-      });
-    }
-
-    /* ================================
-       CHECK ACCOUNT STATUS
-    ================================= */
-
     if (
-      student.accountStatus === "blocked"
+      !student?.password ||
+      !(await comparePassword(password, student.password))
     ) {
-      return res.status(403).json({
-        success: false,
-        message:
-          "Your account has been blocked. Please contact the library administrator.",
-      });
+      return fail(res, 401, "Invalid email or password.");
     }
 
-    if (
-      student.accountStatus === "inactive"
-    ) {
-      return res.status(403).json({
-        success: false,
-        message:
-          "Your account is inactive. Please contact the library administrator.",
-      });
-    }
-
-    /* ================================
-       PASSWORD COMPARE
-    ================================= */
-
-    const isPasswordValid =
-      await comparePassword(
-        password,
-        student.password,
+    if (["blocked", "inactive"].includes(student.accountStatus)) {
+      return fail(
+        res,
+        403,
+        "Your account is not active. Contact the administrator.",
       );
-
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password.",
-      });
     }
-
-    /* ================================
-       UPDATE LAST LOGIN
-    ================================= */
 
     student.lastLogin = new Date();
-
     await student.save();
 
-    /* ================================
-       GENERATE TOKEN
-    ================================= */
+    const summary = await studentSummary(student);
+    delete summary.id;
 
-    const token = generateToken(student);
-
-    /* ================================
-       RESPONSE
-    ================================= */
-
-    return res.status(200).json({
+    return res.json({
       success: true,
       message: "Login successful.",
-
-      token,
-
+      token: generateToken(student),
       student: {
+        ...summary,
         _id: student._id,
-        studentId: student.studentId,
-        fullName: student.fullName,
-        mobile: student.mobile,
-        email: student.email,
-        fatherName: student.fatherName,
-        motherName: student.motherName,
-        address: student.address,
-        course: student.course,
-
-        photo: student.photo || {
-          url: "",
-          publicId: "",
-        },
-
-        aadhaarDocument:
-          student.aadhaarDocument || {
-            url: "",
-            publicId: "",
-            verified: false,
-          },
-
-        role: student.role,
-
-        accountStatus:
-          student.accountStatus,
-
         seat: student.seat || null,
-
-        membership:
-          student.membership || null,
-
-        lastLogin:
-          student.lastLogin,
-
-        createdAt:
-          student.createdAt,
-
-        updatedAt:
-          student.updatedAt,
+        membership: student.membership || null,
+        lastLogin: student.lastLogin,
+        createdAt: student.createdAt,
+        updatedAt: student.updatedAt,
       },
     });
   } catch (error) {
-    console.error(
-      "Login Student Error:",
-      error,
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        error.message ||
-        "Unable to login student.",
-    });
+    console.error("Student login failed", error.name);
+    return fail(res, 500, "Unable to login student.");
   }
-};
-/*
- * =====================================================
- * GET CURRENT STUDENT PROFILE
- * =====================================================
- */
+}
 
-const getStudentProfile =
-  async (req, res) => {
-    try {
-      const Seat =
-        require("../models/Seat");
+// GET CURRENT STUDENT PROFILE
+async function getStudentProfile(req, res) {
+  try {
+    const student = await Student.findById(req.user.id)
+      .select("-password")
+      .lean();
 
-      const student =
-        await Student.findById(
-          req.user.id,
-        )
-          .select("-password")
-          .lean();
-
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Student not found.",
-        });
-      }
-
-      let assignedSeat =
-        null;
-
-      /*
-       * First: Student.seat
-       */
-
-      if (student.seat) {
-        assignedSeat =
-          await Seat.findById(
-            student.seat,
-          )
-            .select(
-              "seatNumber seatType status section floor blockedReason reservedFor notes",
-            )
-            .lean();
-      }
-
-      /*
-       * Second: Seat.student
-       */
-
-      if (!assignedSeat) {
-        assignedSeat =
-          await Seat.findOne({
-            student:
-              student._id,
-            status: "OCCUPIED",
-          })
-            .select(
-              "seatNumber seatType status section floor blockedReason reservedFor notes",
-            )
-            .lean();
-      }
-
-      /*
-       * Third fallback
-       */
-
-      if (!assignedSeat) {
-        assignedSeat =
-          await Seat.findOne({
-            student:
-              student._id,
-          })
-            .select(
-              "seatNumber seatType status section floor blockedReason reservedFor notes",
-            )
-            .lean();
-      }
-
-      /*
-       * Repair relationship
-       */
-
-      if (assignedSeat) {
-        if (
-          !student.seat ||
-          String(student.seat) !==
-            String(
-              assignedSeat._id,
-            )
-        ) {
-          await Student.findByIdAndUpdate(
-            student._id,
-            {
-              $set: {
-                seat:
-                  assignedSeat._id,
-              },
-            },
-          );
-        }
-
-        student.seat =
-          assignedSeat;
-      } else {
-        student.seat = null;
-      }
-
-      return res.status(200).json({
-        success: true,
-        student,
-      });
-    } catch (error) {
-      console.error(
-        "Get Student Profile Error:",
-        error,
-      );
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Unable to fetch student profile.",
-        error: error.message,
-      });
+    if (!student) {
+      return fail(res, 404, "Student not found.");
     }
-  };
 
-/*
- * =====================================================
- * CHANGE PROFILE PHOTO
- * =====================================================
- */
+    const fields =
+      "seatNumber seatType status section floor blockedReason reservedFor notes";
 
-const updateProfilePhoto =
-  async (req, res) => {
-    try {
-      const photoFile =
-        req.file || null;
+    let seat = student.seat
+      ? await Seat.findById(student.seat).select(fields).lean()
+      : null;
 
-      if (!photoFile) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Please select a profile photo.",
-        });
-      }
+    if (!seat) {
+      seat = await Seat.findOne({
+        student: student._id,
+        status: "OCCUPIED",
+      })
+        .select(fields)
+        .lean();
+    }
 
-      const student =
-        await Student.findById(
-          req.user.id,
-        );
+    if (!seat) {
+      seat = await Seat.findOne({ student: student._id }).select(fields).lean();
+    }
 
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message:
-            "Student not found.",
-        });
-      }
+    if (seat && String(student.seat) !== String(seat._id)) {
+      await Student.updateOne(
+        { _id: student._id, seat: student.seat ?? null },
+        { $set: { seat: seat._id } },
+      );
+    }
 
-      const baseUrl =
-        `${req.protocol}://${req.get(
-          "host",
-        )}`;
-
-      const photoUrl =
-        `${baseUrl}/uploads/${photoFile.filename}`;
-
-      student.photo = {
-        url: photoUrl,
-        publicId:
-          photoFile.filename,
-      };
-
-      await student.save();
-
-      return res.status(200).json({
-        success: true,
-
-        message:
-          "Profile photo updated successfully.",
-
-        student: {
-          id: student._id,
-
-          studentId:
-            student.studentId,
-
-          fullName:
-            student.fullName,
-
-          email:
-            student.email,
-
-          mobile:
-            student.mobile,
-
-          fatherName:
-            student.fatherName,
-
-          motherName:
-            student.motherName,
-
-          address:
-            student.address,
-
-          course:
-            student.course,
-
-          photo:
-            student.photo,
-
-          aadhaarDocument:
-            student.aadhaarDocument,
-
-          role:
-            student.role,
-
-          accountStatus:
-            student.accountStatus,
+    return res.json({
+      success: true,
+      student: {
+        ...student,
+        seat: seat || null,
+        photo: await photoResponse(student.photo),
+        aadhaarDocument: {
+          url: "",
+          verified: Boolean(student.aadhaarDocument?.verified),
         },
-      });
-    } catch (error) {
-      console.error(
-        "Update Profile Photo Error:",
-        error,
-      );
+      },
+    });
+  } catch (error) {
+    console.error("Profile lookup failed", error.name);
+    return fail(res, 500, "Unable to fetch student profile.");
+  }
+}
 
-      return res.status(500).json({
-        success: false,
-        message:
-          "Unable to update profile photo.",
-        error: error.message,
-      });
+// CHANGE PROFILE PHOTO
+async function updateProfilePhoto(req, res) {
+  let newKey;
+  let writeCompleted = false;
+
+  try {
+    if (!req.file?.buffer?.length) {
+      return fail(res, 400, "Please select a non-empty profile photo.");
     }
-  };
+
+    const student = await Student.findById(req.user.id).lean();
+
+    if (!student) {
+      return fail(res, 404, "Student not found.");
+    }
+
+    newKey = await uploadToR2(req.file, student.studentId, "photo");
+    const photo = { url: "", publicId: newKey };
+
+    // Get the photo this write actually replaced, including concurrent updates.
+    const previous = await Student.findOneAndUpdate(
+      { _id: student._id },
+      { $set: { photo } },
+      { new: false, runValidators: true },
+    ).lean();
+
+    writeCompleted = true;
+
+    if (!previous) {
+      await removeObject(newKey);
+      return fail(res, 404, "Student not found.");
+    }
+
+    if (previous.photo?.publicId !== newKey) {
+      await removeObject(previous.photo?.publicId);
+    }
+
+    return res.json({
+      success: true,
+      message: "Profile photo updated successfully.",
+      student: await studentSummary({ ...previous, photo }),
+    });
+  } catch (error) {
+    if (!writeCompleted && definiteWriteRejection(error)) {
+      await removeObject(newKey);
+    }
+
+    console.error("Profile photo update failed", error.name, error.code);
+    return fail(res, 500, "Unable to update profile photo.");
+  }
+}
 
 module.exports = {
   registerStudent,

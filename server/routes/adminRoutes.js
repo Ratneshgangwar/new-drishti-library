@@ -1,4 +1,7 @@
+
 const express = require("express");
+
+const router = express.Router();
 
 const {
   loginAdmin,
@@ -10,44 +13,23 @@ const {
   verifyStudentAadhaar,
 } = require("../controllers/adminController");
 
-const authMiddleware =
-  require("../middleware/authMiddleware");
-
-const adminMiddleware =
-  require("../middleware/adminMiddleware");
-
-const router =
-  express.Router();
+const authMiddleware = require("../middleware/authMiddleware");
+const adminMiddleware = require("../middleware/adminMiddleware");
 
 /*
- * =====================================================
  * ADMIN LOGIN
- * =====================================================
  */
-
-router.post(
-  "/login",
-  loginAdmin,
-);
+router.post("/login", loginAdmin);
 
 /*
- * =====================================================
- * ADMIN PROFILE
- * =====================================================
+ * ADMIN PROTECTED ROUTES
  */
-
 router.get(
   "/profile",
   authMiddleware,
   adminMiddleware,
   getAdminProfile,
 );
-
-/*
- * =====================================================
- * DASHBOARD
- * =====================================================
- */
 
 router.get(
   "/dashboard",
@@ -56,24 +38,12 @@ router.get(
   getDashboardStats,
 );
 
-/*
- * =====================================================
- * ALL STUDENTS
- * =====================================================
- */
-
 router.get(
   "/students",
   authMiddleware,
   adminMiddleware,
   getAllStudents,
 );
-
-/*
- * =====================================================
- * SINGLE STUDENT
- * =====================================================
- */
 
 router.get(
   "/students/:id",
@@ -82,24 +52,12 @@ router.get(
   getStudentById,
 );
 
-/*
- * =====================================================
- * STUDENT STATUS
- * =====================================================
- */
-
 router.patch(
   "/students/:id/status",
   authMiddleware,
   adminMiddleware,
   updateStudentStatus,
 );
-
-/*
- * =====================================================
- * AADHAAR VERIFICATION
- * =====================================================
- */
 
 router.patch(
   "/students/:id/aadhaar",

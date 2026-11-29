@@ -1,7 +1,9 @@
+
 const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema(
   {
+    // STUDENT ID
     studentId: {
       type: String,
       required: true,
@@ -9,6 +11,7 @@ const studentSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // PERSONAL DETAILS
     fullName: {
       type: String,
       required: true,
@@ -60,39 +63,29 @@ const studentSchema = new mongoose.Schema(
       trim: true,
     },
 
-    /*
-     * ==========================================
-     * PROFILE PHOTO
-     * ==========================================
-     */
-
+    // PROFILE PHOTO - CLOUDFLARE R2
     photo: {
       url: {
         type: String,
         default: "",
       },
 
+      // Stores R2 object key, not public URL.
+      // Example: students/LIB00001/photo/image.png
       publicId: {
         type: String,
         default: "",
       },
     },
 
-    /*
-     * ==========================================
-     * AADHAAR DOCUMENT
-     *
-     * Aadhaar NUMBER is not stored.
-     * Only uploaded Aadhaar document is stored.
-     * ==========================================
-     */
-
+    // AADHAAR DOCUMENT - PRIVATE R2 STORAGE
     aadhaarDocument: {
       url: {
         type: String,
         default: "",
       },
 
+      // Stores private R2 object key.
       publicId: {
         type: String,
         default: "",
@@ -104,24 +97,14 @@ const studentSchema = new mongoose.Schema(
       },
     },
 
-    /*
-     * ==========================================
-     * ROLE
-     * ==========================================
-     */
-
+    // USER ROLE
     role: {
       type: String,
       enum: ["student", "admin"],
       default: "student",
     },
 
-    /*
-     * ==========================================
-     * ACCOUNT STATUS
-     * ==========================================
-     */
-
+    // ACCOUNT STATUS
     accountStatus: {
       type: String,
       enum: [
@@ -133,36 +116,21 @@ const studentSchema = new mongoose.Schema(
       default: "pending",
     },
 
-    /*
-     * ==========================================
-     * SEAT
-     * ==========================================
-     */
-
+    // SEAT
     seat: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Seat",
       default: null,
     },
 
-    /*
-     * ==========================================
-     * MEMBERSHIP
-     * ==========================================
-     */
-
+    // MEMBERSHIP
     membership: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Membership",
       default: null,
     },
 
-    /*
-     * ==========================================
-     * LAST LOGIN
-     * ==========================================
-     */
-
+    // LAST LOGIN
     lastLogin: {
       type: Date,
       default: null,
@@ -173,17 +141,7 @@ const studentSchema = new mongoose.Schema(
   }
 );
 
-/*
- * ==========================================
- * CREATED AT INDEX
- * ==========================================
- */
+// INDEXES
+studentSchema.index({ createdAt: -1 });
 
-studentSchema.index({
-  createdAt: -1,
-});
-
-module.exports = mongoose.model(
-  "Student",
-  studentSchema
-);
+module.exports = mongoose.model("Student", studentSchema);
