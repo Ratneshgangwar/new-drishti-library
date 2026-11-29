@@ -50,7 +50,7 @@ export default function Dashboard() {
       }
     };
 
-    if (student?._id) {
+    if (student?._id || student?.id) {
       loadLatestProfile();
     }
 
@@ -59,9 +59,9 @@ export default function Dashboard() {
     };
   }, [student]);
 
-  const [seats, setSeats] = useState([]);
+  const [allSeats, setSeats] = useState([]);
 
-  const [loading, setLoading] = useState(() => !student?._id);
+  const [loading, setLoading] = useState(() => !(student?._id || student?.id));
 
   const [requestingSeatId, setRequestingSeatId] = useState(null);
 
@@ -74,7 +74,7 @@ export default function Dashboard() {
   ===================================================== */
 
   useEffect(() => {
-    if (!student?._id) {
+    if (!(student?._id || student?.id)) {
       return;
     }
 
@@ -132,44 +132,25 @@ export default function Dashboard() {
      CURRENT SEAT
   ===================================================== */
 
-  let currentSeat = null;
-
-  if (
-    student?.seat &&
-    typeof student.seat === "object" &&
-    student.seat.seatNumber
-  ) {
-    currentSeat = student.seat;
-  }
-
-  if (!currentSeat && seats.length > 0) {
-    currentSeat = seats.find((seat) => {
-      if (!seat?.student) {
-        return false;
-      }
-
-      if (typeof seat.student === "object") {
-        if (
-          seat.student._id &&
-          String(seat.student._id) === String(student?._id)
-        ) {
-          return true;
-        }
-
-        if (
-          seat.student.studentId &&
-          student?.studentId &&
-          String(seat.student.studentId) === String(student.studentId)
-        ) {
-          return true;
-        }
-
-        return false;
-      }
-
-      return String(seat.student) === String(student?._id);
-    });
-  }
+  const [chosenShift, setChosenShift] = useState("");
+  const shift = profile?.preferredShift || chosenShift;
+  const hasShiftData = allSeats.every((seat) =>
+    Array.isArray(seat.availableShifts),
+  );
+  const seats = allSeats.map((seat) => ({
+    ...seat,
+    status:
+      hasShiftData && shift && ["AVAILABLE", "OCCUPIED"].includes(seat.status)
+        ? seat.availableShifts?.includes(shift)
+          ? "AVAILABLE"
+          : "OCCUPIED"
+        : seat.status,
+  }));
+  let currentSeat = profile?.seat
+    ? allSeats.find(
+        (seat) => seat._id === (profile.seat._id || profile.seat),
+      ) || profile.seat
+    : null;
 
   /* =====================================================
      SEAT STATISTICS
@@ -215,7 +196,7 @@ export default function Dashboard() {
   ===================================================== */
 
   const handleRequestSeat = async (seat) => {
-    if (!seat || seat.status !== "AVAILABLE") {
+    if (!shift || !seat || seat.status !== "AVAILABLE") {
       return;
     }
 
@@ -226,7 +207,7 @@ export default function Dashboard() {
     }
 
     const confirmed = window.confirm(
-      `Do you want to request seat ${seat.seatNumber}?`,
+      `Do you want to request seat ${seat.seatNumber} for ${shift} daily?`,
     );
 
     if (!confirmed) {
@@ -242,6 +223,7 @@ export default function Dashboard() {
 
       const response = await api.post("/seat-requests", {
         seatId: seat._id,
+        shift,
         reason: `Requesting seat ${seat.seatNumber}`,
       });
 
@@ -536,7 +518,11 @@ export default function Dashboard() {
             <div>
               <h3>My Current Seat</h3>
 
-              <p>Your currently allocated library seat</p>
+              <p>
+                {currentSeat
+                  ? profile?.preferredShift || "Timing to be confirmed by admin"
+                  : "Your currently allocated library seat"}
+              </p>
             </div>
           </div>
 
@@ -584,7 +570,24 @@ export default function Dashboard() {
             <div>
               <h3>Library Seat Map</h3>
 
-              <p>Select an available seat to request it.</p>
+              <label>
+                Daily timing{" "}
+                <select
+                  value={shift}
+                  disabled={Boolean(profile?.preferredShift)}
+                  onChange={(e) => setChosenShift(e.target.value)}
+                >
+                  <option value="">Choose timing</option>
+                  {[
+                    "8 AM – 2 PM",
+                    "2 PM – 8 PM",
+                    "8 AM – 8 PM",
+                    "8 PM – 8 AM",
+                  ].map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="live-badge">
@@ -641,6 +644,13 @@ export default function Dashboard() {
 
               <p>Loading live seat map...</p>
             </div>
+          ) : !hasShiftData ? (
+            <p role="alert">
+              Timing availability could not be loaded. Please refresh after the
+              library updates its server.
+            </p>
+          ) : !shift ? (
+            <p>Select your daily timing to view available seats.</p>
           ) : seats.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">🪑</div>

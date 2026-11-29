@@ -15,6 +15,7 @@ export default function Register() {
     motherName: "",
     address: "",
     course: "",
+    preferredShift: "",
   });
 
   const [photo, setPhoto] = useState(null);
@@ -144,6 +145,10 @@ export default function Register() {
     try {
       setLoading(true);
 
+      if (!form.preferredShift) {
+        setError("Choose your preferred study timing.");
+        return;
+      }
       const formData = new FormData();
 
       formData.append("fullName", form.fullName.trim());
@@ -156,6 +161,7 @@ export default function Register() {
       formData.append("motherName", form.motherName.trim());
 
       formData.append("address", form.address.trim());
+      formData.append("preferredShift", form.preferredShift);
       formData.append("course", form.course.trim());
 
       formData.append("photo", photo);
@@ -419,6 +425,26 @@ export default function Register() {
                   />
                 </div>
 
+                <div className="form-group">
+                  <label htmlFor="study-timing">Daily study timing *</label>
+                  <select
+                    id="study-timing"
+                    name="preferredShift"
+                    required
+                    value={form.preferredShift}
+                    onChange={handleChange}
+                  >
+                    <option value="">Choose your daily timing</option>
+                    {[
+                      "8 AM – 2 PM",
+                      "2 PM – 8 PM",
+                      "8 AM – 8 PM",
+                      "8 PM – 8 AM",
+                    ].map((time) => (
+                      <option key={time}>{time}</option>
+                    ))}
+                  </select>
+                </div>
                 {/* COURSE */}
 
                 <div className="form-group">

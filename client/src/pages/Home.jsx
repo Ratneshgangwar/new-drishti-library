@@ -1,456 +1,442 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../index.css";
 
-/* =========================================================
-   SLIDES DATA
-========================================================= */
+const images = {
+  readingRoom:
+    "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1800&q=85",
+  shelves:
+    "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85",
+  books:
+    "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=85",
+  about:
+    "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=1100&q=85",
+};
+
 const slides = [
   {
-    image:
-      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1800&q=90",
-    eyebrow: "A BETTER PLACE TO STUDY",
-    title: "Your Dreams Deserve a Place to Grow",
-    subtitle:
-      "Step into a peaceful study environment where every focused hour brings you closer to the future you imagine.",
+    image: images.readingRoom,
+    label: "NEW DRISHTI LIBRARY",
+    title: "Your dreams deserve a place to grow.",
+    text: "A quiet desk, an open notebook and a little time of your own. Find your study seat at New Drishti Library, with monthly plans starting at ₹800.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=90",
-    eyebrow: "FOCUS • LEARN • ACHIEVE",
-    title: "Focus Today. Succeed Tomorrow.",
-    subtitle:
-      "Leave distractions behind, open your books and give your goals the attention they deserve.",
+    image: images.shelves,
+    label: "THREE YEARS AND COUNTING",
+    title: "A familiar place to do your best work.",
+    text: "For more than three years, students have come to New Drishti for a peaceful environment where they can read a difficult chapter, finish a practice set and return the next day.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=90",
-    eyebrow: "YOUR JOURNEY STARTS HERE",
-    title: "Every Page Takes You One Step Further",
-    subtitle:
-      "Build your preparation one chapter, one hour and one determined day at a time at New Drishti Library.",
+    image: images.books,
+    label: "MORNING • EVENING • NIGHT",
+    title: "Find the hours that belong to you.",
+    text: "Start before college, study through the afternoon or settle in for a night of revision. Explore three study shifts and choose the one that fits your day.",
   },
 ];
 
-/* =========================================================
-   SERVICES DATA
-========================================================= */
-const services = [
-  {
-    icon: "📚",
-    title: "Dedicated Study Seats",
-    text: "Comfortable individual seating designed for long and distraction-free study sessions.",
-  },
-  {
-    icon: "💧",
-    title: "Cool Drinking Water",
-    text: "Clean and cool drinking water available for students throughout their study hours.",
-  },
-  {
-    icon: "🥤",
-    title: "Refreshment Area",
-    text: "A dedicated refreshment space where you can take a short break and recharge.",
-  },
-  {
-    icon: "🍱",
-    title: "Lunch Area",
-    text: "A separate lunch and meal area so you can enjoy your break comfortably.",
-  },
-  {
-    icon: "📰",
-    title: "Daily Newspaper",
-    text: "Stay updated with daily news and current affairs while preparing for your goals.",
-  },
-  {
-    icon: "📶",
-    title: "High-Speed Wi-Fi",
-    text: "Reliable internet access for online classes, research and digital study material.",
-  },
-  {
-    icon: "❄️",
-    title: "Comfortable Environment",
-    text: "A peaceful, clean and comfortable atmosphere designed to keep you focused.",
-  },
-  {
-    icon: "🔌",
-    title: "Charging Facility",
-    text: "Convenient charging access for your mobile, laptop and other study devices.",
-  },
-  {
-    icon: "🔒",
-    title: "Safe & Secure",
-    text: "A disciplined and secure environment where you can concentrate on your preparation.",
-  },
-];
-
-/* =========================================================
-   TIMINGS DATA
-========================================================= */
-const timings = [
-  {
-    time: "08:00 AM – 02:00 PM",
-    title: "Morning Shift",
-    text: "Start your day with a fresh and focused six-hour study session.",
-  },
-  {
-    time: "02:00 PM – 08:00 PM",
-    title: "Evening Shift",
-    text: "Continue your preparation in a calm and productive six-hour environment.",
-  },
-  {
-    time: "08:00 PM – 08:00 AM",
-    title: "Night Shift",
-    text: "A dedicated twelve-hour study slot for students who prefer late-night preparation.",
-  },
-];
-
-/* =========================================================
-   PRICING PLANS — UPGRADED
-========================================================= */
-const plans = [
-  {
-    type: "NORMAL SEAT",
-    title: "Normal Seat",
-    price: "₹800",
-    period: "/ month",
-    description:
-      "A comfortable dedicated study seat with all essential library facilities.",
-    features: [
-      "Dedicated study seat",
-      "24×7 library access",
-      "Cool drinking water",
-      "Refreshment area",
-      "Lunch area",
-      "Daily newspaper",
-      "Wi-Fi facility",
-      "Charging facility",
-    ],
-    cta: "Book Normal Seat",
-  },
-  {
-    type: "SPECIAL SEAT",
-    title: "Special Seat",
-    price: "₹1200",
-    period: "/ month",
-    description:
-      "A premium seat option for students looking for an enhanced personal study experience.",
-    features: [
-      "Premium dedicated seat",
-      "24×7 library access",
-      "Cool drinking water",
-      "Refreshment area",
-      "Lunch area",
-      "Daily newspaper",
-      "Wi-Fi facility",
-      "Charging facility",
-      "Priority seat selection",
-    ],
-    featured: true,
-    cta: "Book Special Seat",
-  },
-];
-
-/* =========================================================
-   NAV ITEMS
-========================================================= */
 const navItems = [
   ["home", "Home"],
-  ["services", "Services"],
-  ["pricing", "Pricing"],
-  ["gallery", "Gallery"],
+  ["courses", "Courses"],
+  ["services", "Facilities"],
+  ["pricing", "Seats & Fees"],
   ["about", "About"],
   ["contact", "Contact"],
 ];
 
-/* =========================================================
-   GALLERY PHOTOS
-========================================================= */
-const galleryPhotos = [
+const stats = [
+  ["3+", "Years serving students"],
+  ["225", "Study seats"],
+  ["24×7", "Library hours"],
+  ["3", "Daily study shifts"],
+];
+
+const courses = [
   {
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
-    category: "Study Space",
-    title: "Quiet Reading Area",
+    name: "UPSC & State PCS",
+    category: "Civil services",
+    description:
+      "Give newspaper reading, standard books and answer writing their own place in your week. Keep a short revision list so yesterday’s reading turns into something you can recall.",
+    session:
+      "Read one editorial, note its central issue and write a 150-word answer from memory.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
-    category: "Comfort",
-    title: "Comfortable Seating",
+    name: "SSC & Banking",
+    category: "Competitive exams",
+    description:
+      "Use timed blocks for quantitative aptitude, reasoning and English. A quiet seat makes it easier to notice which questions consume more time than they should.",
+    session:
+      "Attempt a 20-minute practice set. Mark one slow question and solve it a second way.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80",
-    category: "Focus",
-    title: "Disciplined Learning Zone",
+    name: "Railway & Other Recruitment Exams",
+    category: "Recruitment preparation",
+    description:
+      "Build a repeatable routine for general awareness, arithmetic and previous-year questions. Keep an error notebook you can revisit before the next mock.",
+    session:
+      "Reattempt five questions from your last mock and record the reason for each mistake.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
-    category: "Environment",
-    title: "Clean Study Environment",
+    name: "NEET & JEE",
+    category: "Entrance preparation",
+    description:
+      "Move between concept reading and problem solving. Use a fresh page for each difficult idea, with the formula or diagram on one side and an example on the other.",
+    session:
+      "Choose one concept, solve three related questions and explain the hardest one without notes.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
-    category: "Preparation",
-    title: "Daily Study Routine",
+    name: "College & University",
+    category: "Semester preparation",
+    description:
+      "Bring your syllabus, lecture notes and pending assignments together. Use the first part of your session to organise the topic and the second part to practise an exam answer.",
+    session:
+      "Turn one unit of your syllabus into five questions and write an outline for two of them.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80",
-    category: "Success",
-    title: "Your Path to Success",
+    name: "Online Courses & Skill Learning",
+    category: "Independent learning",
+    description:
+      "Use the library Wi-Fi for a lecture, then give yourself a separate block to apply what you learned. Bring headphones for videos and keep a small project open beside your notes.",
+    session:
+      "Complete one lesson and build or write one example before starting the next video.",
   },
 ];
 
-/* =========================================================
-   WHY CHOOSE US DATA
-========================================================= */
-const whyChooseUs = [
+const facilities = [
+  [
+    "📚",
+    "Dedicated Study Seats",
+    "An individual place for your books, handwritten notes and the work you want to finish today.",
+  ],
+  [
+    "💧",
+    "Cool Drinking Water",
+    "Refill your bottle during a break and settle back into your session.",
+  ],
+  [
+    "🥤",
+    "Refreshment Area",
+    "Step away from the reading space for a short refreshment break.",
+  ],
+  [
+    "🍱",
+    "Lunch Area",
+    "Bring your meal and take a comfortable lunch break during longer study days.",
+  ],
+  [
+    "📰",
+    "Daily Newspaper",
+    "Read editorials, follow current affairs and build your own daily notes.",
+  ],
+  [
+    "📶",
+    "High-Speed Wi-Fi",
+    "Access online classes, reference material, mock tests and digital notes.",
+  ],
+  [
+    "🤫",
+    "Peaceful Reading Environment",
+    "Work through a demanding topic in a quiet and disciplined setting.",
+  ],
+  [
+    "🔌",
+    "Charging Facility",
+    "Keep your laptop or phone ready for lectures, practice papers and revision.",
+  ],
+  [
+    "👥",
+    "Student Community",
+    "Study alongside people preparing for different exams and academic goals.",
+  ],
+];
+
+const reasons = [
+  [
+    "🎯",
+    "A routine you can repeat",
+    "Choose a shift and give your preparation a regular starting time. Even a difficult day is easier to begin when you know where you will sit.",
+  ],
+  [
+    "🕐",
+    "Hours that fit your day",
+    "Morning, evening and night shifts give students a choice around college, work and family responsibilities.",
+  ],
+  [
+    "📝",
+    "Room for different ways of learning",
+    "Read from a textbook, solve a paper by hand or use headphones for an online lecture. Bring the material that works for you.",
+  ],
+  [
+    "💰",
+    "Clear monthly options",
+    "Compare Normal and Special seats in one place, then speak to the library about availability in your preferred shift.",
+  ],
+];
+
+const shifts = [
+  [
+    "Morning Shift",
+    "08:00 AM – 02:00 PM",
+    "Use the earlier hours for new concepts, detailed reading or the subject that needs your freshest attention.",
+  ],
+  [
+    "Evening Shift",
+    "02:00 PM – 08:00 PM",
+    "Settle into a steady afternoon routine for practice papers, online classes or revision after college.",
+  ],
+  [
+    "Night Shift",
+    "08:00 PM – 08:00 AM",
+    "A twelve-hour study window for students who prefer working in the evening and overnight.",
+  ],
+];
+
+const sharedFeatures = [
+  "Wi-Fi and charging facility",
+  "Cool drinking water",
+  "Refreshment and lunch areas",
+  "Daily newspaper",
+];
+
+const plans = [
   {
-    icon: "🎯",
-    title: "Discipline & Focus",
-    text: "A strict, silent and disciplined environment that keeps you on track.",
+    name: "Normal Seat",
+    price: "₹800",
+    description: "An individual seat for everyday study and exam preparation.",
+    features: ["Dedicated study seat", ...sharedFeatures],
+    button: "Book Normal Seat",
   },
   {
-    icon: "🕐",
-    title: "24×7 Access",
-    text: "Study whenever you want — morning, evening or late night.",
-  },
-  {
-    icon: "💰",
-    title: "Affordable Pricing",
-    text: "Premium facilities at student-friendly prices with no hidden charges.",
-  },
-  {
-    icon: "👥",
-    title: "Student Community",
-    text: "Study alongside serious aspirants who motivate you every day.",
+    name: "Special Seat",
+    price: "₹1,200",
+    description: "A premium dedicated seat with priority seat selection.",
+    features: [
+      "Premium dedicated seat",
+      "Priority seat selection",
+      ...sharedFeatures,
+    ],
+    button: "Book Special Seat",
+    featured: true,
   },
 ];
 
-/* =========================================================
-   HOME COMPONENT
-========================================================= */
+const focusIdeas = [
+  {
+    label: "I’m finding it hard to start",
+    title: "Start with one question.",
+    text: "Open the chapter you have been putting off. Turn its first heading into a question and read just far enough to answer it. An actual question gives your first ten minutes a purpose.",
+    task: "Write the question at the top of a fresh page. Answer it in three lines.",
+  },
+  {
+    label: "I need a routine",
+    title: "Decide tomorrow’s first task today.",
+    text: "Before packing your bag, leave yourself one precise instruction. “Solve questions 6–10 on page 42” is much easier to begin than “study maths”.",
+    task: "Write tomorrow’s first task on a slip of paper and leave it inside your notebook.",
+  },
+  {
+    label: "I keep forgetting",
+    title: "Give your memory a turn before your notes.",
+    text: "Close the book and write everything you remember about a small topic. Then reopen it and fill the gaps in another colour. Those gaps are your next revision list.",
+    task: "Pick yesterday’s topic and recall three points before checking your notes.",
+  },
+  {
+    label: "My mock score was low",
+    title: "Read the mistakes before the marks.",
+    text: "Choose three wrong answers. For each one, decide whether the problem was a missed concept, a reading mistake or time pressure. Each cause needs a different kind of practice.",
+    task: "Redo one question slowly and write the clue you want to notice next time.",
+  },
+];
+
+const gallery = [
+  ["photo-1522202176988-66273c2fd55f", "Study Space", "Shared study time"],
+  ["photo-1523240795612-9a054b0db644", "Community", "Learning together"],
+  ["photo-1503676260728-1c00da094a0b", "Preparation", "Time for a new chapter"],
+  [
+    "photo-1529156069898-49953e39b3ac",
+    "Environment",
+    "A break between sessions",
+  ],
+  [
+    "photo-1516321318423-f06f85e504b3",
+    "Digital Learning",
+    "Working through a lesson",
+  ],
+  ["photo-1524995997946-a1c2e315a42f", "Reading", "Among the books"],
+];
+
+const faqs = [
+  [
+    "What are the monthly seat fees?",
+    "The Normal Seat is listed at ₹800 per month and the Special Seat at ₹1,200 per month. Call the library to confirm current fees and availability.",
+  ],
+  [
+    "Can I study here for my own course or exam?",
+    "Yes. Bring the books, notes or online material for your own preparation. The study ideas on this page cover competitive exams, college subjects and independent learning.",
+  ],
+  [
+    "Which shift should I choose?",
+    "Morning runs from 8 AM to 2 PM, evening from 2 PM to 8 PM, and night from 8 PM to 8 AM. Choose the hours you can attend consistently and ask about seats in that shift.",
+  ],
+  [
+    "How do I join as a new student?",
+    "Compare the seat plans and create a student account. If you already have an account, use Student Login to continue.",
+  ],
+  [
+    "Can I bring my laptop and lunch?",
+    "Wi-Fi, charging, a refreshment area and a separate lunch area are available. Please use headphones for lectures so other students can concentrate.",
+  ],
+];
+
+function getPlanPath() {
+  if (localStorage.getItem("library_admin_token")) return "/admin/dashboard";
+  if (localStorage.getItem("library_token")) return "/dashboard";
+  return "/login";
+}
+
+function Logo({ onClick }) {
+  return (
+    <Link
+      to="/"
+      className="nd-logo"
+      onClick={onClick}
+      aria-label="New Drishti Library home"
+    >
+      <span className="nd-logo-icon">
+        <img src="/LibraryLogo.png" alt="" width="42" height="42" />
+      </span>
+      <span className="nd-logo-text">
+        <strong>New Drishti</strong>
+        <small>LIBRARY</small>
+      </span>
+    </Link>
+  );
+}
+
+function SectionHeading({ label, children, text }) {
+  return (
+    <div className="nd-section-heading">
+      <span className="nd-section-label">{label}</span>
+      <h2>{children}</h2>
+      {text && <p>{text}</p>}
+    </div>
+  );
+}
+
 export default function Home() {
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [focusIndex, setFocusIndex] = useState(0);
   const [activeSection, setActiveSection] = useState("home");
-  const revealRefs = useRef([]);
+  const [planPath, setPlanPath] = useState(getPlanPath);
+  const [paused, setPaused] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
-  /* ---------- USER ROLE ---------- */
-  const getUserRole = () => {
-    if (localStorage.getItem("library_admin_token")) return "admin";
-    if (localStorage.getItem("library_token")) return "student";
-    return "guest";
-  };
-
-  const [userRole, setUserRole] = useState(getUserRole);
+  const slide = slides[slideIndex];
+  const focus = focusIdeas[focusIndex];
 
   useEffect(() => {
-    const syncUserRole = () => setUserRole(getUserRole());
-
-    syncUserRole();
-    window.addEventListener("storage", syncUserRole);
-    window.addEventListener("focus", syncUserRole);
-    window.addEventListener("auth-changed", syncUserRole);
-
+    const sync = () => setPlanPath(getPlanPath());
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("auth-changed", sync);
     return () => {
-      window.removeEventListener("storage", syncUserRole);
-      window.removeEventListener("focus", syncUserRole);
-      window.removeEventListener("auth-changed", syncUserRole);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("auth-changed", sync);
     };
   }, []);
 
-  const isStudentLoggedIn = userRole === "student";
-  const isAdminLoggedIn = userRole === "admin";
-  const isLoggedIn = userRole !== "guest";
-
-  const dashboardPath =
-    userRole === "admin" ? "/admin/dashboard" : "/dashboard";
-
-  /* ---------- AUTO SLIDE ---------- */
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
+    if (paused || menuOpen) return;
+    const timer = window.setInterval(() => {
+      setSlideIndex((index) => (index + 1) % slides.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [paused, menuOpen]);
 
-    return () => clearInterval(timer);
-  }, []);
-
-  /* ---------- REVEAL OBSERVER ---------- */
   useEffect(() => {
-    const elements = revealRefs.current.filter(Boolean);
-    if (!elements.length) return undefined;
-
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("nd-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  /* ---------- ACTIVE SECTION ---------- */
-  useEffect(() => {
-    const sections = navItems
-      .map(([id]) => document.getElementById(id))
-      .filter(Boolean);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSections = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visibleSections[0]) {
-          setActiveSection(visibleSections[0].target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         }
       },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.05, 0.2, 0.5],
-      },
+      { rootMargin: "-15% 0px -65% 0px" },
     );
-
-    sections.forEach((section) => observer.observe(section));
+    navItems.forEach(([id]) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
     return () => observer.disconnect();
   }, []);
 
-  const addRevealRef = (element) => {
-    if (element && !revealRefs.current.includes(element)) {
-      revealRefs.current.push(element);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onEscape(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        document.getElementById("nd-menu-toggle")?.focus();
+      }
     }
-  };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [menuOpen]);
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  function closeMenu() {
+    setMenuOpen(false);
+  }
 
-  const previousSlide = () =>
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-
-  const closeMenu = () => setMenuOpen(false);
-
-  const scrollToSection = (id) => {
-    closeMenu();
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
-  };
-
-  const getActionPath = () => {
-    if (userRole === "admin") return "/admin/dashboard";
-    if (userRole === "student") return "/dashboard";
-    return "/login";
-  };
-
-  const actionLabel = isLoggedIn ? "Dashboard" : "Book Your Seat";
+  function showSlide(index) {
+    setSlideIndex((index + slides.length) % slides.length);
+    setPaused(true);
+  }
 
   return (
-    <div className="nd-library-page">
-      {/* ================= NAVBAR ================= */}
+    <div className="nd-library-page drishti-home drishti-expanded">
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
-          <Link to="/" className="nd-logo" onClick={closeMenu}>
-            <span className="nd-logo-icon">
-              <img
-                src="/LibraryLogo.png"
-                alt="New Drishti Library"
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  objectFit: "contain",
-                  display: "block",
-                }}
-              />
-            </span>
-
-            <span className="nd-logo-text">
-              <strong>New Drishti</strong>
-              <small>LIBRARY</small>
-            </span>
-          </Link>
+          <Logo onClick={closeMenu} />
 
           <nav
+            id="nd-home-nav"
             className={`nd-nav ${menuOpen ? "nd-nav-open" : ""}`}
             aria-label="Main navigation"
           >
             {navItems.map(([id, label]) => (
               <a
-                href={`#${id}`}
                 key={id}
+                href={`#${id}`}
                 className={activeSection === id ? "active" : ""}
-                onClick={(event) => {
-                  event.preventDefault();
-                  scrollToSection(id);
-                }}
+                onClick={closeMenu}
               >
                 {label}
               </a>
             ))}
-
-            {isStudentLoggedIn || isAdminLoggedIn ? (
-              <Link
-                to={dashboardPath}
-                className="nd-mobile-login"
-                onClick={closeMenu}
-              >
-                Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="nd-mobile-login"
-                  onClick={closeMenu}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/login"
-                  className="nd-mobile-book"
-                  onClick={closeMenu}
-                >
-                  Book Your Seat <span>→</span>
-                </Link>
-              </>
-            )}
+            <Link to="/login" className="nd-mobile-login" onClick={closeMenu}>
+              Login
+            </Link>
+            <a href="#pricing" className="nd-mobile-book" onClick={closeMenu}>
+              Book Seat →
+            </a>
           </nav>
 
           <div className="nd-navbar-actions">
-            {isStudentLoggedIn || isAdminLoggedIn ? (
-              <Link to={dashboardPath} className="nd-login-btn">
-                Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" className="nd-login-btn">
-                  Login
-                </Link>
-                <Link to="/login" className="nd-book-btn">
-                  Book Your Seat <span>→</span>
-                </Link>
-              </>
-            )}
+            <Link to="/login" className="nd-login-btn">
+              Login
+            </Link>
+            <a href="#pricing" className="nd-book-btn">
+              Book Seat →
+            </a>
           </div>
 
           <button
+            id="nd-menu-toggle"
             type="button"
             className={`nd-menu-btn ${menuOpen ? "active" : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
+            onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
+            aria-controls="nd-home-nav"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           >
             <span />
             <span />
@@ -460,291 +446,291 @@ export default function Home() {
       </header>
 
       <main>
-        {/* ================= HERO ================= */}
-        <section id="home" className="nd-hero">
-          {slides.map((slide, index) => (
+        {/* PHOTO CAROUSEL */}
+        <section
+          id="home"
+          className="nd-hero"
+          aria-label="Welcome to New Drishti Library"
+        >
+          {slides.map((item, index) => (
             <div
-              key={slide.title}
-              className={`nd-slide ${
-                index === currentSlide ? "nd-slide-active" : ""
-              }`}
-              style={{ backgroundImage: `url("${slide.image}")` }}
-              aria-hidden={index !== currentSlide}
+              key={item.title}
+              className={`nd-slide ${index === slideIndex ? "nd-slide-active" : ""}`}
+              style={{ backgroundImage: `url("${item.image}")` }}
+              aria-hidden="true"
             >
               <div className="nd-hero-overlay" />
             </div>
           ))}
 
-          <button
-            type="button"
-            className="nd-carousel-arrow nd-carousel-prev"
-            onClick={previousSlide}
-            aria-label="Previous slide"
-          >
-            ←
-          </button>
-
-          <button
-            type="button"
-            className="nd-carousel-arrow nd-carousel-next"
-            onClick={nextSlide}
-            aria-label="Next slide"
-          >
-            →
-          </button>
-
           <div className="nd-hero-content">
-            <div className="nd-hero-badge">
-              ✦ {slides[currentSlide].eyebrow}
-            </div>
-
-            <div className="nd-hero-counter">
-              <span>{String(currentSlide + 1).padStart(2, "0")}</span>
-              <i />
-              <span>{String(slides.length).padStart(2, "0")}</span>
-            </div>
-
-            <h1>{slides[currentSlide].title}</h1>
-
-            <p>{slides[currentSlide].subtitle}</p>
-
+            <div className="nd-hero-badge">{slide.label}</div>
+            <h1>{slide.title}</h1>
+            <p>{slide.text}</p>
             <div className="nd-hero-buttons">
-              <Link to={getActionPath()} className="nd-primary-btn">
-                {actionLabel} <span>→</span>
+              <a href="#pricing" className="nd-primary-btn">
+                Book Seat →
+              </a>
+              <Link to="/login" className="nd-secondary-btn">
+                Login
               </Link>
-
-              <button
-                type="button"
-                className="nd-secondary-btn"
-                onClick={() => scrollToSection("services")}
-              >
-                Explore Facilities
-              </button>
             </div>
-
             <div className="nd-hero-trust">
-              <span>✓ 225 Seats</span>
-              <span>✓ 24×7 Library</span>
-              <span>✓ Student Focused</span>
+              <span>✓ 225 study seats</span>
+              <span>✓ Open 24×7</span>
+              <span>✓ 3+ years serving students</span>
             </div>
           </div>
 
-          <div className="nd-carousel-dots">
-            {slides.map((slide, index) => (
+          <div className="dx-carousel" aria-label="Slideshow controls">
+            <button
+              type="button"
+              onClick={() => showSlide(slideIndex - 1)}
+              aria-label="Previous slide"
+            >
+              ←
+            </button>
+            {slides.map((item, index) => (
               <button
+                key={item.title}
                 type="button"
-                key={slide.title}
-                className={index === currentSlide ? "active" : ""}
-                onClick={() => setCurrentSlide(index)}
-                aria-label={`Go to slide ${index + 1}`}
-              />
+                className="dx-dot"
+                aria-label={`Show slide ${index + 1}`}
+                aria-pressed={index === slideIndex}
+                onClick={() => showSlide(index)}
+              >
+                <span />
+              </button>
             ))}
-          </div>
-
-          <div className="nd-scroll-indicator">
-            <span>Scroll to explore</span>
-            <div>↓</div>
+            <button
+              type="button"
+              onClick={() => showSlide(slideIndex + 1)}
+              aria-label="Next slide"
+            >
+              →
+            </button>
+            <button type="button" onClick={() => setPaused((value) => !value)}>
+              {paused ? "Play" : "Pause"}
+            </button>
           </div>
         </section>
 
-        {/* ================= INTRO ================= */}
+        {/* INTRO */}
         <section className="nd-intro">
-          <div
-            ref={addRevealRef}
-            className="nd-section-container nd-intro-grid nd-reveal"
-          >
+          <div className="nd-section-container nd-intro-grid">
             <div>
               <span className="nd-section-label">YOUR STUDY SPACE</span>
               <h2>
-                Where <span>Focus</span> Meets Opportunity
+                Where <span>focus</span> meets opportunity.
               </h2>
             </div>
-
             <div className="nd-intro-text">
               <p>
-                New Drishti Library is more than just a place filled with books.
-                It is a dedicated environment created for students who are
-                serious about their future.
+                A good study day often begins with a simple decision: where will
+                I sit, and what will I finish? At New Drishti Library, you can
+                bring a chapter, a mock paper or an unfinished assignment and
+                give it a proper place in your day.
               </p>
               <p>
-                Come with a goal, choose your seat and give your preparation the
-                time and attention it deserves.
+                Explore the seats, find your preferred shift and see how
+                students preparing for different courses can use the space.
               </p>
-              <button
-                type="button"
-                className="nd-text-link"
-                onClick={() => scrollToSection("services")}
-              >
-                Explore our facilities <span>→</span>
-              </button>
+              <a href="#courses" className="nd-text-link">
+                Explore study options →
+              </a>
             </div>
           </div>
         </section>
 
-        {/* ================= STATS ================= */}
-        <section className="nd-stats">
+        {/* STATS */}
+        <section className="nd-stats" aria-label="Library at a glance">
           <div className="nd-section-container nd-stats-grid">
-            <div className="nd-stat">
-              <strong>225</strong>
-              <span>Study Seats</span>
-            </div>
-            <div className="nd-stat">
-              <strong>24×7</strong>
-              <span>Library Access</span>
-            </div>
-            <div className="nd-stat">
-              <strong>3</strong>
-              <span>Study Shifts</span>
-            </div>
-            <div className="nd-stat">
-              <strong>1</strong>
-              <span>Goal — Your Success</span>
+            {stats.map(([value, label]) => (
+              <div className="nd-stat" key={label}>
+                <strong>{value}</strong>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* COURSES & EXAM PREPARATION */}
+        <section id="courses" className="dx-courses">
+          <div className="nd-section-container">
+            <SectionHeading
+              label="COURSES & EXAM PREPARATION"
+              text="Find your preparation area and open a card for one practical way to use your next session."
+            >
+              What are you <span>studying for?</span>
+            </SectionHeading>
+
+            <div className="dx-course-grid">
+              {courses.map((course) => (
+                <article className="dx-course-card" key={course.name}>
+                  <span className="dx-course-category">{course.category}</span>
+                  <h3>{course.name}</h3>
+                  <p>{course.description}</p>
+                  <details>
+                    <summary>Try a study session</summary>
+                    <p>{course.session}</p>
+                  </details>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* ================= FACILITIES ================= */}
+        {/* ABOUT US */}
+        <section id="about" className="nd-about">
+          <div className="nd-section-container nd-about-grid">
+            <div className="nd-about-image">
+              <img
+                src={images.about}
+                alt="A library reading room lined with bookshelves"
+                loading="lazy"
+              />
+              <div className="nd-about-floating-card">
+                <strong>3+ years</strong>
+                <span>of supporting student routines</span>
+              </div>
+            </div>
+            <div className="nd-about-content">
+              <span className="nd-section-label">
+                ABOUT NEW DRISHTI LIBRARY
+              </span>
+              <h2>
+                More than three years of making <span>room for study.</span>
+              </h2>
+              <p>
+                For more than three years, New Drishti Library has offered a
+                peaceful and disciplined environment for students. The idea is
+                simple: when you arrive to study, the essentials should already
+                be there. A seat, water, a charging point and a quiet room let
+                you open your books and begin.
+              </p>
+              <p>
+                Every student brings a different timetable. Some arrive early
+                for a demanding subject. Others come after college with a list
+                of assignments or choose the night shift for uninterrupted
+                revision. Our three daily shifts make space for these different
+                routines.
+              </p>
+              <p>
+                We also know that a long session needs a proper break. A
+                separate lunch area, a refreshment space and a daily newspaper
+                help make the library a place you can settle into for the day.
+              </p>
+              <div className="nd-about-points">
+                {[
+                  "Quiet and disciplined reading space",
+                  "Morning, evening and night shifts",
+                  "Facilities for books and digital learning",
+                  "Monthly Normal and Special seat options",
+                ].map((point) => (
+                  <div key={point}>
+                    <span>✓</span>
+                    <p>{point}</p>
+                  </div>
+                ))}
+              </div>
+              <a href="#contact" className="nd-text-link">
+                Talk to the library →
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* FACILITIES */}
         <section id="services" className="nd-services">
           <div className="nd-section-container">
-            <div ref={addRevealRef} className="nd-section-heading nd-reveal">
-              <span className="nd-section-label">OUR FACILITIES</span>
-              <h2>
-                Everything You Need to <span>Study Better</span>
-              </h2>
-              <p>
-                From comfortable seats to daily newspapers and refreshments, New
-                Drishti Library is designed around your study needs.
-              </p>
-            </div>
-
+            <SectionHeading
+              label="OUR FACILITIES"
+              text="The essentials for a short revision session or a full day with your books."
+            >
+              Everything you need to <span>study comfortably.</span>
+            </SectionHeading>
             <div className="nd-services-grid">
-              {services.map((service, index) => (
-                <div
-                  ref={addRevealRef}
-                  className="nd-service-card nd-reveal"
-                  key={service.title}
-                  style={{ "--nd-delay": `${index * 70}ms` }}
-                >
+              {facilities.map(([icon, title, text]) => (
+                <article key={title} className="nd-service-card">
                   <div className="nd-service-top">
-                    <div className="nd-service-icon">{service.icon}</div>
-                    <span>0{index + 1}</span>
+                    <div className="nd-service-icon" aria-hidden="true">
+                      {icon}
+                    </div>
                   </div>
-                  <h3>{service.title}</h3>
-                  <p>{service.text}</p>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
                   <div className="nd-card-line" />
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================= WHY CHOOSE US ================= */}
+        {/* WHY CHOOSE US */}
         <section className="nd-why-us">
           <div className="nd-section-container">
-            <div ref={addRevealRef} className="nd-section-heading nd-reveal">
-              <span className="nd-section-label">WHY CHOOSE US</span>
-              <h2>
-                Built for <span>Serious Students</span>
-              </h2>
-              <p>
-                Everything at New Drishti Library is designed to help you stay
-                consistent, focused and motivated.
-              </p>
-            </div>
-
+            <SectionHeading label="WHY CHOOSE US">
+              A library that fits <span>the way you study.</span>
+            </SectionHeading>
             <div className="nd-why-grid">
-              {whyChooseUs.map((item, index) => (
-                <div
-                  key={item.title}
-                  ref={addRevealRef}
-                  className="nd-why-card nd-reveal"
-                  style={{ "--nd-delay": `${index * 90}ms` }}
-                >
-                  <div className="nd-why-icon">{item.icon}</div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
+              {reasons.map(([icon, title, text]) => (
+                <article key={title} className="nd-why-card">
+                  <div className="nd-why-icon" aria-hidden="true">
+                    {icon}
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================= TIMINGS ================= */}
-        <section className="nd-timings">
+        {/* STUDY SHIFTS */}
+        <section id="shifts" className="nd-timings">
           <div className="nd-section-container">
-            <div ref={addRevealRef} className="nd-section-heading nd-reveal">
-              <span className="nd-section-label">24×7 STUDY ACCESS</span>
-              <h2>
-                Choose Your <span>Study Time</span>
-              </h2>
-              <p>
-                Study according to your routine with our three convenient time
-                slots.
-              </p>
-            </div>
-
+            <SectionHeading
+              label="STUDY TIMINGS"
+              text="Choose the shift you can return to consistently. Call the library for availability in that shift."
+            >
+              Find your <span>study hours.</span>
+            </SectionHeading>
             <div className="nd-timing-grid">
-              {timings.map((item, index) => (
-                <div
-                  ref={addRevealRef}
-                  className="nd-timing-card nd-reveal"
-                  key={item.title}
-                  style={{ "--nd-delay": `${index * 100}ms` }}
-                >
-                  <div className="nd-timing-number">0{index + 1}</div>
-                  <span className="nd-timing-label">{item.title}</span>
-                  <h3>{item.time}</h3>
-                  <p>{item.text}</p>
-                </div>
+              {shifts.map(([name, time, text]) => (
+                <article className="nd-timing-card" key={name}>
+                  <span className="nd-timing-label">{name}</span>
+                  <h3>{time}</h3>
+                  <p>{text}</p>
+                </article>
               ))}
             </div>
-
-            <div ref={addRevealRef} className="nd-open-badge nd-reveal">
-              <span>●</span>
-              New Drishti Library — Open 24×7
+            <div className="nd-open-badge">
+              <span>●</span> New Drishti Library — Open 24×7
             </div>
           </div>
         </section>
 
-        {/* ================= PRICING ================= */}
+        {/* BOOK SEAT */}
         <section id="pricing" className="nd-pricing">
           <div className="nd-section-container">
-            <div ref={addRevealRef} className="nd-section-heading nd-reveal">
-              <span className="nd-section-label">MEMBERSHIP OPTIONS</span>
-              <h2>
-                Choose Your <span>Seat</span>
-              </h2>
-              <p>
-                Select the study seat that suits your preparation and
-                requirements.
-              </p>
-            </div>
-
+            <SectionHeading
+              label="MONTHLY MEMBERSHIP"
+              text="Compare the facilities and monthly fee, then continue through your student account."
+            >
+              Choose your <span>study seat.</span>
+            </SectionHeading>
             <div className="nd-pricing-grid">
-              {plans.map((plan, index) => (
-                <div
-                  ref={addRevealRef}
-                  className={`nd-price-card nd-reveal ${
-                    plan.featured ? "nd-price-featured" : ""
-                  }`}
-                  key={plan.title}
-                  style={{ "--nd-delay": `${index * 120}ms` }}
+              {plans.map((plan) => (
+                <article
+                  key={plan.name}
+                  className={`nd-price-card ${plan.featured ? "nd-price-featured" : ""}`}
                 >
-                  {plan.featured && (
-                    <div className="nd-popular-badge">MOST POPULAR</div>
-                  )}
-
-                  <span className="nd-price-type">{plan.type}</span>
-
-                  <h3>{plan.title}</h3>
-
+                  <h3>{plan.name}</h3>
                   <div className="nd-price-block">
                     <span className="nd-price-amount">{plan.price}</span>
-                    <span className="nd-price-period">{plan.period}</span>
+                    <span className="nd-price-period"> / month</span>
                   </div>
-
                   <p className="nd-price-description">{plan.description}</p>
-
                   <div className="nd-price-features">
                     {plan.features.map((feature) => (
                       <div key={feature}>
@@ -753,276 +739,230 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-
-                  <Link to={getActionPath()} className="nd-price-btn">
-                    {isLoggedIn ? "Dashboard" : plan.cta} <span>→</span>
+                  <Link to={planPath} className="nd-price-btn">
+                    {plan.button} →
                   </Link>
-                </div>
+                </article>
               ))}
             </div>
-
             <p className="nd-pricing-note">
-              * Contact New Drishti Library for the current membership price and
-              availability.
+              First visit?{" "}
+              <Link to="/register">Create your student account</Link>. For
+              current fees and availability, call{" "}
+              <a href="tel:+916394468584">6394468584</a>.
             </p>
           </div>
         </section>
 
-        {/* ================= ABOUT ================= */}
-        <section id="about" className="nd-about">
-          <div className="nd-section-container nd-about-grid">
-            <div
-              ref={addRevealRef}
-              className="nd-about-image nd-reveal nd-reveal-left"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=1000&q=90"
-                alt="New Drishti Library reading area"
-              />
-              <div className="nd-about-floating-card">
-                <strong>New Drishti</strong>
-                <span>Your place to focus.</span>
-              </div>
-            </div>
-
-            <div
-              ref={addRevealRef}
-              className="nd-about-content nd-reveal nd-reveal-right"
-            >
-              <span className="nd-section-label">ABOUT NEW DRISHTI</span>
+        {/* INTERACTIVE STUDY MOTIVATION */}
+        <section id="motivation" className="dh-focus-section">
+          <div className="nd-section-container dh-focus-grid">
+            <div className="dh-focus-intro">
+              <span className="nd-section-label">STUDY MOTIVATION</span>
               <h2>
-                A Space Designed for Your <span>Dreams</span>
+                How is your <em>preparation going?</em>
               </h2>
-
               <p>
-                At New Drishti Library, we believe that the right environment
-                can make a huge difference in a student's preparation.
+                Pick what feels closest to today. Take one practical task back
+                to your desk.
               </p>
-              <p>
-                Our goal is simple — provide a clean, peaceful and disciplined
-                study space where students can spend their valuable time
-                learning and preparing for their future.
-              </p>
-
-              <div className="nd-about-points">
-                <div>
-                  <span>✓</span>
-                  <p>Dedicated study environment</p>
-                </div>
-                <div>
-                  <span>✓</span>
-                  <p>Comfortable individual seating</p>
-                </div>
-                <div>
-                  <span>✓</span>
-                  <p>Cool drinking water</p>
-                </div>
-                <div>
-                  <span>✓</span>
-                  <p>Refreshment and lunch area</p>
-                </div>
-                <div>
-                  <span>✓</span>
-                  <p>Daily newspaper and current affairs</p>
-                </div>
-                <div>
-                  <span>✓</span>
-                  <p>24×7 study access</p>
-                </div>
+              <div
+                className="dh-focus-options"
+                role="group"
+                aria-label="Choose your study challenge"
+              >
+                {focusIdeas.map((item, index) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    aria-pressed={focusIndex === index}
+                    onClick={() => setFocusIndex(index)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             </div>
+            <article
+              className="dh-focus-note"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span className="dh-note-label">{focus.label}</span>
+              <h3>{focus.title}</h3>
+              <p>{focus.text}</p>
+              <div className="dh-today-task">
+                <strong>Try this today</strong>
+                <p>{focus.task}</p>
+              </div>
+            </article>
           </div>
         </section>
 
-        {/* ================= GALLERY ================= */}
+        {/* GALLERY */}
         <section id="gallery" className="nd-gallery">
           <div className="nd-section-container">
-            <div ref={addRevealRef} className="nd-section-heading nd-reveal">
-              <span className="nd-section-label">OUR STUDY SPACE</span>
-              <h2>
-                A Glimpse of <span>Our Environment</span>
-              </h2>
-              <p>
-                Discover the calm and disciplined atmosphere that helps students
-                stay focused, productive and motivated.
-              </p>
-            </div>
-
+            <SectionHeading label="GALLERY">
+              Scenes from <span>study life.</span>
+            </SectionHeading>
             <div className="nd-gallery-grid">
-              {galleryPhotos.map((photo, index) => (
-                <div
-                  key={photo.title}
-                  ref={addRevealRef}
-                  className="nd-gallery-card nd-reveal"
-                  style={{ "--nd-delay": `${index * 80}ms` }}
-                >
+              {gallery.map(([image, category, title]) => (
+                <div key={image} className="nd-gallery-card">
                   <div className="nd-gallery-image-wrap">
-                    <img src={photo.image} alt={photo.title} />
+                    <img
+                      src={`https://images.unsplash.com/${image}?auto=format&fit=crop&w=850&q=80`}
+                      alt={title}
+                      loading="lazy"
+                    />
                     <div className="nd-gallery-overlay">
-                      <span>{photo.category}</span>
-                      <h3>{photo.title}</h3>
+                      <span>{category}</span>
+                      <h3>{title}</h3>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-
-            <p className="nd-gallery-footer">
-              ✦ Real spaces, real students, real focus.
-            </p>
           </div>
         </section>
 
-        {/* ================= MOTIVATION QUOTE ================= */}
+        {/* MOTIVATION QUOTE */}
         <section className="nd-quote">
           <div className="nd-quote-overlay" />
-          <div
-            ref={addRevealRef}
-            className="nd-section-container nd-quote-content nd-reveal"
-          >
-            <span>YOUR FUTURE IS BUILT ONE DAY AT A TIME.</span>
+          <div className="nd-section-container nd-quote-content">
+            <span>A THOUGHT FOR YOUR NEXT SESSION</span>
             <h2>
-              Your Competition Is Studying.
-              <br />
-              <em>So Should You.</em>
+              “On a difficult day, <em>finish one page.</em>”
             </h2>
             <p>
-              One focused hour today can become the achievement you celebrate
-              tomorrow.
+              Write the date beside it. At the end of the week, look back at
+              those pages. They are a better record of your effort than any
+              single afternoon felt at the time.
             </p>
-            <Link to={getActionPath()} className="nd-primary-btn">
-              {isLoggedIn ? "Dashboard" : "Start Your Journey"} <span>→</span>
-            </Link>
+            <a href="#motivation" className="nd-primary-btn">
+              Find today’s study task →
+            </a>
           </div>
         </section>
 
-        {/* ================= CONTACT ================= */}
+        {/* FAQ */}
+        <section id="faq" className="dh-faq">
+          <div className="nd-section-container dh-faq-layout">
+            <div>
+              <span className="nd-section-label">BEFORE YOU JOIN</span>
+              <h2>Questions students ask.</h2>
+              <p>Seats, timings, courses and your first day at the library.</p>
+            </div>
+            <div className="dh-faq-list">
+              {faqs.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT */}
         <section id="contact" className="nd-contact">
           <div className="nd-section-container nd-contact-grid">
-            <div
-              ref={addRevealRef}
-              className="nd-contact-content nd-reveal nd-reveal-left"
-            >
-              <span className="nd-section-label">GET IN TOUCH</span>
-              <h2>Have a Question?</h2>
+            <div className="nd-contact-content">
+              <span className="nd-section-label">CONTACT NEW DRISHTI</span>
+              <h2>Have a seat or shift in mind?</h2>
               <p>
-                Want to know more about our seats, facilities, timings or
-                membership? Get in touch with New Drishti Library.
+                Call to check your preferred shift, ask about a Normal or
+                Special seat, or find out what to bring for your first visit.
               </p>
-
               <a href="tel:+916394468584" className="nd-phone">
-                <span>📞</span>
+                <span aria-hidden="true">📞</span>
                 <div>
-                  <small>Call Us</small>
+                  <small>Call the library</small>
                   <strong>6394468584</strong>
                 </div>
               </a>
-
               <div className="nd-contact-extra">
                 <div className="nd-contact-extra-item">
-                  <span>📍</span>
+                  <span aria-hidden="true">📍</span>
                   <div>
-                    <small>Visit Us</small>
+                    <small>Visit us</small>
                     <strong>New Drishti Library</strong>
                   </div>
                 </div>
-
                 <div className="nd-contact-extra-item">
-                  <span>⏰</span>
+                  <span aria-hidden="true">🕐</span>
                   <div>
-                    <small>Open Hours</small>
-                    <strong>24 × 7 Open</strong>
+                    <small>Library hours</small>
+                    <strong>Open 24×7</strong>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div
-              ref={addRevealRef}
-              className="nd-contact-card nd-reveal nd-reveal-right"
-            >
-              <div className="nd-contact-card-icon">📚</div>
-              <h3>Ready to Start Studying?</h3>
+            <div className="nd-contact-card">
+              <div className="nd-contact-card-icon" aria-hidden="true">
+                📚
+              </div>
+              <h3>Ready for your first study session?</h3>
               <p>
-                Create your account and book your seat to begin your study
-                journey at New Drishti Library.
+                Create your student account to get started. Already registered?
+                Use Student Login to continue.
               </p>
-              <Link to={getActionPath()} className="nd-primary-btn">
-                {actionLabel} <span>→</span>
+              <Link to="/register" className="nd-primary-btn">
+                Create an account →
+              </Link>
+              <Link to="/login" className="dx-contact-login">
+                Student Login
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* ================= FOOTER ================= */}
-      <footer className="nd-footer">
+      {/* FOOTER */}
+      <footer className="nd-footer dh-footer">
         <div className="nd-section-container nd-footer-grid">
           <div className="nd-footer-brand">
-            <Link to="/" className="nd-logo">
-              <span className="nd-logo-icon">
-                <img
-                  src="/LibraryLogo.png"
-                  alt="New Drishti Library"
-                  style={{
-                    width: "42px",
-                    height: "42px",
-                    objectFit: "contain",
-                    display: "block",
-                  }}
-                />
-              </span>
-              <span className="nd-logo-text">
-                <strong>New Drishti</strong>
-                <small>LIBRARY</small>
-              </span>
-            </Link>
-
+            <Logo />
             <p>
-              A peaceful place to study, focus and work towards your dreams.
+              More than three years of providing a peaceful study environment.
+              Dedicated seats, flexible shifts and a familiar desk for your next
+              chapter.
             </p>
+            <a href="tel:+916394468584" className="dh-footer-phone">
+              Call 6394468584 ↗
+            </a>
           </div>
-
           <div className="nd-footer-column">
-            <h4>Quick Links</h4>
-            {navItems.map(([id, label]) => (
-              <a
-                href={`#${id}`}
-                key={id}
-                onClick={(event) => {
-                  event.preventDefault();
-                  scrollToSection(id);
-                }}
-              >
-                {label}
-              </a>
-            ))}
+            <h4>Explore the library</h4>
+            <a href="#about">Our story</a>
+            <a href="#courses">Courses & exam preparation</a>
+            <a href="#services">Facilities</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#motivation">Study motivation</a>
           </div>
-
           <div className="nd-footer-column">
-            <h4>Student</h4>
-            <Link to="/login">Login</Link>
-
-            <Link to="/login">Book Your Seat</Link>
-            <Link to="/admin/login" className="footer-admin-link">
-              Admin Login
-            </Link>
+            <h4>Student desk</h4>
+            <a href="#pricing">Book Seat &amp; view fees</a>
+            <Link to="/register">Create an account</Link>
+            <Link to="/login">Student Login</Link>
+            <Link to="/admin/login">Admin Login</Link>
+            <a href="#faq">Common questions</a>
+            <a href="#contact">Contact the library</a>
           </div>
-
           <div className="nd-footer-column">
-            <h4>Contact</h4>
-            <a href="tel:+916394468584">📞 6394468584</a>
-            <span>📚 New Drishti Library</span>
-            <span>⏰ Open 24×7</span>
+            <h4>Plan your visit</h4>
+            <a href="#shifts">View all study timings</a>
+            <span>Morning · 8 AM – 2 PM</span>
+            <span>Evening · 2 PM – 8 PM</span>
+            <span>Night · 8 PM – 8 AM</span>
+            <span>Open 24 hours</span>
           </div>
         </div>
-
         <div className="nd-footer-bottom">
-          <p>
-            © {new Date().getFullYear()} New Drishti Library. All Rights
-            Reserved.
-          </p>
-          <p>Built for students. Built for success.</p>
+          <p>© {new Date().getFullYear()} New Drishti Library.</p>
+          <div className="dh-footer-utility">
+            <Link to="/admin/login">Admin Login</Link>
+            <a href="#home">Back to top ↑</a>
+          </div>
         </div>
       </footer>
     </div>

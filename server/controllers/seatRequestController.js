@@ -1,307 +1,100 @@
 const mongoose = require("mongoose");
-
 const SeatRequest = require("../models/SeatRequest");
 const Seat = require("../models/Seat");
 const Student = require("../models/Student");
+const { valid, available, problem } = require("../models/Seat").studyShifts;
 
-// ==========================================
-// STUDENT REQUEST A SEAT
-// ==========================================
-
-const requestSeat = async (req, res) => {
-  try {
-    const { seatId, reason } = req.body;
-
-    if (!seatId) {
-      return res.status(400).json({
-        success: false,
-        message: "Seat ID is required",
-      });
+function endpoint(action, code = 200) {
+  return async (req, res) => {
+    try {
+      res.status(code).json({ success: true, ...(await action(req)) });
+    } catch (err) {
+      const status =
+        err.status ||
+        (["CastError", "ValidationError"].includes(err.name) ? 400 : 500);
+      if (status === 500) console.error("Seat request failed", err);
+      res
+        .status(status)
+        .json({
+          success: false,
+          message: status === 500 ? "Seat request failed" : err.message,
+        });
     }
-
-    if (!mongoose.Types.ObjectId.isValid(seatId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid seat ID",
-      });
-    }
-
-    const student = await Student.findById(req.user.id);
-
-    if (!student) {
-      return res.status(404).json({
-        success: false,
-        message: "Student not found",
-      });
-    }
-
-    if (student.accountStatus === "blocked") {
-      return res.status(403).json({
-        success: false,
-        message: "Blocked students cannot request a seat",
-      });
-    }
-
-    // Student already has a seat
-    if (student.seat) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "You already have a seat. Please request a seat change instead.",
-      });
-    }
-
-    const seat = await Seat.findById(seatId);
-
-    if (!seat) {
-      return res.status(404).json({
-        success: false,
-        message: "Seat not found",
-      });
-    }
-
-    if (seat.status !== "AVAILABLE") {
-      return res.status(400).json({
-        success: false,
-        message: `Seat is currently ${seat.status.toLowerCase()}`,
-      });
-    }
-
-    // Check existing pending request
-    const existingRequest = await SeatRequest.findOne({
-      student: student._id,
-      status: "PENDING",
-    });
-
-    if (existingRequest) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "You already have a pending seat request",
-      });
-    }
-
-    const seatRequest = await SeatRequest.create({
-      student: student._id,
-      seat: seat._id,
-      requestType: "NEW",
-      status: "PENDING",
-      reason: reason || "",
-    });
-
-    await seatRequest.populate([
-      {
-        path: "seat",
-      },
-      {
-        path: "student",
-        select: "studentId fullName email mobile",
-      },
-    ]);
-
-    return res.status(201).json({
-      success: true,
-      message: "Seat request submitted successfully",
-      request: seatRequest,
-    });
-  } catch (error) {
-    console.error("Request Seat Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Server error while requesting seat",
-      error: error.message,
-    });
-  }
-};
-
-// ==========================================
-// STUDENT GET MY REQUESTS
-// ==========================================
-
-const getMySeatRequests = async (req, res) => {
-  try {
-    const requests = await SeatRequest.find({
-      student: req.user.id,
-    })
-      .populate("seat")
-      .populate(
-        "reviewedBy",
-        "studentId fullName email"
-      )
-      .sort({
-        createdAt: -1,
-      });
-
-    return res.status(200).json({
-      success: true,
-      count: requests.length,
-      requests,
-    });
-  } catch (error) {
-    console.error("Get My Seat Requests Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Server error while fetching seat requests",
-      error: error.message,
-    });
-  }
-};
-
-// ==========================================
-// ADMIN GET PENDING REQUESTS
-// ==========================================
-
-const getPendingSeatRequests = async (req, res) => {
-  try {
-    const requests = await SeatRequest.find({
-      status: "PENDING",
-    })
-      .populate(
-        "student",
-        "studentId fullName email mobile accountStatus"
-      )
-      .populate("seat")
-      .sort({
-        createdAt: 1,
-      });
-
-    return res.status(200).json({
-      success: true,
-      count: requests.length,
-      requests,
-    });
-  } catch (error) {
-    console.error(
-      "Get Pending Seat Requests Error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Server error while fetching pending requests",
-      error: error.message,
-    });
-  }
-};
-
-// ==========================================
-// ADMIN APPROVE REQUEST
-// ==========================================
-
-const approveSeatRequest = async (req, res) => {
-  const session = await mongoose.startSession();
-
-  try {
-    const requestId = req.params.id;
-
-    if (!mongoose.Types.ObjectId.isValid(requestId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid request ID",
-      });
-    }
-
-    session.startTransaction();
-
-    const seatRequest = await SeatRequest.findById(
-      requestId
-    ).session(session);
-
-    if (!seatRequest) {
-      await session.abortTransaction();
-
-      return res.status(404).json({
-        success: false,
-        message: "Seat request not found",
-      });
-    }
-
-    if (seatRequest.status !== "PENDING") {
-      await session.abortTransaction();
-
-      return res.status(400).json({
-        success: false,
-        message:
-          "This seat request has already been processed",
-      });
-    }
-
-    const student = await Student.findById(
-      seatRequest.student
-    ).session(session);
-
-    if (!student) {
-      await session.abortTransaction();
-
-      return res.status(404).json({
-        success: false,
-        message: "Student not found",
-      });
-    }
-
-    // Student already has a seat
-    if (student.seat) {
-      await session.abortTransaction();
-
-      return res.status(400).json({
-        success: false,
-        message:
-          "Student already has an allocated seat",
-      });
-    }
-
-    // Atomically reserve only if still AVAILABLE
-    const seat = await Seat.findOneAndUpdate(
-      {
-        _id: seatRequest.seat,
-        status: "AVAILABLE",
-        student: null,
-      },
-      {
-        $set: {
-          status: "OCCUPIED",
+  };
+}
+const requestSeat = endpoint(
+  (req) =>
+    mongoose.connection.transaction(async (session) => {
+      const { seatId, shift, reason } = req.body;
+      if (!valid(shift)) throw problem(400, "Select a daily shift");
+      // Serialize submissions from the same student, including concurrent tabs.
+      const student = await Student.findByIdAndUpdate(
+        req.user.id,
+        { $inc: { __v: 1 } },
+        { new: true, session },
+      );
+      if (!student) throw problem(404, "Student not found");
+      if (student.accountStatus === "blocked")
+        throw problem(403, "Account blocked");
+      if (student.preferredShift && student.preferredShift !== shift)
+        throw problem(409, "Select your registered timing");
+      if (student.seat)
+        throw problem(409, "You already have an allocated seat");
+      if (
+        await SeatRequest.exists({
           student: student._id,
-        },
-      },
-      {
-        new: true,
-        session,
-      }
-    );
+          status: "PENDING",
+        }).session(session)
+      )
+        throw problem(409, "You already have a pending seat request");
+      const seat = await Seat.findById(seatId).session(session);
+      if (!seat) throw problem(404, "Seat not found");
+      if (!available(seat, shift))
+        throw problem(409, "Seat unavailable for this timing");
+      const [request] = await SeatRequest.create(
+        [{ student: student._id, seat: seat._id, shift, reason: reason || "" }],
+        { session },
+      );
+      await request.populate("seat", "seatNumber seatType status");
+      await request.populate(
+        "student",
+        "studentId fullName email mobile accountStatus",
+      );
+      return { request, message: "Seat request submitted" };
+    }),
+  201,
+);
 
-    if (!seat) {
-      await session.abortTransaction();
-
-      return res.status(409).json({
-        success: false,
-        message:
-          "This seat is no longer available",
-      });
-    }
-
+const approveSeatRequest = endpoint((req) =>
+  mongoose.connection.transaction(async (session) => {
+    const request = await SeatRequest.findOne({
+      _id: req.params.id,
+      status: "PENDING",
+    }).session(session);
+    if (!request) throw problem(409, "Request no longer pending");
+    // An admin explicitly supplies the timing for old pending requests.
+    const shift = request.shift || req.body?.shift;
+    if (!valid(shift))
+      throw problem(400, "Select a timing for this older request");
+    const student = await Student.findById(request.student).session(session);
+    if (!student || student.seat || student.accountStatus === "blocked")
+      throw problem(409, "Student cannot receive this allocation");
+    const seat = await Seat.findById(request.seat).session(session);
+    if (!seat || !available(seat, shift))
+      throw problem(409, "Seat unavailable for this timing");
+    seat.allocations.push({ student: student._id, shift });
+    seat.status = "OCCUPIED";
     student.seat = seat._id;
-
-    await student.save({
-      session,
-    });
-
-    seatRequest.status = "APPROVED";
-    seatRequest.reviewedBy = req.user.id;
-    seatRequest.reviewedAt = new Date();
-
-    await seatRequest.save({
-      session,
-    });
-
-    await session.commitTransaction();
-
-    return res.status(200).json({
-      success: true,
-      message: "Seat request approved successfully",
+    student.preferredShift = shift;
+    request.shift = shift;
+    request.status = "APPROVED";
+    request.reviewedBy = req.user.id;
+    request.reviewedAt = new Date();
+    await seat.save({ session });
+    await student.save({ session });
+    await request.save({ session });
+    return {
+      message: "Seat approved for " + shift,
       seat: {
         id: seat._id,
         seatNumber: seat.seatNumber,
@@ -313,153 +106,48 @@ const approveSeatRequest = async (req, res) => {
         studentId: student.studentId,
         fullName: student.fullName,
       },
-      request: {
-        id: seatRequest._id,
-        status: seatRequest.status,
-      },
-    });
-  } catch (error) {
-    await session.abortTransaction();
+      request: { id: request._id, status: request.status, shift },
+    };
+  }),
+);
 
-    console.error(
-      "Approve Seat Request Error:",
-      error
+function list(filter) {
+  return endpoint(async (req) => {
+    const requests = await SeatRequest.find(filter(req))
+      .populate("seat", "-allocations")
+      .populate(
+        "student",
+        "studentId fullName email mobile accountStatus preferredShift",
+      )
+      .populate("reviewedBy", "studentId fullName email")
+      .sort({ createdAt: req.user.role === "admin" ? 1 : -1 });
+    return { requests, count: requests.length };
+  });
+}
+const getMySeatRequests = list((req) => ({ student: req.user.id }));
+const getPendingSeatRequests = list(() => ({ status: "PENDING" }));
+function finish(status) {
+  return endpoint(async (req) => {
+    const filter = { _id: req.params.id, status: "PENDING" };
+    const changes = { status };
+    if (status === "CANCELLED") filter.student = req.user.id;
+    else
+      Object.assign(changes, {
+        reviewedBy: req.user.id,
+        reviewedAt: new Date(),
+        adminRemark: req.body?.adminRemark || "Rejected by admin",
+      });
+    const request = await SeatRequest.findOneAndUpdate(
+      filter,
+      { $set: changes },
+      { new: true },
     );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Server error while approving seat request",
-      error: error.message,
-    });
-  } finally {
-    session.endSession();
-  }
-};
-
-// ==========================================
-// ADMIN REJECT REQUEST
-// ==========================================
-
-const rejectSeatRequest = async (req, res) => {
-  try {
-    const requestId = req.params.id;
-
-    const { adminRemark } = req.body;
-
-    if (!mongoose.Types.ObjectId.isValid(requestId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid request ID",
-      });
-    }
-
-    const seatRequest = await SeatRequest.findById(
-      requestId
-    );
-
-    if (!seatRequest) {
-      return res.status(404).json({
-        success: false,
-        message: "Seat request not found",
-      });
-    }
-
-    if (seatRequest.status !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message:
-          "This seat request has already been processed",
-      });
-    }
-
-    seatRequest.status = "REJECTED";
-    seatRequest.adminRemark =
-      adminRemark || "Request rejected by admin";
-    seatRequest.reviewedBy = req.user.id;
-    seatRequest.reviewedAt = new Date();
-
-    await seatRequest.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Seat request rejected successfully",
-      request: seatRequest,
-    });
-  } catch (error) {
-    console.error(
-      "Reject Seat Request Error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Server error while rejecting seat request",
-      error: error.message,
-    });
-  }
-};
-
-// ==========================================
-// STUDENT CANCEL REQUEST
-// ==========================================
-
-const cancelSeatRequest = async (req, res) => {
-  try {
-    const requestId = req.params.id;
-
-    if (!mongoose.Types.ObjectId.isValid(requestId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid request ID",
-      });
-    }
-
-    const seatRequest = await SeatRequest.findOne({
-      _id: requestId,
-      student: req.user.id,
-    });
-
-    if (!seatRequest) {
-      return res.status(404).json({
-        success: false,
-        message: "Seat request not found",
-      });
-    }
-
-    if (seatRequest.status !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Only pending requests can be cancelled",
-      });
-    }
-
-    seatRequest.status = "CANCELLED";
-
-    await seatRequest.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Seat request cancelled successfully",
-      request: seatRequest,
-    });
-  } catch (error) {
-    console.error(
-      "Cancel Seat Request Error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Server error while cancelling seat request",
-      error: error.message,
-    });
-  }
-};
-
+    if (!request) throw problem(409, "Request no longer pending");
+    return { request, message: "Seat request " + status.toLowerCase() };
+  });
+}
+const rejectSeatRequest = finish("REJECTED");
+const cancelSeatRequest = finish("CANCELLED");
 module.exports = {
   requestSeat,
   getMySeatRequests,

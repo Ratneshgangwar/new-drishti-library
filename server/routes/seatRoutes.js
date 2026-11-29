@@ -5,6 +5,9 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 
 const {
   getAllSeats,
+  getRoster,
+  setLegacyShift,
+  assignDailySeat,
   getAvailableSeats,
   getSpecialSeats,
   getSeatById,
@@ -24,6 +27,9 @@ const router = express.Router();
 
 router.get("/", getAllSeats);
 
+router.patch("/assign", authMiddleware, adminMiddleware, assignDailySeat);
+router.get("/roster", authMiddleware, adminMiddleware, getRoster);
+router.patch("/:id/shift", authMiddleware, adminMiddleware, setLegacyShift);
 router.get("/available", getAvailableSeats);
 
 router.get("/special", getSpecialSeats);
@@ -32,47 +38,17 @@ router.get("/special", getSpecialSeats);
 // ADMIN MANAGEMENT ROUTES
 // ==========================================
 
-router.patch(
-  "/change",
-  authMiddleware,
-  adminMiddleware,
-  changeStudentSeat
-);
+router.patch("/change", authMiddleware, adminMiddleware, changeStudentSeat);
 
-router.patch(
-  "/:id/vacate",
-  authMiddleware,
-  adminMiddleware,
-  vacateSeat
-);
+router.patch("/:id/vacate", authMiddleware, adminMiddleware, vacateSeat);
 
-router.patch(
-  "/:id/block",
-  authMiddleware,
-  adminMiddleware,
-  blockSeat
-);
+router.patch("/:id/block", authMiddleware, adminMiddleware, blockSeat);
 
-router.patch(
-  "/:id/unblock",
-  authMiddleware,
-  adminMiddleware,
-  unblockSeat
-);
+router.patch("/:id/unblock", authMiddleware, adminMiddleware, unblockSeat);
 
-router.patch(
-  "/:id/reserve",
-  authMiddleware,
-  adminMiddleware,
-  reserveSeat
-);
+router.patch("/:id/reserve", authMiddleware, adminMiddleware, reserveSeat);
 
-router.patch(
-  "/:id/unreserve",
-  authMiddleware,
-  adminMiddleware,
-  unreserveSeat
-);
+router.patch("/:id/unreserve", authMiddleware, adminMiddleware, unreserveSeat);
 
 // ==========================================
 // SINGLE SEAT

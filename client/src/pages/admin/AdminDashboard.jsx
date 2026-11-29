@@ -33,6 +33,153 @@ const resolveFileUrl = (value) => {
   return `${serverBase}/${raw.replace(/^\/+/, "")}`;
 };
 
+function DailySeatForm({ student, afterSave }) {
+  const [shift, setShift] = useState(student.preferredShift || "");
+  const [seatId, setSeatId] = useState("");
+  const [choices, setChoices] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
+  const shifts = ["8 AM – 2 PM", "2 PM – 8 PM", "8 AM – 8 PM", "8 PM – 8 AM"];
+
+  useEffect(() => {
+    let active = true;
+    if (!shift) return;
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const { data } = await adminApi.get("/seats/available", {
+          params: { shift },
+        });
+        if (
+          !data.success ||
+          !Array.isArray(data.seats) ||
+          data.seats.some((seat) => !seat.availableShifts?.includes(shift))
+        ) {
+          throw new Error(
+            "Server did not return timing-specific availability.",
+          );
+        }
+        if (active) setChoices(data.seats);
+      } catch (err) {
+        if (active) {
+          setChoices([]);
+          setError(err.response?.data?.message || err.message);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [shift, version]);
+
+  async function save(assign) {
+    setBusy(true);
+    setError("");
+    try {
+      await adminApi.patch(
+        "/seats/assign",
+        {
+          studentId: student._id,
+          shift,
+          ...(assign ? { seatId } : {}),
+        },
+        {
+          headers: {
+            Authorization:
+              "Bearer " + localStorage.getItem("library_admin_token"),
+          },
+        },
+      );
+      await afterSave();
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="admin-seat-detail-card">
+      <div>
+        <label>
+          Daily study timing
+          <select
+            value={shift}
+            disabled={busy}
+            onChange={(event) => {
+              setSeatId("");
+              setChoices([]);
+              setShift(event.target.value);
+            }}
+          >
+            <option value="">Choose timing</option>
+            {shifts.map((time) => (
+              <option key={time}>{time}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          disabled={busy || !shift || shift === student.preferredShift}
+          onClick={() => save(false)}
+        >
+          Save timing
+        </button>
+      </div>
+      <div>
+        <label>
+          Available seat
+          <select
+            value={seatId}
+            disabled={busy || !shift || loading}
+            onChange={(event) => setSeatId(event.target.value)}
+          >
+            <option value="">
+              {loading ? "Loading seats…" : "Choose a seat"}
+            </option>
+            {choices.map((seat) => (
+              <option key={seat._id} value={seat._id}>
+                {seat.seatNumber} · {seat.seatType}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          disabled={
+            busy ||
+            !seatId ||
+            loading ||
+            (student.preferredShift && student.preferredShift !== shift)
+          }
+          onClick={() => save(true)}
+        >
+          Assign seat for this timing
+        </button>
+        <button
+          type="button"
+          disabled={busy || loading || !shift}
+          onClick={() => {
+            setSeatId("");
+            setVersion((v) => v + 1);
+          }}
+        >
+          Refresh seats
+        </button>
+        {shift && !loading && !error && !choices.length && (
+          <p>No seats available for this timing.</p>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
   const navigate = useNavigate();
 
@@ -438,15 +585,49 @@ export default function AdminDashboard() {
      APPROVE REQUEST
   ========================================================= */
 
+  const shiftOptions = [
+    "8 AM – 2 PM",
+    "2 PM – 8 PM",
+    "8 AM – 8 PM",
+    "8 PM – 8 AM",
+  ];
+  const [timingChoices, setTimingChoices] = useState({});
+  function timingPicker(id) {
+    return (
+      <label>
+        Daily timing{" "}
+        <select
+          value={timingChoices[id] || ""}
+          onChange={(e) =>
+            setTimingChoices((previous) => ({
+              ...previous,
+              [id]: e.target.value,
+            }))
+          }
+        >
+          <option value="">Choose timing</option>
+          {shiftOptions.map((time) => (
+            <option key={time}>{time}</option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+
   const handleApproveRequest = async (request) => {
     if (!request?._id) return;
 
+    const shift = request.shift || timingChoices[request._id];
+    if (!shift) {
+      setRequestMessage("Choose a daily timing first.");
+      return;
+    }
     const seatNumber = request.seat?.seatNumber || "selected seat";
 
     const studentName = request.student?.fullName || "this student";
 
     const confirmed = window.confirm(
-      `Approve ${studentName}'s request for seat ${seatNumber}?`,
+      `Approve ${studentName}'s request for seat ${seatNumber} for ${shift} daily?`,
     );
 
     if (!confirmed) return;
@@ -467,7 +648,7 @@ export default function AdminDashboard() {
 
       const response = await adminApi.patch(
         `/seat-requests/${request._id}/approve`,
-        {},
+        { shift },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -590,7 +771,7 @@ export default function AdminDashboard() {
         return;
       }
 
-      const response = await adminApi.get("/seats", {
+      const response = await adminApi.get("/seats/roster", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -779,11 +960,11 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleSeatVacate = async (seat) => {
-    if (!seat?._id) return;
+  const handleSeatVacate = async (seat, occupant = seat.student) => {
+    if (!seat?._id || !occupant?._id) return;
 
     const confirmed = window.confirm(
-      `Vacate seat ${seat.seatNumber}? This will remove its current student assignment.`,
+      `Vacate seat ${seat.seatNumber}? Release only the allocation for ${occupant.fullName || occupant.studentId}.`,
     );
 
     if (!confirmed) return;
@@ -791,15 +972,13 @@ export default function AdminDashboard() {
     const result = await runSeatAction(
       "patch",
       `/seats/${seat._id}/vacate`,
-      {},
+      { studentId: occupant._id },
       `Seat ${seat.seatNumber} vacated successfully.`,
     );
 
     if (result) {
       setSelectedSeat((previous) =>
-        previous?._id === seat._id
-          ? { ...previous, status: "AVAILABLE", student: null }
-          : previous,
+        previous?._id === seat._id ? null : previous,
       );
     }
   };
@@ -1809,7 +1988,12 @@ export default function AdminDashboard() {
                                 <strong>{seat.seatNumber || "—"}</strong>
                               </td>
 
-                              <td>{seat.seatType || "—"}</td>
+                              <td>
+                                {seat.seatType || "—"}
+                                <div>
+                                  {request.shift || timingPicker(request._id)}
+                                </div>
+                              </td>
 
                               <td>{formatDateTime(request.createdAt)}</td>
 
@@ -2086,6 +2270,11 @@ export default function AdminDashboard() {
                         String(seat.seatNumber || "")
                           .toLowerCase()
                           .includes(query) ||
+                        seat.allocations?.some(({ student, shift }) =>
+                          [student?.fullName, student?.studentId, shift].some(
+                            (value) => value?.toLowerCase().includes(query),
+                          ),
+                        ) ||
                         String(seat.student?.fullName || "")
                           .toLowerCase()
                           .includes(query) ||
@@ -2131,6 +2320,9 @@ export default function AdminDashboard() {
                         >
                           <strong>{seat.seatNumber}</strong>
                           <span>{seat.status || "AVAILABLE"}</span>
+                          {seat.allocations?.map((a) => (
+                            <small key={a.shift}>{a.shift}</small>
+                          ))}
                           {seat.student?.fullName && (
                             <small>{seat.student.fullName}</small>
                           )}
@@ -2219,7 +2411,52 @@ export default function AdminDashboard() {
                             </div>
 
                             <div className="admin-selected-seat-student">
-                              <span>ASSIGNED STUDENT</span>
+                              <span>DAILY ALLOCATIONS</span>
+                              {selectedSeat.allocations?.map((entry) => (
+                                <div key={entry.shift}>
+                                  <strong>
+                                    {entry.shift} · {entry.student?.fullName}
+                                  </strong>
+                                  <small>{entry.student?.studentId}</small>
+                                  <button
+                                    disabled={seatActionLoading}
+                                    onClick={() =>
+                                      handleSeatVacate(
+                                        selectedSeat,
+                                        entry.student,
+                                      )
+                                    }
+                                  >
+                                    Vacate this student
+                                  </button>
+                                </div>
+                              ))}
+                              {selectedSeat.student && (
+                                <div>
+                                  {timingPicker(selectedSeat._id)}
+                                  <button
+                                    disabled={
+                                      seatActionLoading ||
+                                      !timingChoices[selectedSeat._id]
+                                    }
+                                    onClick={async () => {
+                                      const result = await runSeatAction(
+                                        "patch",
+                                        `/seats/${selectedSeat._id}/shift`,
+                                        {
+                                          studentId: selectedSeat.student._id,
+                                          shift:
+                                            timingChoices[selectedSeat._id],
+                                        },
+                                        "Timing saved",
+                                      );
+                                      if (result) setSelectedSeat(null);
+                                    }}
+                                  >
+                                    Set legacy booking timing
+                                  </button>
+                                </div>
+                              )}
 
                               {selectedSeat.student ? (
                                 <div>
@@ -2233,7 +2470,9 @@ export default function AdminDashboard() {
                                   </small>
                                 </div>
                               ) : (
-                                <p>No student assigned.</p>
+                                !selectedSeat.allocations?.length && (
+                                  <p>No student assigned.</p>
+                                )
                               )}
                             </div>
 
@@ -2297,16 +2536,19 @@ export default function AdminDashboard() {
                                 </button>
                               )}
 
-                              {selectedSeat.status === "OCCUPIED" && (
-                                <button
-                                  type="button"
-                                  className="seat-action-warning"
-                                  disabled={seatActionLoading}
-                                  onClick={() => handleSeatVacate(selectedSeat)}
-                                >
-                                  Vacate Seat
-                                </button>
-                              )}
+                              {selectedSeat.student &&
+                                selectedSeat.status === "OCCUPIED" && (
+                                  <button
+                                    type="button"
+                                    className="seat-action-warning"
+                                    disabled={seatActionLoading}
+                                    onClick={() =>
+                                      handleSeatVacate(selectedSeat)
+                                    }
+                                  >
+                                    Vacate Seat
+                                  </button>
+                                )}
                             </div>
                           </aside>
                         )}
@@ -2476,6 +2718,13 @@ export default function AdminDashboard() {
 
                           <strong>{student?.course || "—"}</strong>
                         </div>
+                        <div>
+                          <label>Daily timing</label>
+                          <strong>
+                            {student?.preferredShift ||
+                              "Select timing in Seat Information"}
+                          </strong>
+                        </div>
 
                         <div className="admin-detail-full">
                           <label>Address</label>
@@ -2533,7 +2782,19 @@ export default function AdminDashboard() {
                           </div>
                         </div>
                       ) : (
-                        <div className="admin-no-seat">No seat assigned.</div>
+                        <DailySeatForm
+                          key={student._id}
+                          student={student}
+                          afterSave={() =>
+                            Promise.all([
+                              handleViewStudent(student._id),
+                              loadSeats(),
+                              loadRequests(),
+                              loadDashboard(),
+                              loadStudents(search, statusFilter),
+                            ])
+                          }
+                        />
                       )}
                     </section>
 
@@ -2746,7 +3007,11 @@ export default function AdminDashboard() {
                                   {request.seat?.seatNumber || "—"}
                                 </strong>
 
-                                <span>{request.seat?.seatType || "—"}</span>
+                                <span>
+                                  {request.seat?.seatType || "—"} ·{" "}
+                                  {request.shift ||
+                                    "Legacy timing not recorded"}
+                                </span>
                               </div>
 
                               <span

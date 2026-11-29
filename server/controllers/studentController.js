@@ -109,6 +109,7 @@ async function studentSummary(student) {
     motherName: student.motherName,
     address: student.address,
     course: student.course,
+    preferredShift: student.preferredShift,
     photo: await photoResponse(student.photo),
     aadhaarDocument: {
       url: "",
@@ -145,7 +146,10 @@ async function registerStudent(req, res) {
   let saved = false;
 
   try {
-    const { password } = req.body;
+    const { password, preferredShift } = req.body;
+    if (!require("../models/Seat").studyShifts.valid(preferredShift)) {
+      return fail(res, 400, "Choose a study timing before registering.");
+    }
     const fullName = clean(req.body.fullName);
     const mobile = clean(req.body.mobile);
     const email = clean(req.body.email).toLowerCase();
@@ -216,6 +220,7 @@ async function registerStudent(req, res) {
       motherName: clean(req.body.motherName),
       address,
       course: clean(req.body.course),
+      preferredShift,
       photo: {
         url: "",
         publicId: photoKey,

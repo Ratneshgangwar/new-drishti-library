@@ -1,8 +1,11 @@
-
 const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema(
   {
+    preferredShift: {
+      type: String,
+      enum: require("../models/Seat").studyShifts.shifts,
+    },
     // STUDENT ID
     studentId: {
       type: String,
@@ -107,12 +110,7 @@ const studentSchema = new mongoose.Schema(
     // ACCOUNT STATUS
     accountStatus: {
       type: String,
-      enum: [
-        "pending",
-        "active",
-        "blocked",
-        "inactive",
-      ],
+      enum: ["pending", "active", "blocked", "inactive"],
       default: "pending",
     },
 
@@ -138,7 +136,7 @@ const studentSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // INDEXES

@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const seatRequestSchema = new mongoose.Schema(
   {
+    shift: { type: String, enum: require("../models/Seat").studyShifts.shifts },
     student: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Student",
@@ -22,12 +23,7 @@ const seatRequestSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: [
-        "PENDING",
-        "APPROVED",
-        "REJECTED",
-        "CANCELLED",
-      ],
+      enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"],
       default: "PENDING",
     },
 
@@ -58,17 +54,14 @@ const seatRequestSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // ==========================================
 // CREATE MODEL
 // ==========================================
 
-const SeatRequest = mongoose.model(
-  "SeatRequest",
-  seatRequestSchema
-);
+const SeatRequest = mongoose.model("SeatRequest", seatRequestSchema);
 
 // ==========================================
 // EXPORT MODEL

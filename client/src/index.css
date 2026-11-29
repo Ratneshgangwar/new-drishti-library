@@ -16,8 +16,13 @@
 }
 
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   color: #172033;
   background: #f5f7fb;
   font-synthesis: none;
@@ -149,130 +154,285 @@ img {
    ========================================================= */
 
 @keyframes megaFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes megaFadeInUp {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes megaFadeInDown {
-  from { opacity: 0; transform: translateY(-40px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes megaFadeInLeft {
-  from { opacity: 0; transform: translateX(-50px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes megaFadeInRight {
-  from { opacity: 0; transform: translateX(50px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes megaFadeInScale {
-  from { opacity: 0; transform: scale(0.85); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes megaPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.06); opacity: 0.85; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
 }
 
 @keyframes megaPulseSoft {
-  0%, 100% { box-shadow: 0 0 0 0 var(--c-primary-glow); }
-  70% { box-shadow: 0 0 0 18px rgba(15, 118, 110, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--c-primary-glow);
+  }
+  70% {
+    box-shadow: 0 0 0 18px rgba(15, 118, 110, 0);
+  }
 }
 
 @keyframes megaPulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.5); }
-  100% { box-shadow: 0 0 0 22px rgba(20, 184, 166, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgba(20, 184, 166, 0);
+  }
 }
 
 @keyframes megaBounce {
-  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-14px); }
-  60% { transform: translateY(-7px); }
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-14px);
+  }
+  60% {
+    transform: translateY(-7px);
+  }
 }
 
 @keyframes megaBounceSoft {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @keyframes megaShake {
-  0%, 100% { transform: translateX(0); }
-  10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
-  20%, 40%, 60%, 80% { transform: translateX(6px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-6px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(6px);
+  }
 }
 
 @keyframes megaTada {
-  0% { transform: scale(1); }
-  10%, 20% { transform: scale(0.92) rotate(-3deg); }
-  30%, 50%, 70%, 90% { transform: scale(1.08) rotate(3deg); }
-  40%, 60%, 80% { transform: scale(1.08) rotate(-3deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% {
+    transform: scale(1);
+  }
+  10%,
+  20% {
+    transform: scale(0.92) rotate(-3deg);
+  }
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: scale(1.08) rotate(3deg);
+  }
+  40%,
+  60%,
+  80% {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
 }
 
 @keyframes megaSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes megaFloat {
-  0%, 100% { transform: translateY(0) translateX(0); }
-  33% { transform: translateY(-14px) translateX(6px); }
-  66% { transform: translateY(6px) translateX(-6px); }
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+  33% {
+    transform: translateY(-14px) translateX(6px);
+  }
+  66% {
+    transform: translateY(6px) translateX(-6px);
+  }
 }
 
 @keyframes megaFloatSlow {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-18px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
 }
 
 @keyframes megaDrift {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  25% { transform: translate(12px, -14px) rotate(4deg); }
-  50% { transform: translate(-8px, -22px) rotate(-3deg); }
-  75% { transform: translate(14px, -8px) rotate(2deg); }
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(12px, -14px) rotate(4deg);
+  }
+  50% {
+    transform: translate(-8px, -22px) rotate(-3deg);
+  }
+  75% {
+    transform: translate(14px, -8px) rotate(2deg);
+  }
 }
 
 @keyframes megaGradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes megaShimmer {
-  0% { background-position: -400% 0; }
-  100% { background-position: 400% 0; }
+  0% {
+    background-position: -400% 0;
+  }
+  100% {
+    background-position: 400% 0;
+  }
 }
 
 @keyframes megaShine {
-  0% { left: -100%; }
-  60%, 100% { left: 120%; }
+  0% {
+    left: -100%;
+  }
+  60%,
+  100% {
+    left: 120%;
+  }
 }
 
 @keyframes megaGlow {
-  0%, 100% { box-shadow: 0 0 8px rgba(20, 184, 166, 0.4); }
-  50% { box-shadow: 0 0 28px rgba(20, 184, 166, 0.85); }
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(20, 184, 166, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(20, 184, 166, 0.85);
+  }
 }
 
 @keyframes megaGlowText {
-  0%, 100% { text-shadow: 0 0 6px rgba(20, 184, 166, 0.5); }
-  50% { text-shadow: 0 0 22px rgba(20, 184, 166, 1); }
+  0%,
+  100% {
+    text-shadow: 0 0 6px rgba(20, 184, 166, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 22px rgba(20, 184, 166, 1);
+  }
 }
 
 @keyframes megaMeshMove {
-  0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%; }
-  50% { background-position: 100% 50%, 0% 50%, 50% 100%; }
+  0%,
+  100% {
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 50%;
+  }
+  50% {
+    background-position:
+      100% 50%,
+      0% 50%,
+      50% 100%;
+  }
 }
 
 @keyframes megaAurora {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
     filter: hue-rotate(0deg);
   }
@@ -283,32 +443,60 @@ img {
 }
 
 @keyframes megaBounceIn {
-  0% { opacity: 0; transform: scale(0.3); }
-  50% { opacity: 1; transform: scale(1.08); }
-  70% { transform: scale(0.95); }
-  100% { transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes megaZoomIn {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes megaNavSlide {
-  from { opacity: 0; transform: translateY(-18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes megaSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes loginSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* =========================================================
@@ -404,7 +592,9 @@ img {
   font-size: 24px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .visual-brand-icon::after {
@@ -468,7 +658,9 @@ img {
   font-weight: 800;
   letter-spacing: 1.8px;
   animation: megaFadeInDown 0.8s var(--ease-out) both;
-  transition: transform 0.35s var(--ease-spring), background 0.35s ease,
+  transition:
+    transform 0.35s var(--ease-spring),
+    background 0.35s ease,
     border-color 0.35s ease;
 }
 
@@ -490,7 +682,9 @@ img {
 .visual-main h1 span {
   color: #9ed8ff;
   display: inline-block;
-  transition: transform 0.4s var(--ease-spring), text-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    text-shadow 0.4s ease;
 }
 
 .visual-main h1 span:hover {
@@ -527,14 +721,23 @@ img {
   backdrop-filter: blur(12px);
   position: relative;
   overflow: hidden;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
   animation: megaFadeInUp 0.8s var(--ease-out) both;
 }
 
-.visual-feature:nth-child(1) { animation-delay: 0.45s; }
-.visual-feature:nth-child(2) { animation-delay: 0.55s; }
-.visual-feature:nth-child(3) { animation-delay: 0.65s; }
+.visual-feature:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.visual-feature:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.visual-feature:nth-child(3) {
+  animation-delay: 0.65s;
+}
 
 .visual-feature:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -553,7 +756,9 @@ img {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.11);
   font-size: 18px;
-  transition: transform 0.45s var(--ease-spring), background 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    background 0.4s ease;
 }
 
 .visual-feature:hover > span {
@@ -609,7 +814,8 @@ img {
   align-items: center;
   justify-content: center;
   padding: 45px 55px;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at top right,
       rgba(32, 121, 180, 0.07),
       transparent 35%
@@ -685,7 +891,9 @@ img {
   line-height: 1.5;
   position: relative;
   overflow: hidden;
-  animation: megaShake 0.6s ease, megaFadeInUp 0.5s var(--ease-out) both;
+  animation:
+    megaShake 0.6s ease,
+    megaFadeInUp 0.5s var(--ease-out) both;
 }
 
 .error-message::before {
@@ -704,8 +912,12 @@ img {
   animation: megaFadeInUp 0.7s var(--ease-out) both;
 }
 
-.form-group:nth-child(1) { animation-delay: 0.2s; }
-.form-group:nth-child(2) { animation-delay: 0.3s; }
+.form-group:nth-child(1) {
+  animation-delay: 0.2s;
+}
+.form-group:nth-child(2) {
+  animation-delay: 0.3s;
+}
 
 .form-group label {
   display: block;
@@ -732,7 +944,9 @@ img {
   font-size: 15px;
   opacity: 0.65;
   pointer-events: none;
-  transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    opacity 0.3s ease;
 }
 
 .input-wrapper:focus-within .input-icon {
@@ -750,8 +964,11 @@ img {
   color: #203746;
   font-family: inherit;
   font-size: 14px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease,
-    background 0.25s ease, transform 0.3s ease;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease,
+    transform 0.3s ease;
 }
 
 .form-group input {
@@ -803,7 +1020,9 @@ img {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .primary-button::after {
@@ -898,7 +1117,9 @@ img {
   color: #116f9f;
   font-weight: 800;
   position: relative;
-  transition: color 0.3s ease, transform 0.3s var(--ease-spring);
+  transition:
+    color 0.3s ease,
+    transform 0.3s var(--ease-spring);
 }
 
 .auth-footer a::after {
@@ -1124,7 +1345,9 @@ img {
   text-transform: uppercase;
   position: relative;
   overflow: hidden;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease;
 }
 
 .account-badge:hover {
@@ -1157,14 +1380,24 @@ img {
   overflow: hidden;
   isolation: isolate;
   animation: megaFadeInUp 0.7s var(--ease-out) both;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-color 0.4s ease;
 }
 
-.stat-card:nth-child(1) { animation-delay: 0.1s; }
-.stat-card:nth-child(2) { animation-delay: 0.2s; }
-.stat-card:nth-child(3) { animation-delay: 0.3s; }
-.stat-card:nth-child(4) { animation-delay: 0.4s; }
+.stat-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.stat-card:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.stat-card:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.stat-card:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
 .stat-card::before {
   content: "";
@@ -1201,7 +1434,9 @@ img {
   border-radius: 11px;
   font-size: 12px;
   font-weight: 800;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-radius 0.4s ease;
 }
 
@@ -1241,7 +1476,9 @@ img {
 .stat-card strong {
   color: #111827;
   font-size: 21px;
-  transition: color 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    color 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .stat-card:hover strong {
@@ -1256,7 +1493,9 @@ img {
   margin-bottom: 20px;
   box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
   animation: megaFadeInUp 0.7s var(--ease-out) both;
-  transition: box-shadow 0.4s ease, transform 0.4s var(--ease-spring);
+  transition:
+    box-shadow 0.4s ease,
+    transform 0.4s var(--ease-spring);
 }
 
 .dashboard-card:hover {
@@ -1313,8 +1552,11 @@ img {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .current-seat:hover {
@@ -1335,7 +1577,9 @@ img {
   color: #166534;
   font-size: 16px;
   font-weight: 800;
-  transition: transform 0.5s var(--ease-spring), border-radius 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    border-radius 0.4s ease,
     box-shadow 0.4s ease;
 }
 
@@ -1440,7 +1684,9 @@ img {
   font-weight: 800;
   position: relative;
   overflow: hidden;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-radius 0.4s ease;
 }
 
@@ -1507,7 +1753,8 @@ img {
   font-weight: 600;
   position: relative;
   overflow: hidden;
-  animation: megaFadeInUp 0.5s var(--ease-out) both,
+  animation:
+    megaFadeInUp 0.5s var(--ease-out) both,
     megaPulseSoft 3s ease-in-out infinite;
 }
 
@@ -1643,7 +1890,9 @@ img {
   color: #4b5563;
   font-size: 12px;
   font-weight: 600;
-  transition: color 0.3s ease, transform 0.3s var(--ease-spring);
+  transition:
+    color 0.3s ease,
+    transform 0.3s var(--ease-spring);
 }
 
 .legend-item:hover {
@@ -1657,7 +1906,9 @@ img {
   display: inline-block;
   border-radius: 4px;
   border: 1px solid transparent;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease;
 }
 
 .legend-item:hover .legend-box {
@@ -1749,8 +2000,11 @@ img {
   font-size: 10px;
   font-weight: 800;
   position: relative;
-  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease,
-    border-color 0.25s ease, background 0.25s ease;
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
 }
 
 .seat small {
@@ -1921,7 +2175,9 @@ img {
   background: linear-gradient(135deg, #ffffff, #f7fbfd);
   box-shadow: 0 10px 30px rgba(15, 35, 60, 0.06);
   animation: megaFadeInUp 0.7s var(--ease-out) both;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .dashboard-profile-card:hover {
@@ -1951,7 +2207,9 @@ img {
   font-weight: 800;
   border: 4px solid #fff;
   box-shadow: 0 6px 20px rgba(15, 35, 60, 0.14);
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .dashboard-profile-card:hover .dashboard-large-avatar {
@@ -2125,7 +2383,9 @@ img {
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
   position: relative;
   overflow: hidden;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .profile-library-logo-mark::after {
@@ -2181,8 +2441,12 @@ img {
   color: #173a63;
   font-size: 20px;
   cursor: pointer;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .profile-back-button:hover {
@@ -2203,7 +2467,9 @@ img {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .profile-dashboard-button::after {
@@ -2271,7 +2537,9 @@ img {
   font-weight: 800;
   text-transform: capitalize;
   animation: megaFadeInRight 0.8s var(--ease-out) 0.1s both;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease;
 }
 
 .profile-status:hover {
@@ -2313,7 +2581,8 @@ img {
   background: #eaf8f1;
   border: 1px solid #bfe8d3;
   color: #167449;
-  animation: megaFadeInUp 0.5s var(--ease-out) both,
+  animation:
+    megaFadeInUp 0.5s var(--ease-out) both,
     megaPulseSoft 3s ease-in-out infinite;
 }
 
@@ -2331,7 +2600,9 @@ img {
   background: #fff0f0;
   border: 1px solid #f0c8c8;
   color: #b33838;
-  animation: megaShake 0.6s ease, megaFadeInUp 0.5s var(--ease-out) both;
+  animation:
+    megaShake 0.6s ease,
+    megaFadeInUp 0.5s var(--ease-out) both;
 }
 
 .profile-error::before {
@@ -2351,7 +2622,9 @@ img {
   background: #fff;
   box-shadow: 0 10px 28px rgba(15, 35, 60, 0.05);
   animation: megaFadeInUp 0.8s var(--ease-out) both;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-color 0.4s ease;
 }
 
@@ -2391,7 +2664,9 @@ img {
   border: 5px solid #ffffff;
   box-shadow: 0 8px 30px rgba(15, 23, 42, 0.18);
   position: relative;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .profile-main-avatar::after {
@@ -2563,8 +2838,11 @@ img {
   color: #0785a5;
   font-size: 12px;
   font-weight: 800;
-  transition: transform 0.45s var(--ease-spring), background 0.4s ease,
-    color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    background 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .profile-card:hover .profile-section-number {
@@ -2596,7 +2874,9 @@ img {
   padding: 15px 10px;
   border-bottom: 1px solid #edf1f4;
   border-radius: 8px;
-  transition: background 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    background 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .profile-detail-item:hover {
@@ -2654,8 +2934,11 @@ img {
   border: 1px solid #e5ebf0;
   border-radius: 13px;
   background: #fbfcfd;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
-    border-color 0.4s ease, background 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease,
+    background 0.4s ease;
 }
 
 .document-status-card:hover {
@@ -2675,7 +2958,9 @@ img {
   border-radius: 11px;
   background: #edf6f8;
   font-size: 20px;
-  transition: transform 0.5s var(--ease-spring), background 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    background 0.4s ease,
     box-shadow 0.4s ease;
 }
 
@@ -2712,7 +2997,9 @@ img {
   border-radius: 13px;
   background: #eef7fa;
   border: 1px solid #d7ebf0;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
     background 0.4s ease;
 }
 
@@ -2773,11 +3060,8 @@ img {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: linear-gradient(
-      135deg,
-      rgba(10, 25, 47, 0.96),
-      rgba(18, 61, 92, 0.88)
-    ),
+  background:
+    linear-gradient(135deg, rgba(10, 25, 47, 0.96), rgba(18, 61, 92, 0.88)),
     url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=85")
       center / cover no-repeat;
   color: #ffffff;
@@ -2786,7 +3070,8 @@ img {
 .register-visual-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 15% 20%,
       rgba(56, 189, 248, 0.22),
       transparent 30%
@@ -2842,7 +3127,9 @@ img {
   font-size: 23px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .register-brand-icon::after {
@@ -2921,7 +3208,9 @@ img {
 .register-hero-content h1 span {
   color: #67e8f9;
   display: inline-block;
-  transition: transform 0.4s var(--ease-spring), text-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    text-shadow 0.4s ease;
 }
 
 .register-hero-content h1 span:hover {
@@ -2957,8 +3246,11 @@ img {
   backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .motivation-item:hover {
@@ -2978,7 +3270,9 @@ img {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.1);
   font-size: 20px;
-  transition: transform 0.5s var(--ease-spring), background 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    background 0.4s ease;
 }
 
 .motivation-item:hover > span {
@@ -3152,8 +3446,11 @@ img {
   color: #0891b2;
   font-size: 11px;
   font-weight: 800;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .registration-section-title:hover > span {
@@ -3256,7 +3553,9 @@ img {
   box-shadow: 0 6px 20px rgba(24, 39, 75, 0.04);
   position: relative;
   overflow: hidden;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-color 0.4s ease;
 }
 
@@ -3301,7 +3600,9 @@ img {
   justify-content: center;
   border-radius: 11px;
   font-size: 18px;
-  transition: transform 0.45s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .upload-card:hover .upload-icon {
@@ -3363,7 +3664,9 @@ img {
   border-radius: 12px;
   background: #edf8fa;
   font-size: 20px;
-  transition: transform 0.5s var(--ease-spring), background 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    background 0.4s ease,
     box-shadow 0.4s ease;
 }
 
@@ -3409,7 +3712,9 @@ img {
   border-radius: 9px;
   border: 1px solid #d8dee8;
   margin-bottom: 9px;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .photo-preview-box:hover img {
@@ -3427,7 +3732,9 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-color 0.4s ease;
 }
 
@@ -3462,7 +3769,9 @@ img {
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
-  transition: transform 0.45s var(--ease-spring), background 0.4s ease,
+  transition:
+    transform 0.45s var(--ease-spring),
+    background 0.4s ease,
     box-shadow 0.4s ease;
 }
 
@@ -3545,7 +3854,9 @@ img {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  transition: background 0.4s ease, border-color 0.4s ease,
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
     transform 0.4s var(--ease-spring);
 }
 
@@ -3572,7 +3883,9 @@ img {
   min-height: 50px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .register-submit::after {
@@ -3647,8 +3960,14 @@ img {
   overflow-x: hidden;
   color: var(--nd-text);
   background: #fff;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 }
 
 .nd-library-page *,
@@ -3693,7 +4012,9 @@ img {
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
-  transition: background 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out),
+  transition:
+    background 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
     border-color 0.4s var(--ease-out);
   animation: megaFadeInDown 0.7s var(--ease-out) both;
 }
@@ -3765,7 +4086,9 @@ img {
   position: relative;
   overflow: hidden;
   animation: megaGradientShift 8s ease infinite;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease,
     border-radius 0.4s ease;
 }
 
@@ -3806,12 +4129,7 @@ img {
   font-size: 21px;
   letter-spacing: -0.5px;
   font-weight: 850;
-  background: linear-gradient(
-    135deg,
-    #172033 0%,
-    #0f766e 50%,
-    #172033 100%
-  );
+  background: linear-gradient(135deg, #172033 0%, #0f766e 50%, #172033 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -3829,7 +4147,9 @@ img {
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 3px;
-  transition: letter-spacing 0.4s ease, color 0.4s ease;
+  transition:
+    letter-spacing 0.4s ease,
+    color 0.4s ease;
 }
 
 .nd-logo:hover .nd-logo-text small {
@@ -3854,7 +4174,9 @@ img {
   color: #465064;
   font-size: 13.5px;
   font-weight: 650;
-  transition: color 0.3s var(--ease-out), background 0.3s ease,
+  transition:
+    color 0.3s var(--ease-out),
+    background 0.3s ease,
     transform 0.3s var(--ease-spring);
 }
 
@@ -3895,7 +4217,11 @@ img {
 .nd-nav > button.active::after,
 .nd-nav > a.active::after {
   transform: scaleX(1);
-  background: linear-gradient(90deg, var(--nd-primary), var(--nd-primary-light));
+  background: linear-gradient(
+    90deg,
+    var(--nd-primary),
+    var(--nd-primary-light)
+  );
   box-shadow: 0 0 10px var(--c-primary-glow);
 }
 
@@ -3957,7 +4283,9 @@ img {
   overflow: hidden;
   isolation: isolate;
   box-shadow: 0 8px 22px rgba(15, 118, 110, 0.28);
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease,
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease,
     background-position 0.5s ease;
   animation: megaGradientShift 6s ease infinite;
 }
@@ -4020,7 +4348,9 @@ img {
   border: 1px solid #dbe2e8;
   border-radius: 10px;
   background: #fff;
-  transition: background 0.3s ease, border-color 0.3s ease,
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
     transform 0.3s var(--ease-spring);
 }
 
@@ -4097,7 +4427,9 @@ img {
   background-size: cover;
   opacity: 0;
   transform: scale(1.06);
-  transition: opacity 1.2s ease, transform 8s ease;
+  transition:
+    opacity 1.2s ease,
+    transform 8s ease;
 }
 
 .nd-slide-active {
@@ -4109,7 +4441,8 @@ img {
 .nd-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       90deg,
       rgba(5, 16, 24, 0.93) 0%,
       rgba(5, 16, 24, 0.7) 43%,
@@ -4142,8 +4475,11 @@ img {
   font-weight: 850;
   letter-spacing: 1.6px;
   animation: megaFadeInDown 0.9s var(--ease-out) 0.2s both;
-  transition: transform 0.35s var(--ease-spring), background 0.35s ease,
-    border-color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    background 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .nd-hero-badge:hover {
@@ -4169,7 +4505,9 @@ img {
   width: 48px;
   height: 1px;
   background: rgba(255, 255, 255, 0.4);
-  transition: width 0.5s ease, background 0.4s ease;
+  transition:
+    width 0.5s ease,
+    background 0.4s ease;
 }
 
 .nd-hero-counter:hover i {
@@ -4275,7 +4613,9 @@ img {
 }
 
 .nd-hero-trust > span {
-  transition: color 0.3s ease, transform 0.3s var(--ease-spring);
+  transition:
+    color 0.3s ease,
+    transform 0.3s var(--ease-spring);
   cursor: default;
 }
 
@@ -4369,7 +4709,9 @@ img {
 .nd-reveal {
   opacity: 0;
   transform: translateY(40px);
-  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out),
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
     filter 0.9s ease;
   filter: blur(4px);
   transition-delay: var(--nd-delay, 0ms);
@@ -4379,7 +4721,9 @@ img {
   opacity: 0;
   transform: translateX(-60px);
   filter: blur(4px);
-  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out),
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
     filter 0.9s ease;
   transition-delay: var(--nd-delay, 0ms);
 }
@@ -4388,7 +4732,9 @@ img {
   opacity: 0;
   transform: translateX(60px);
   filter: blur(4px);
-  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out),
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
     filter 0.9s ease;
   transition-delay: var(--nd-delay, 0ms);
 }
@@ -4505,11 +4851,7 @@ img {
   width: 280px;
   height: 280px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(139, 92, 246, 0.1),
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.1), transparent 70%);
   animation: megaFloatSlow 11s ease-in-out infinite reverse;
   pointer-events: none;
 }
@@ -4526,7 +4868,9 @@ img {
   color: var(--nd-muted);
   line-height: 1.85;
   font-size: 15px;
-  transition: color 0.3s ease, transform 0.3s ease;
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
 }
 
 .nd-intro-text p:hover {
@@ -4540,12 +4884,7 @@ img {
 
 .nd-stats {
   padding: 45px 0;
-  background: linear-gradient(
-    135deg,
-    #0f766e 0%,
-    #0d9488 50%,
-    #14b8a6 100%
-  );
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
   background-size: 200% 200%;
   animation: megaGradientShift 10s ease infinite;
   position: relative;
@@ -4556,7 +4895,8 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 20% 50%,
       rgba(255, 255, 255, 0.1),
       transparent 40%
@@ -4582,7 +4922,9 @@ img {
   border-right: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
   text-align: center;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease;
 }
 
 .nd-stat:last-child {
@@ -4598,7 +4940,9 @@ img {
   display: block;
   font-size: 32px;
   letter-spacing: -1px;
-  transition: transform 0.4s var(--ease-spring), text-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    text-shadow 0.4s ease;
 }
 
 .nd-stat:hover strong {
@@ -4612,7 +4956,9 @@ img {
   color: rgba(255, 255, 255, 0.75);
   font-size: 11px;
   font-weight: 600;
-  transition: color 0.3s ease, letter-spacing 0.3s ease;
+  transition:
+    color 0.3s ease,
+    letter-spacing 0.3s ease;
 }
 
 .nd-stat:hover span {
@@ -4651,7 +4997,8 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 10% 20%,
       rgba(20, 184, 166, 0.04),
       transparent 35%
@@ -4682,14 +5029,17 @@ img {
   background: #fff;
   overflow: hidden;
   isolation: isolate;
-  transition: transform 0.45s var(--ease-spring),
-    box-shadow 0.45s ease, border-color 0.45s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    box-shadow 0.45s ease,
+    border-color 0.45s ease;
 }
 
 .nd-service-card:hover {
   border-color: rgba(20, 184, 166, 0.35);
   transform: translateY(-10px) scale(1.01);
-  box-shadow: 0 26px 55px rgba(15, 40, 45, 0.14),
+  box-shadow:
+    0 26px 55px rgba(15, 40, 45, 0.14),
     0 0 40px rgba(20, 184, 166, 0.08);
 }
 
@@ -4705,7 +5055,9 @@ img {
   border-radius: 17px 17px 0 0;
   opacity: 0;
   transform: translateY(-100%);
-  transition: transform 0.45s var(--ease-out), opacity 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-out),
+    opacity 0.4s ease;
   animation: megaGradientShift 4s linear infinite;
 }
 
@@ -4728,8 +5080,10 @@ img {
   border-radius: 14px;
   background: var(--nd-primary-soft);
   font-size: 25px;
-  transition: transform 0.5s var(--ease-spring),
-    border-radius 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    border-radius 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .nd-service-card:hover .nd-service-icon {
@@ -4742,7 +5096,9 @@ img {
   color: #dbe8e5;
   font-size: 22px;
   font-weight: 850;
-  transition: color 0.4s ease, transform 0.4s var(--ease-spring);
+  transition:
+    color 0.4s ease,
+    transform 0.4s var(--ease-spring);
 }
 
 .nd-service-card:hover .nd-service-top > span {
@@ -4754,7 +5110,9 @@ img {
   margin: 23px 0 10px;
   color: var(--nd-text);
   font-size: 17px;
-  transition: color 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    color 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .nd-service-card:hover h3 {
@@ -4797,7 +5155,8 @@ img {
 
 .nd-timings {
   padding: 115px 0;
-  background: linear-gradient(rgba(11, 29, 33, 0.94), rgba(11, 29, 33, 0.94)),
+  background:
+    linear-gradient(rgba(11, 29, 33, 0.94), rgba(11, 29, 33, 0.94)),
     url("https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=1800&q=85")
       center / cover;
   position: relative;
@@ -4808,7 +5167,8 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 15% 25%,
       rgba(20, 184, 166, 0.16),
       transparent 35%
@@ -4856,15 +5216,19 @@ img {
   backdrop-filter: blur(10px);
   overflow: hidden;
   isolation: isolate;
-  transition: transform 0.45s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .nd-timing-card:hover {
   transform: translateY(-10px) scale(1.015);
   background: rgba(255, 255, 255, 0.13);
   border-color: rgba(157, 224, 216, 0.4);
-  box-shadow: 0 26px 55px rgba(0, 0, 0, 0.35),
+  box-shadow:
+    0 26px 55px rgba(0, 0, 0, 0.35),
     0 0 45px rgba(20, 184, 166, 0.14);
 }
 
@@ -4875,7 +5239,9 @@ img {
   color: rgba(255, 255, 255, 0.08);
   font-size: 47px;
   font-weight: 850;
-  transition: color 0.45s ease, transform 0.45s var(--ease-spring);
+  transition:
+    color 0.45s ease,
+    transform 0.45s var(--ease-spring);
 }
 
 .nd-timing-card:hover .nd-timing-number {
@@ -4891,7 +5257,9 @@ img {
   font-weight: 850;
   letter-spacing: 1.7px;
   position: relative;
-  transition: color 0.35s ease, letter-spacing 0.35s ease;
+  transition:
+    color 0.35s ease,
+    letter-spacing 0.35s ease;
 }
 
 .nd-timing-card:hover .nd-timing-label {
@@ -4903,7 +5271,9 @@ img {
   margin: 0 0 9px;
   color: #fff;
   font-size: 23px;
-  transition: transform 0.4s var(--ease-spring), text-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    text-shadow 0.4s ease;
 }
 
 .nd-timing-card:hover h3 {
@@ -4917,7 +5287,9 @@ img {
   color: #d7f5f1;
   font-size: 13px;
   font-weight: 800;
-  transition: color 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    color 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .nd-timing-card:hover .nd-timing-time {
@@ -4944,8 +5316,11 @@ img {
   font-weight: 700;
   position: relative;
   overflow: hidden;
-  transition: transform 0.4s var(--ease-spring), background 0.4s ease,
-    border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .nd-open-badge:hover {
@@ -4978,7 +5353,8 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 20% 80%,
       rgba(245, 158, 11, 0.04),
       transparent 35%
@@ -5010,7 +5386,9 @@ img {
   box-shadow: 0 10px 35px rgba(20, 40, 45, 0.05);
   overflow: hidden;
   isolation: isolate;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.5s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.5s ease,
     border-color 0.4s ease;
 }
 
@@ -5046,7 +5424,8 @@ img {
 }
 
 .nd-price-featured:hover {
-  box-shadow: 0 35px 75px rgba(15, 118, 110, 0.28),
+  box-shadow:
+    0 35px 75px rgba(15, 118, 110, 0.28),
     0 0 60px rgba(20, 184, 166, 0.18);
 }
 
@@ -5056,13 +5435,7 @@ img {
   right: 0;
   padding: 9px 16px;
   border-radius: 0 0 0 12px;
-  background: linear-gradient(
-    135deg,
-    #0f766e,
-    #14b8a6,
-    #06b6d4,
-    #0f766e
-  );
+  background: linear-gradient(135deg, #0f766e, #14b8a6, #06b6d4, #0f766e);
   background-size: 300% 300%;
   color: #fff;
   font-size: 9px;
@@ -5070,7 +5443,9 @@ img {
   letter-spacing: 1.1px;
   overflow: hidden;
   animation: megaGradientShift 5s linear infinite;
-  transition: transform 0.35s var(--ease-spring), letter-spacing 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    letter-spacing 0.35s ease;
 }
 
 .nd-price-card:hover .nd-popular-badge {
@@ -5084,7 +5459,9 @@ img {
   font-weight: 850;
   letter-spacing: 2px;
   display: inline-block;
-  transition: color 0.35s ease, letter-spacing 0.35s ease;
+  transition:
+    color 0.35s ease,
+    letter-spacing 0.35s ease;
 }
 
 .nd-price-card:hover .nd-price-type {
@@ -5096,7 +5473,9 @@ img {
   margin: 10px 0 12px;
   color: var(--nd-text);
   font-size: 28px;
-  transition: transform 0.4s var(--ease-spring), color 0.35s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    color 0.35s ease;
 }
 
 .nd-price-card:hover h3 {
@@ -5129,14 +5508,30 @@ img {
   transform: translateX(4px);
 }
 
-.nd-price-features div:nth-child(1) { transition-delay: 0.04s; }
-.nd-price-features div:nth-child(2) { transition-delay: 0.08s; }
-.nd-price-features div:nth-child(3) { transition-delay: 0.12s; }
-.nd-price-features div:nth-child(4) { transition-delay: 0.16s; }
-.nd-price-features div:nth-child(5) { transition-delay: 0.2s; }
-.nd-price-features div:nth-child(6) { transition-delay: 0.24s; }
-.nd-price-features div:nth-child(7) { transition-delay: 0.28s; }
-.nd-price-features div:nth-child(8) { transition-delay: 0.32s; }
+.nd-price-features div:nth-child(1) {
+  transition-delay: 0.04s;
+}
+.nd-price-features div:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.nd-price-features div:nth-child(3) {
+  transition-delay: 0.12s;
+}
+.nd-price-features div:nth-child(4) {
+  transition-delay: 0.16s;
+}
+.nd-price-features div:nth-child(5) {
+  transition-delay: 0.2s;
+}
+.nd-price-features div:nth-child(6) {
+  transition-delay: 0.24s;
+}
+.nd-price-features div:nth-child(7) {
+  transition-delay: 0.28s;
+}
+.nd-price-features div:nth-child(8) {
+  transition-delay: 0.32s;
+}
 
 .nd-price-features span {
   width: 21px;
@@ -5149,8 +5544,11 @@ img {
   color: var(--nd-primary);
   font-size: 11px;
   font-weight: 900;
-  transition: transform 0.35s var(--ease-spring), background 0.35s ease,
-    color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.35s var(--ease-spring),
+    background 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .nd-price-card:hover .nd-price-features span {
@@ -5249,7 +5647,9 @@ img {
   object-fit: cover;
   border-radius: 18px;
   box-shadow: 0 25px 55px rgba(20, 30, 40, 0.13);
-  transition: transform 1.2s var(--ease-out), filter 0.6s ease;
+  transition:
+    transform 1.2s var(--ease-out),
+    filter 0.6s ease;
 }
 
 .nd-about-image:hover img {
@@ -5268,7 +5668,9 @@ img {
   box-shadow: 0 18px 40px rgba(20, 30, 40, 0.16);
   border: 1px solid rgba(20, 184, 166, 0.12);
   animation: megaFloatSlow 4.5s ease-in-out infinite;
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.5s ease,
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.5s ease,
     border-color 0.4s ease;
 }
 
@@ -5324,7 +5726,9 @@ img {
   gap: 10px;
   padding: 6px 8px;
   border-radius: 9px;
-  transition: background 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    background 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .nd-about-points div:hover {
@@ -5343,8 +5747,11 @@ img {
   color: var(--nd-primary);
   font-size: 12px;
   font-weight: 900;
-  transition: transform 0.4s var(--ease-spring), background 0.35s ease,
-    color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .nd-about-points div:hover span {
@@ -5383,7 +5790,8 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 20% 30%,
       rgba(20, 184, 166, 0.16),
       transparent 40%
@@ -5435,7 +5843,9 @@ img {
   color: var(--nd-primary-light);
   font-style: normal;
   display: inline-block;
-  transition: transform 0.4s var(--ease-spring), text-shadow 0.4s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    text-shadow 0.4s ease;
 }
 
 .nd-quote h2 em:hover {
@@ -5524,8 +5934,11 @@ img {
   border-radius: 12px;
   background: #dff2ef;
   font-size: 22px;
-  transition: transform 0.45s var(--ease-spring), background 0.4s ease,
-    color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.45s var(--ease-spring),
+    background 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .nd-phone:hover > span {
@@ -5554,7 +5967,9 @@ img {
 .nd-phone strong {
   color: var(--nd-primary);
   font-size: 19px;
-  transition: color 0.35s ease, text-shadow 0.35s ease;
+  transition:
+    color 0.35s ease,
+    text-shadow 0.35s ease;
 }
 
 .nd-phone:hover strong {
@@ -5577,7 +5992,8 @@ img {
 
 .nd-contact-card:hover {
   transform: translateY(-10px);
-  box-shadow: 0 35px 75px rgba(20, 30, 40, 0.28),
+  box-shadow:
+    0 35px 75px rgba(20, 30, 40, 0.28),
     0 0 45px rgba(20, 184, 166, 0.14);
 }
 
@@ -5614,7 +6030,9 @@ img {
 .nd-contact-card h3 {
   margin: 20px 0 12px;
   font-size: 25px;
-  transition: transform 0.4s var(--ease-spring), color 0.35s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    color 0.35s ease;
 }
 
 .nd-contact-card:hover h3 {
@@ -5684,7 +6102,9 @@ img {
 }
 
 .nd-footer .nd-logo-icon {
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.4s ease;
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
 .nd-footer .nd-logo:hover .nd-logo-icon {
@@ -5715,7 +6135,9 @@ img {
   font-size: 14px;
   position: relative;
   display: inline-block;
-  transition: color 0.35s ease, letter-spacing 0.35s ease;
+  transition:
+    color 0.35s ease,
+    letter-spacing 0.35s ease;
 }
 
 .nd-footer-column h4::after {
@@ -5750,7 +6172,9 @@ img {
   font-size: 13px;
   line-height: 1.5;
   position: relative;
-  transition: color 0.3s ease, transform 0.3s var(--ease-spring),
+  transition:
+    color 0.3s ease,
+    transform 0.3s var(--ease-spring),
     letter-spacing 0.3s ease;
 }
 
@@ -6031,11 +6455,8 @@ img {
   }
 
   .nd-hero-overlay {
-    background: linear-gradient(
-        90deg,
-        rgba(5, 16, 24, 0.93),
-        rgba(5, 16, 24, 0.64)
-      ),
+    background:
+      linear-gradient(90deg, rgba(5, 16, 24, 0.93), rgba(5, 16, 24, 0.64)),
       linear-gradient(0deg, rgba(5, 16, 24, 0.7), transparent 60%);
   }
 
@@ -6709,7 +7130,7 @@ img {
 /* =========================================================
    END OF MASTER STYLESHEET
    ========================================================= */
-   /* =========================================================
+/* =========================================================
    ADMIN TOPBAR HOME BUTTON
    ========================================================= */
 
@@ -6790,11 +7211,7 @@ img {
   flex-direction: column;
   justify-content: space-between;
   background:
-    linear-gradient(
-      135deg,
-      rgba(8, 57, 91, 0.94),
-      rgba(8, 120, 153, 0.86)
-    ),
+    linear-gradient(135deg, rgba(8, 57, 91, 0.94), rgba(8, 120, 153, 0.86)),
     url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1800&q=85")
       center / cover no-repeat;
 }
@@ -6808,11 +7225,7 @@ img {
       rgba(255, 255, 255, 0.12),
       transparent 35%
     ),
-    linear-gradient(
-      180deg,
-      rgba(5, 32, 54, 0.08),
-      rgba(5, 32, 54, 0.42)
-    );
+    linear-gradient(180deg, rgba(5, 32, 54, 0.08), rgba(5, 32, 54, 0.42));
   pointer-events: none;
 }
 
@@ -7057,8 +7470,7 @@ img {
 
 .admin-input-wrapper input:focus {
   border-color: #087f9f;
-  box-shadow:
-    0 0 0 4px rgba(8, 127, 159, 0.1);
+  box-shadow: 0 0 0 4px rgba(8, 127, 159, 0.1);
 }
 
 .admin-input-wrapper input:disabled {
@@ -7094,16 +7506,11 @@ img {
   padding: 0 20px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    #123b61,
-    #087f9f
-  );
+  background: linear-gradient(135deg, #123b61, #087f9f);
   color: #ffffff;
   font-size: 14px;
   font-weight: 800;
-  box-shadow:
-    0 12px 24px rgba(18, 59, 97, 0.18);
+  box-shadow: 0 12px 24px rgba(18, 59, 97, 0.18);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -7112,8 +7519,7 @@ img {
 
 .admin-login-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow:
-    0 16px 30px rgba(18, 59, 97, 0.23);
+  box-shadow: 0 16px 30px rgba(18, 59, 97, 0.23);
 }
 
 .admin-login-button:disabled {
@@ -7439,11 +7845,7 @@ img {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    #123b61,
-    #087f9f
-  );
+  background: linear-gradient(135deg, #123b61, #087f9f);
   color: #ffffff;
   font-size: 12px;
   font-weight: 900;
@@ -7688,11 +8090,7 @@ img {
 .admin-seat-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    #123b61,
-    #087f9f
-  );
+  background: linear-gradient(90deg, #123b61, #087f9f);
   transition: width 0.4s ease;
 }
 
@@ -7984,8 +8382,7 @@ img {
 
 .admin-search-box input:focus {
   border-color: #087f9f;
-  box-shadow:
-    0 0 0 3px rgba(8, 127, 159, 0.08);
+  box-shadow: 0 0 0 3px rgba(8, 127, 159, 0.08);
 }
 
 .admin-status-filter {
@@ -8339,7 +8736,6 @@ img {
   outline-offset: 2px;
 }
 
-
 /* =========================================================
    ADMIN TOPBAR RESPONSIVE
    ========================================================= */
@@ -8440,7 +8836,6 @@ img {
   line-height: 1.5;
 }
 
-
 /* =========================================================
    LIBRARY LOGO
 ========================================================= */
@@ -8479,7 +8874,6 @@ img {
   display: block;
 }
 
-
 /* =========================================================
    AADHAAR PREVIEW
 ========================================================= */
@@ -8517,7 +8911,6 @@ img {
   font-size: 13px;
 }
 
-
 /* =========================================================
    SELECTED FILE
 ========================================================= */
@@ -8548,7 +8941,6 @@ img {
   color: #718198;
   font-size: 11px;
 }
-
 
 /* =========================================================
    MOBILE
@@ -8609,7 +9001,6 @@ img {
   transform: translateY(-1px);
 }
 
-
 /* =====================================================
    STUDENT MODAL OVERLAY
    ===================================================== */
@@ -8631,7 +9022,6 @@ img {
   backdrop-filter: blur(5px);
 }
 
-
 /* =====================================================
    MODAL
    ===================================================== */
@@ -8646,10 +9036,8 @@ img {
 
   border-radius: 18px;
 
-  box-shadow:
-    0 25px 70px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.22);
 }
-
 
 /* =====================================================
    MODAL HEADER
@@ -8722,7 +9110,6 @@ img {
   color: #123b61;
 }
 
-
 /* =====================================================
    DETAIL CONTENT
    ===================================================== */
@@ -8730,7 +9117,6 @@ img {
 .admin-student-detail-content {
   padding: 26px;
 }
-
 
 /* =====================================================
    PROFILE HEADER
@@ -8747,12 +9133,7 @@ img {
   border: 1px solid #e2e9ef;
   border-radius: 14px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #f7fbfd,
-      #ffffff
-    );
+  background: linear-gradient(135deg, #f7fbfd, #ffffff);
 }
 
 .admin-student-detail-photo {
@@ -8809,7 +9190,6 @@ img {
   font-size: 14px;
   font-weight: 600;
 }
-
 
 /* =====================================================
    DETAIL SECTION
@@ -8869,7 +9249,6 @@ img {
   font-size: 12px;
 }
 
-
 /* =====================================================
    DETAIL GRID
    ===================================================== */
@@ -8877,8 +9256,7 @@ img {
 .admin-detail-grid {
   display: grid;
 
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   gap: 15px;
 }
@@ -8919,7 +9297,6 @@ img {
   grid-column: 1 / -1;
 }
 
-
 /* =====================================================
    SEAT DETAIL
    ===================================================== */
@@ -8927,8 +9304,7 @@ img {
 .admin-seat-detail-card {
   display: grid;
 
-  grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 
   gap: 12px;
 }
@@ -8977,7 +9353,6 @@ img {
   font-weight: 600;
 }
 
-
 /* =====================================================
    DOCUMENT GRID
    ===================================================== */
@@ -8985,8 +9360,7 @@ img {
 .admin-document-detail-grid {
   display: grid;
 
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   gap: 18px;
 }
@@ -9030,7 +9404,6 @@ img {
 .document-pending {
   color: #aa711c !important;
 }
-
 
 /* =====================================================
    DOCUMENT IMAGES
@@ -9090,7 +9463,6 @@ img {
 .admin-pdf-box strong {
   color: #123b61;
 }
-
 
 /* =====================================================
    DOCUMENT BUTTONS
@@ -9177,7 +9549,6 @@ img {
   font-size: 13px;
 }
 
-
 /* =====================================================
    SEAT REQUEST HISTORY
    ===================================================== */
@@ -9192,8 +9563,7 @@ img {
 .admin-history-row {
   display: grid;
 
-  grid-template-columns:
-    1fr auto auto;
+  grid-template-columns: 1fr auto auto;
 
   align-items: center;
 
@@ -9225,7 +9595,6 @@ img {
 
   font-size: 11px;
 }
-
 
 /* =====================================================
    MODAL LOADING / ERROR
@@ -9263,15 +9632,13 @@ img {
   font-weight: 600;
 }
 
-
 /* =====================================================
    RESPONSIVE
    ===================================================== */
 
 @media (max-width: 850px) {
   .admin-seat-detail-card {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .admin-document-detail-grid {
@@ -9409,8 +9776,7 @@ img {
 
   border-radius: 18px;
 
-  box-shadow:
-    0 25px 70px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.22);
 }
 
 /* =========================================================
@@ -9505,12 +9871,7 @@ img {
 
   border-radius: 14px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #f7fbfd,
-      #ffffff
-    );
+  background: linear-gradient(135deg, #f7fbfd, #ffffff);
 }
 
 .admin-student-detail-photo {
@@ -9634,8 +9995,7 @@ img {
 .admin-detail-grid {
   display: grid;
 
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   gap: 15px;
 }
@@ -9682,8 +10042,7 @@ img {
 .admin-seat-detail-card {
   display: grid;
 
-  grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 
   gap: 12px;
 }
@@ -9739,8 +10098,7 @@ img {
 .admin-document-detail-grid {
   display: grid;
 
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   gap: 18px;
 }
@@ -9934,8 +10292,7 @@ img {
 .admin-history-row {
   display: grid;
 
-  grid-template-columns:
-    1fr auto auto;
+  grid-template-columns: 1fr auto auto;
 
   align-items: center;
 
@@ -10017,8 +10374,7 @@ img {
 
 @media (max-width: 850px) {
   .admin-seat-detail-card {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .admin-document-detail-grid {
@@ -10129,7 +10485,6 @@ img {
   box-shadow: 0 7px 18px rgba(22, 130, 83, 0.16);
 }
 
-
 /* OCCUPIED = RED */
 
 .admin-seat-card.occupied {
@@ -10150,7 +10505,6 @@ img {
   background: #ffe7e7;
   box-shadow: 0 7px 18px rgba(196, 56, 56, 0.16);
 }
-
 
 /* RESERVED = ORANGE */
 
@@ -10173,7 +10527,6 @@ img {
   box-shadow: 0 7px 18px rgba(170, 113, 28, 0.15);
 }
 
-
 /* BLOCKED = DARK / GREY */
 
 .admin-seat-card.blocked {
@@ -10195,7 +10548,6 @@ img {
   box-shadow: 0 7px 18px rgba(63, 75, 86, 0.12);
 }
 
-
 /* SELECTED SEAT — KEEP BLUE BORDER */
 
 .admin-seat-card.selected {
@@ -10205,7 +10557,6 @@ img {
     0 8px 20px rgba(18, 59, 97, 0.14) !important;
   transform: translateY(-2px);
 }
-
 
 /* =========================================================
    SEAT LEGEND
@@ -10926,8 +11277,7 @@ img {
    REFRESH BUTTON — SEAT PAGE
 --------------------------------------------------------- */
 
-.admin-seat-management-page
-  .admin-refresh-button:disabled {
+.admin-seat-management-page .admin-refresh-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -11174,7 +11524,7 @@ img {
 
   box-shadow:
     0 7px 20px rgba(15, 35, 60, 0.18),
-    0 2px 7px rgba(15, 35, 60, 0.10);
+    0 2px 7px rgba(15, 35, 60, 0.1);
 
   transition:
     transform 0.45s var(--ease-spring),
@@ -11318,7 +11668,7 @@ img {
 
   box-shadow:
     0 7px 20px rgba(15, 35, 60, 0.18),
-    0 2px 7px rgba(15, 35, 60, 0.10);
+    0 2px 7px rgba(15, 35, 60, 0.1);
 
   padding: 2px;
 }
@@ -11369,8 +11719,7 @@ img {
 
   border: 5px solid #ffffff;
 
-  box-shadow:
-    0 10px 30px rgba(15, 35, 60, 0.18);
+  box-shadow: 0 10px 30px rgba(15, 35, 60, 0.18);
 
   position: relative;
 }
@@ -11422,8 +11771,7 @@ img {
 
   border: 3px solid #ffffff !important;
 
-  box-shadow:
-    0 7px 18px rgba(15, 35, 60, 0.16);
+  box-shadow: 0 7px 18px rgba(15, 35, 60, 0.16);
 
   display: block;
 }
@@ -11527,7 +11875,6 @@ img {
   }
 }
 
-
 /* =========================================================
    FINAL GLOBAL LIBRARY LOGO SYSTEM
    ---------------------------------------------------------
@@ -11575,7 +11922,7 @@ img {
 
   box-shadow:
     0 7px 20px rgba(15, 35, 60, 0.18),
-    0 2px 7px rgba(15, 35, 60, 0.10) !important;
+    0 2px 7px rgba(15, 35, 60, 0.1) !important;
 
   transform: translateZ(0) scale(1);
 
@@ -11642,8 +11989,7 @@ img {
 .mobile-brand .brand-icon:active {
   transform: translateZ(0) scale(0.88) !important;
 
-  box-shadow:
-    0 4px 10px rgba(15, 35, 60, 0.14) !important;
+  box-shadow: 0 4px 10px rgba(15, 35, 60, 0.14) !important;
 }
 
 /* Keyboard focus should also keep the same circular design */
@@ -11768,7 +12114,8 @@ img {
    Square shape as requested.
    --------------------------------------------------------- */
 
-.document-status-card img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
+.document-status-card
+  img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
   width: 110px !important;
   height: 110px !important;
 
@@ -11818,7 +12165,8 @@ img {
     flex-basis: 48px;
   }
 
-  .document-status-card img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
+  .document-status-card
+    img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
     width: 100px !important;
     height: 100px !important;
 
@@ -11855,7 +12203,8 @@ img {
     flex-basis: 44px;
   }
 
-  .document-status-card img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
+  .document-status-card
+    img:not([alt="Aadhaar document"]):not([alt="Aadhaar Document"]) {
     width: 92px !important;
     height: 92px !important;
 
@@ -11893,7 +12242,9 @@ img {
   box-shadow: 0 8px 28px rgba(15, 35, 65, 0.08);
   animation: nd-gallery-appear 0.6s ease both;
   animation-delay: var(--nd-delay, 0ms);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .nd-gallery-card:hover {
@@ -12022,7 +12373,6 @@ img {
    =========================================================
    ========================================================= */
 
-
 /* =========================================================
    SECTION LABEL / HEADING IMPROVEMENTS
    ========================================================= */
@@ -12050,7 +12400,6 @@ img {
   animation: megaGradientShift 5s linear infinite;
 }
 
-
 /* =========================================================
    HERO — EXTRA POLISH
    ========================================================= */
@@ -12068,7 +12417,6 @@ img {
 .nd-hero-content > p {
   text-wrap: pretty;
 }
-
 
 /* =========================================================
    WHY CHOOSE US
@@ -12102,8 +12450,16 @@ img {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 15% 30%, rgba(20, 184, 166, 0.05), transparent 35%),
-    radial-gradient(circle at 85% 70%, rgba(139, 92, 246, 0.04), transparent 35%);
+    radial-gradient(
+      circle at 15% 30%,
+      rgba(20, 184, 166, 0.05),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 70%,
+      rgba(139, 92, 246, 0.04),
+      transparent 35%
+    );
   animation: megaMeshMove 16s ease-in-out infinite;
   pointer-events: none;
 }
@@ -12186,7 +12542,9 @@ img {
   color: var(--c-navy);
   font-size: 17px;
   font-weight: 800;
-  transition: color 0.35s ease, transform 0.35s var(--ease-spring);
+  transition:
+    color 0.35s ease,
+    transform 0.35s var(--ease-spring);
 }
 
 .nd-why-card:hover h3 {
@@ -12205,7 +12563,6 @@ img {
 .nd-why-card:hover p {
   color: #475467;
 }
-
 
 /* =========================================================
    PRICING — UPGRADED
@@ -12226,7 +12583,9 @@ img {
   font-weight: 850;
   letter-spacing: -1.8px;
   line-height: 1;
-  transition: transform 0.4s var(--ease-spring), color 0.35s ease;
+  transition:
+    transform 0.4s var(--ease-spring),
+    color 0.35s ease;
 }
 
 .nd-price-card:hover .nd-price-amount {
@@ -12275,7 +12634,6 @@ img {
   opacity: 1;
 }
 
-
 /* =========================================================
    GALLERY — FIX + IMPROVEMENTS
    (Purani classes .nd-gallery-item bhi support karti hain)
@@ -12310,8 +12668,16 @@ img {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 12% 25%, rgba(20, 184, 166, 0.06), transparent 35%),
-    radial-gradient(circle at 88% 75%, rgba(139, 92, 246, 0.05), transparent 35%);
+    radial-gradient(
+      circle at 12% 25%,
+      rgba(20, 184, 166, 0.06),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 88% 75%,
+      rgba(139, 92, 246, 0.05),
+      transparent 35%
+    );
   animation: megaMeshMove 18s ease-in-out infinite;
   pointer-events: none;
 }
@@ -12441,7 +12807,6 @@ img {
   letter-spacing: 0.2px;
 }
 
-
 /* =========================================================
    CONTACT — EXTRA BLOCKS
    ========================================================= */
@@ -12506,7 +12871,6 @@ img {
   font-size: 15px;
   font-weight: 800;
 }
-
 
 /* =========================================================
    RESPONSIVE — NEW SECTIONS
@@ -12618,7 +12982,6 @@ img {
   }
 }
 
-
 /* =========================================================
    REDUCED MOTION
    ========================================================= */
@@ -12648,11 +13011,10 @@ img {
   }
 }
 
-
 /* =========================================================
    END — HOME PAGE UPGRADES
    ========================================================= */
-   /* =========================================================
+/* =========================================================
    LOGIN — BACK TO HOME BUTTON (SIGN IN KE NICHE)
    Har device pe visible
    ========================================================= */
@@ -12723,7 +13085,6 @@ img {
   transform: translateX(-4px);
 }
 
-
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -12752,7 +13113,6 @@ img {
   }
 }
 
-
 /* =========================================================
    REDUCED MOTION
    ========================================================= */
@@ -12764,7 +13124,625 @@ img {
     transition: none !important;
   }
 }
+.drishti-expanded section[id] {
+  scroll-margin-top: 90px;
+}
 
+.drishti-expanded .nd-logo-icon img {
+  display: block;
+  object-fit: contain;
+}
+
+.drishti-expanded .nd-hero {
+  position: relative;
+}
+
+.drishti-expanded .nd-hero-content {
+  padding-bottom: 76px;
+}
+
+.drishti-expanded .nd-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.drishti-expanded .nd-hero-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+/* Photo carousel */
+.drishti-expanded .dx-carousel {
+  position: absolute;
+  z-index: 3;
+  bottom: 18px;
+  right: max(4%, 16px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 24px;
+  background: rgba(10, 27, 23, 0.88);
+}
+
+.drishti-expanded .dx-carousel button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.drishti-expanded .dx-carousel button:hover,
+.drishti-expanded .dx-carousel button:focus-visible {
+  background: #365748;
+}
+
+.drishti-expanded .dx-carousel .dx-dot {
+  min-width: 27px;
+  padding: 0 4px;
+}
+
+.drishti-expanded .dx-dot span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #a9b9ad;
+}
+
+.drishti-expanded .dx-dot[aria-pressed="true"] span {
+  width: 17px;
+  background: #f2d59d;
+}
+
+/* Course and exam preparation cards */
+.drishti-expanded .dx-courses {
+  padding-block: clamp(58px, 7vw, 100px);
+  background: #f7f5ed;
+  color: #18372e;
+}
+
+.drishti-expanded .dx-course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  align-items: start;
+}
+
+.drishti-expanded .dx-course-card {
+  min-width: 0;
+  padding: clamp(21px, 2.7vw, 32px);
+  border: 1px solid #dce0d4;
+  border-top: 3px solid #577662;
+  border-radius: 6px 6px 16px 16px;
+  background: #fffefa;
+}
+
+.drishti-expanded .dx-course-category {
+  display: block;
+  margin-bottom: 12px;
+  color: #526951;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.drishti-expanded .dx-course-card h3 {
+  margin: 0 0 12px;
+  color: #17382d;
+  font-family: Georgia, serif;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.drishti-expanded .dx-course-card p {
+  margin: 0;
+  color: #44564a;
+  font-size: 0.97rem;
+  line-height: 1.75;
+}
+
+.drishti-expanded .dx-course-card details {
+  margin-top: 18px;
+  border-top: 1px solid #e0e4d9;
+}
+
+.drishti-expanded .dx-course-card summary {
+  padding: 14px 0 4px;
+  color: #24583f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.drishti-expanded .dx-course-card details[open] p {
+  padding-top: 10px;
+}
+
+.drishti-expanded .nd-about-content > p {
+  line-height: 1.8;
+}
+
+.drishti-expanded .dx-contact-login {
+  display: block;
+  width: fit-content;
+  margin: 14px auto 0;
+  padding: 5px 8px;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.drishti-expanded .nd-pricing-note a,
+.drishti-expanded .nd-text-link {
+  text-underline-offset: 4px;
+}
+
+.drishti-expanded a:focus-visible,
+.drishti-expanded button:focus-visible,
+.drishti-expanded summary:focus-visible {
+  outline: 3px solid #c99943;
+  outline-offset: 3px;
+}
+
+@media (max-width: 950px) {
+  .drishti-expanded .dx-course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .drishti-expanded .dx-course-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .drishti-expanded .nd-hero-buttons {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .drishti-expanded .nd-hero-buttons a {
+    min-width: 108px;
+    width: auto;
+  }
+
+  .drishti-expanded .dx-carousel {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .drishti-expanded .nd-hero-trust {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+
+  .drishti-expanded .dx-course-card {
+    padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drishti-expanded .nd-slide {
+    transition: none;
+  }
+}
 /* =========================================================
    END — LOGIN BACK TO HOME
    ========================================================= */
+/* New Drishti public homepage */
+.drishti-home {
+  --dh-ink: #152e27;
+  --dh-green: #184a3e;
+  --dh-paper: #f7f4ea;
+  --dh-gold: #d9b875;
+}
+
+.drishti-home section[id] {
+  scroll-margin-top: 90px;
+}
+
+.drishti-home .nd-logo-icon img {
+  display: block;
+  object-fit: contain;
+}
+
+.drishti-home a:focus-visible,
+.drishti-home button:focus-visible,
+.drishti-home summary:focus-visible {
+  outline: 3px solid #d59b3d;
+  outline-offset: 4px;
+}
+
+.drishti-home .nd-hero-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(10, 25, 21, 0.92) 0%,
+    rgba(10, 25, 21, 0.76) 45%,
+    rgba(10, 25, 21, 0.38) 100%
+  );
+}
+
+.drishti-home .nd-hero-content h1 {
+  text-wrap: balance;
+}
+
+.drishti-home .nd-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.drishti-home .nd-hero-buttons a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.drishti-home .nd-hero-buttons .nd-secondary-btn {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(12, 28, 24, 0.65);
+  padding-inline: 26px;
+}
+
+.drishti-home .dh-slide-controls {
+  position: absolute;
+  z-index: 3;
+  right: max(5%, 18px);
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-size: 0.85rem;
+}
+
+.drishti-home .dh-slide-controls button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  background: rgba(12, 28, 24, 0.82);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drishti-home .nd-about-content p {
+  line-height: 1.8;
+}
+
+.drishti-home .nd-pricing-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Interactive study focus */
+.drishti-home .dh-focus-section {
+  padding-block: clamp(56px, 8vw, 100px);
+  color: #fff;
+  background: var(--dh-green);
+}
+
+.drishti-home .dh-focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(30px, 6vw, 85px);
+}
+
+.drishti-home .dh-focus-intro .nd-section-label {
+  color: #f2d9a7;
+}
+
+.drishti-home .dh-focus-intro h2,
+.drishti-home .dh-faq h2 {
+  margin: 14px 0;
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.drishti-home .dh-focus-intro h2 {
+  color: white;
+}
+
+.drishti-home .dh-focus-intro h2 em {
+  color: #f2d9a7;
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.drishti-home .dh-focus-intro > p {
+  max-width: 48ch;
+  color: #e0ece6;
+  line-height: 1.75;
+}
+
+.drishti-home .dh-focus-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 26px;
+}
+
+.drishti-home .dh-focus-options button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid #90afa0;
+  border-radius: 999px;
+  background: transparent;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drishti-home .dh-focus-options button[aria-pressed="true"] {
+  background: #f7ebd1;
+  border-color: #f7ebd1;
+  color: #183e32;
+}
+
+.drishti-home .dh-focus-note {
+  position: relative;
+  padding: clamp(24px, 4vw, 46px);
+  border-radius: 4px 22px 22px 4px;
+  border-left: 5px solid var(--dh-gold);
+  background: var(--dh-paper);
+  color: var(--dh-ink);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+}
+
+.drishti-home .dh-note-label,
+.drishti-home .dh-today-task strong {
+  color: #506452;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.drishti-home .dh-focus-note h3 {
+  margin: 12px 0;
+  color: var(--dh-ink);
+  font-family: Georgia, serif;
+  font-size: clamp(1.65rem, 3vw, 2.55rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.drishti-home .dh-focus-note p {
+  margin: 0;
+  line-height: 1.75;
+  color: #344a40;
+}
+
+.drishti-home .dh-today-task {
+  margin-top: 22px;
+  border-top: 1px solid #d5d8c7;
+  padding-top: 17px;
+}
+
+.drishti-home .dh-today-task p {
+  margin-top: 6px;
+}
+
+/* Questions */
+.drishti-home .dh-faq {
+  padding-block: clamp(54px, 7vw, 90px);
+  background: #f7f6ef;
+  color: var(--dh-ink);
+}
+
+.drishti-home .dh-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  gap: clamp(28px, 6vw, 80px);
+}
+
+.drishti-home .dh-faq-layout > div > p,
+.drishti-home .dh-faq-list p {
+  color: #46564d;
+  line-height: 1.7;
+}
+
+.drishti-home .dh-faq-list details {
+  border-bottom: 1px solid #cdd4c9;
+}
+
+.drishti-home .dh-faq-list details:first-child {
+  border-top: 1px solid #cdd4c9;
+}
+
+.drishti-home .dh-faq-list summary {
+  padding: 20px 0;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.drishti-home .dh-faq-list details[open] summary {
+  color: var(--dh-green);
+}
+
+.drishti-home .dh-faq-list p {
+  margin: 0;
+  padding-bottom: 20px;
+}
+
+/* Footer */
+.drishti-home .dh-footer {
+  background: #102c24;
+  color: #edf4ef;
+}
+
+.drishti-home .dh-footer .nd-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.1fr;
+  gap: clamp(20px, 4vw, 52px);
+}
+
+.drishti-home .dh-footer .nd-footer-brand p {
+  max-width: 36ch;
+  color: #c9d6ce;
+  line-height: 1.75;
+}
+
+.drishti-home .dh-footer .nd-footer-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.drishti-home .dh-footer .nd-footer-column h4 {
+  margin: 0 0 8px;
+  color: #f3d9aa;
+}
+
+.drishti-home .dh-footer .nd-footer-column a,
+.drishti-home .dh-footer .nd-footer-column > span,
+.drishti-home .dh-footer .nd-footer-bottom p,
+.drishti-home .dh-footer .dh-footer-utility a {
+  color: #d5e3db;
+}
+
+.drishti-home .dh-footer .dh-footer-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #f3d9aa;
+  font-weight: 700;
+}
+
+.drishti-home .dh-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.drishti-home .dh-footer-utility {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Compact navigation for tablets and phones */
+@media (max-width: 1100px) {
+  .drishti-home .nd-navbar-inner {
+    position: relative;
+  }
+
+  .drishti-home .nd-navbar-actions {
+    display: none;
+  }
+
+  .drishti-home .nd-menu-btn {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .drishti-home .nd-nav {
+    display: none;
+  }
+
+  .drishti-home .nd-nav.nd-nav-open {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 12px 26px rgba(16, 44, 36, 0.14);
+    max-height: 70vh;
+    overflow-y: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .drishti-home .nd-nav.nd-nav-open a {
+    display: block;
+    padding: 10px 12px;
+    color: #193a30;
+  }
+
+  .drishti-home .nd-nav.nd-nav-open .nd-mobile-book {
+    background: #184a3e;
+    color: white;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .drishti-home .dh-focus-grid,
+  .drishti-home .dh-faq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .drishti-home .dh-footer .nd-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drishti-home .nd-hero-content {
+    padding-bottom: 66px;
+  }
+
+  .drishti-home .nd-hero-buttons {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+
+  .drishti-home .nd-hero-buttons a {
+    width: auto;
+    min-width: 108px;
+  }
+
+  .drishti-home .dh-slide-controls {
+    right: 16px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .drishti-home .dh-footer .nd-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .drishti-home .dh-footer .nd-footer-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

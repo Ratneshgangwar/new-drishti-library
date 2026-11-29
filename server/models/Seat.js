@@ -1,5 +1,31 @@
 const mongoose = require("mongoose");
 
+const masks = new Map([
+  ["8 AM – 2 PM", 1],
+  ["2 PM – 8 PM", 2],
+  ["8 AM – 8 PM", 3],
+  ["8 PM – 8 AM", 4],
+]);
+const shifts = [...masks.keys()];
+const valid = (shift) => masks.has(shift);
+function available(seat, shift) {
+  if (
+    !valid(shift) ||
+    seat.student ||
+    ["BLOCKED", "RESERVED"].includes(seat.status)
+  )
+    return false;
+  const entries = seat.allocations || [];
+  if (seat.status === "OCCUPIED" && !entries.length) return false;
+  return entries.every(
+    (entry) =>
+      valid(entry.shift) && !(masks.get(entry.shift) & masks.get(shift)),
+  );
+}
+function problem(status, message) {
+  return Object.assign(new Error(message), { status });
+}
+
 const seatSchema = new mongoose.Schema(
   {
     seatNumber: {
@@ -27,6 +53,18 @@ const seatSchema = new mongoose.Schema(
       ref: "Student",
       default: null,
     },
+
+    allocations: [
+      {
+        _id: false,
+        student: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Student",
+          required: true,
+        },
+        shift: { type: String, enum: shifts, required: true },
+      },
+    ],
 
     section: {
       type: String,
@@ -59,8 +97,10 @@ const seatSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
+
+seatSchema.statics.studyShifts = { shifts, valid, available, problem };
 
 const Seat = mongoose.model("Seat", seatSchema);
 
