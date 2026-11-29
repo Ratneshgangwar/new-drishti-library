@@ -20,6 +20,10 @@ function requiredEnv(name) {
   return value;
 }
 
+function getBucket() {
+  return requiredEnv("R2_BUCKET_NAME");
+}
+
 function getS3Client() {
   if (s3Client) return s3Client;
 
@@ -41,10 +45,6 @@ function getS3Client() {
   return s3Client;
 }
 
-function getBucket() {
-  return requiredEnv("R2_BUCKET_NAME");
-}
-
 function isR2Key(key) {
   return (
     typeof key === "string" &&
@@ -63,7 +63,9 @@ const extensionByMime = new Map([
 
 async function uploadToR2(file, studentId, fileType) {
   if (!Buffer.isBuffer(file?.buffer) || file.buffer.length === 0) {
-    throw new Error("Upload buffer is missing or empty.");
+    throw new Error(
+      "Upload buffer is missing or empty. Check multer.memoryStorage().",
+    );
   }
 
   if (typeof studentId !== "string" || !/^[A-Za-z0-9_-]+$/.test(studentId)) {
@@ -81,18 +83,43 @@ async function uploadToR2(file, studentId, fileType) {
   }
 
   const key = `students/${studentId}/${fileType}/${randomUUID()}${extension}`;
+  const contentType =
+    file.mimetype === "image/jpg" ? "image/jpeg" : file.mimetype;
 
-  await getS3Client().send(
-    new PutObjectCommand({
-      Bucket: getBucket(),
-      Key: key,
-      Body: file.buffer,
-      ContentLength: file.buffer.length,
-      ContentType: file.mimetype === "image/jpg" ? "image/jpeg" : file.mimetype,
-    }),
-  );
+  try {
+    const bucket = getBucket();
 
-  return key;
+    const result = await getS3Client().send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: file.buffer,
+        ContentLength: file.buffer.length,
+        ContentType: contentType,
+      }),
+    );
+
+    console.info("R2_UPLOAD_OK", {
+      bucket,
+      type: fileType,
+      bytes: file.buffer.length,
+      status: result.$metadata?.httpStatusCode,
+      requestId: result.$metadata?.requestId,
+    });
+
+    return key;
+  } catch (error) {
+    console.error("R2_UPLOAD_FAILED", {
+      type: fileType,
+      name: error.name,
+      code: error.code || error.Code,
+      message: error.message,
+      status: error.$metadata?.httpStatusCode,
+      requestId: error.$metadata?.requestId,
+    });
+
+    throw error;
+  }
 }
 
 async function getR2SignedUrl(key) {
