@@ -282,25 +282,63 @@ async function updateStudentStatus(req, res) {
     const { id } = req.params;
     const { accountStatus } = req.body;
 
-    if (!validId(id)) {
-      return fail(res, 400, "Invalid student ID.");
-    }
-
+    if (!validId(id)) return fail(res, 400, "Invalid student ID.");
     if (!statuses.includes(accountStatus)) {
       return fail(res, 400, "Invalid account status.");
     }
 
-    const student = await Student.findOneAndUpdate(
-      { _id: id, role: "student" },
-      { $set: { accountStatus } },
-      { new: true, runValidators: true },
-    )
-      .select("-password")
-      .lean();
+    const student = await mongoose.connection.transaction(async session => {
+      const record = await Student.findOne({
+        _id: id,
+        role: "student",
+      }).session(session);
 
-    if (!student) {
-      return fail(res, 404, "Student not found.");
-    }
+      if (!record) return null;
+
+      if (accountStatus !== "active") {
+        const references = [
+          { student: record._id },
+          { "allocations.student": record._id },
+        ];
+
+        if (record.seat) references.push({ _id: record.seat });
+
+        const seats = await Seat.find({ $or: references }).session(session);
+
+        for (const seat of seats) {
+          const remaining = (seat.allocations || []).filter(
+            entry => !record._id.equals(entry.student)
+          );
+
+          const legacyStudent = record._id.equals(seat.student)
+            ? null
+            : seat.student;
+
+          let status = seat.status;
+          if (status === "AVAILABLE" || status === "OCCUPIED") {
+            status = legacyStudent || remaining.length ? "OCCUPIED" : "AVAILABLE";
+          }
+
+          await Seat.updateOne(
+            { _id: seat._id },
+            { $set: { student: legacyStudent, allocations: remaining, status } },
+            { session }
+          );
+        }
+
+        record.seat = null;
+      }
+
+      record.accountStatus = accountStatus;
+      record.increment();
+      await record.save({ session, validateModifiedOnly: true });
+
+      const result = record.toObject();
+      delete result.password;
+      return result;
+    });
+
+    if (!student) return fail(res, 404, "Student not found.");
 
     return res.json({
       success: true,

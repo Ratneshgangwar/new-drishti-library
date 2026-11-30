@@ -1,0 +1,297 @@
+const mongoose = require("mongoose");
+const Seat = require("../models/Seat");
+const Student = require("../models/Student");
+const SeatRequest = require("../models/SeatRequest");
+const { shifts, valid, available, problem } =
+  require("../models/Seat").studyShifts;
+
+function endpoint(action) {
+  return async (req, res) => {
+    try {
+      res.json({ success: true, ...(await action(req)) });
+    } catch (err) {
+      const status = err.status || (err.name === "CastError" ? 400 : 500);
+      if (status === 500) console.error("Seat operation failed", err);
+      res
+        .status(status)
+        .json({
+          success: false,
+          message: status === 500 ? "Seat operation failed" : err.message,
+        });
+    }
+  };
+}
+
+function list(filter = {}, onlyAvailable = false, roster = false) {
+  return endpoint(async (req) => {
+    const { shift } = req.query;
+    if (shift !== undefined && !valid(shift))
+      throw problem(400, "Invalid timing");
+    let query = Seat.find(filter).sort({ seatType: 1, seatNumber: 1 });
+    if (roster) {
+      query = query.populate(
+        "student allocations.student",
+        "studentId fullName",
+      );
+    }
+    let seats = (await query.lean()).map((seat) => {
+      if (roster) return seat;
+      const { allocations, student, ...view } = seat;
+      view.availableShifts = shifts.filter((time) => available(seat, time));
+      if (shift && ["OCCUPIED", "AVAILABLE"].includes(seat.status)) {
+        view.status = available(seat, shift) ? "AVAILABLE" : "OCCUPIED";
+      }
+      return view;
+    });
+    if (onlyAvailable)
+      seats = seats.filter((seat) => seat.status === "AVAILABLE");
+    return { count: seats.length, seats };
+  });
+}
+
+const getAllSeats = list();
+const getAvailableSeats = list({}, true);
+const getSpecialSeats = list({ seatType: "SPECIAL" });
+const getRoster = list({}, false, true);
+const getSeatById = endpoint(async (req) => {
+  const seat = await Seat.findById(req.params.id).select(
+    "-allocations -student",
+  );
+  if (!seat) throw problem(404, "Seat not found");
+  return { seat };
+});
+
+function idOf(value) {
+  return String(value?._id || value);
+}
+function release(seat, studentId) {
+  if (seat.student && idOf(seat.student) === idOf(studentId))
+    seat.student = null;
+  else {
+    const index = seat.allocations.findIndex(
+      (a) => idOf(a.student) === idOf(studentId),
+    );
+    if (index < 0) throw problem(409, "This student no longer holds that seat");
+    seat.allocations.splice(index, 1);
+  }
+  seat.status =
+    seat.student || seat.allocations.length ? "OCCUPIED" : "AVAILABLE";
+}
+
+const vacateSeat = endpoint((req) =>
+  mongoose.connection.transaction(async (session) => {
+    const seat = await Seat.findById(req.params.id).session(session);
+    if (!seat) throw problem(404, "Seat not found");
+    if (seat.status !== "OCCUPIED") throw problem(409, "Seat is not occupied");
+    const studentId = req.body?.studentId || seat.student;
+    if (!studentId)
+      throw problem(400, "Choose the student allocation to vacate");
+    release(seat, studentId);
+    await seat.save({ session });
+    await Student.updateOne(
+      { _id: studentId, seat: seat._id },
+      { $set: { seat: null } },
+      { session },
+    );
+    return { seat, studentId, message: "Student allocation vacated" };
+  }),
+);
+
+// Save a registered student's missing preference or allocate a free daily slot.
+const assignDailySeat = endpoint((req) =>
+  mongoose.connection.transaction(async (session) => {
+    const { studentId, seatId, shift } = req.body;
+    if (!valid(shift)) throw problem(400, "Choose a valid daily timing");
+    const student = await Student.findOne({
+      _id: studentId,
+      role: "student",
+    }).session(session);
+    if (!student) throw problem(404, "Student not found");
+    if (student.seat)
+      throw problem(409, "Vacate the existing allocation before changing it");
+    if (["blocked", "inactive"].includes(student.accountStatus))
+      throw problem(409, "Account is blocked or inactive");
+    // A known timing must be used for allocation. Change it explicitly first.
+    if (seatId && student.preferredShift && student.preferredShift !== shift)
+      throw problem(409, "Save the new daily timing first");
+    if (!seatId) {
+      if (
+        await SeatRequest.exists({
+          student: student._id,
+          status: "PENDING",
+          shift: { $nin: [shift, null] },
+        }).session(session)
+      )
+        throw problem(
+          409,
+          "Resolve the pending request for the previous timing first",
+        );
+      student.preferredShift = shift;
+      await student.save({ session });
+      return { message: "Daily timing saved", shift };
+    }
+    const seat = await Seat.findById(seatId).session(session);
+    if (!seat || !available(seat, shift))
+      throw problem(409, "Seat is no longer available for this timing");
+    seat.allocations.push({ student: student._id, shift });
+    seat.status = "OCCUPIED";
+    student.seat = seat._id;
+    student.preferredShift = shift;
+    await seat.save({ session });
+    await student.save({ session });
+    const review = {
+      status: "APPROVED",
+      shift,
+      reviewedBy: req.user.id,
+      reviewedAt: new Date(),
+      adminRemark: "Allocated by admin",
+    };
+    const matched = await SeatRequest.findOneAndUpdate(
+      {
+        student: student._id,
+        seat: seat._id,
+        status: "PENDING",
+        shift: { $in: [shift, null] },
+      },
+      { $set: review },
+      { session },
+    );
+    if (!matched)
+      await SeatRequest.create(
+        [{ student: student._id, seat: seat._id, ...review }],
+        { session },
+      );
+    await SeatRequest.updateMany(
+      { student: student._id, status: "PENDING" },
+      {
+        $set: {
+          status: "CANCELLED",
+          reviewedBy: req.user.id,
+          reviewedAt: new Date(),
+          adminRemark: "Superseded by admin allocation",
+        },
+      },
+      { session },
+    );
+    return {
+      message: "Seat " + seat.seatNumber + " allocated for " + shift,
+      shift,
+    };
+  }),
+);
+
+const changeStudentSeat = endpoint((req) =>
+  mongoose.connection.transaction(async (session) => {
+    const { studentId, newSeatId } = req.body;
+    const student = await Student.findById(studentId).session(session);
+    if (!student?.seat) throw problem(400, "Student has no allocated seat");
+    if (idOf(student.seat) === newSeatId)
+      throw problem(400, "Choose a different seat");
+    const oldSeat = await Seat.findById(student.seat).session(session);
+    const newSeat = await Seat.findById(newSeatId).session(session);
+    if (!oldSeat || !newSeat) throw problem(404, "Seat not found");
+    const entry = oldSeat.allocations.find(
+      (a) => idOf(a.student) === studentId,
+    );
+    if (entry) {
+      if (!available(newSeat, entry.shift))
+        throw problem(409, "Timing unavailable on new seat");
+      newSeat.allocations.push({ student: student._id, shift: entry.shift });
+    } else {
+      if (
+        idOf(oldSeat.student) !== studentId ||
+        newSeat.status !== "AVAILABLE" ||
+        newSeat.allocations.length ||
+        newSeat.student
+      )
+        throw problem(409, "Legacy allocation requires a completely free seat");
+      newSeat.student = student._id;
+    }
+    release(oldSeat, studentId);
+    newSeat.status = "OCCUPIED";
+    student.seat = newSeat._id;
+    await oldSeat.save({ session });
+    await newSeat.save({ session });
+    await student.save({ session });
+    return {
+      oldSeat,
+      newSeat,
+      student: {
+        id: student._id,
+        fullName: student.fullName,
+        studentId: student.studentId,
+      },
+      message: "Seat changed",
+    };
+  }),
+);
+
+const setLegacyShift = endpoint((req) =>
+  mongoose.connection.transaction(async (session) => {
+    const { shift, studentId } = req.body;
+    if (!valid(shift)) throw problem(400, "Select a valid timing");
+    const seat = await Seat.findOne({
+      _id: req.params.id,
+      status: "OCCUPIED",
+      student: studentId,
+    }).session(session);
+    if (!studentId || !seat?.student || seat.allocations.length)
+      throw problem(409, "Legacy allocation changed");
+    const student = await Student.findOne({
+      _id: studentId,
+      seat: seat._id,
+    }).session(session);
+    if (!student) throw problem(409, "Student allocation does not match");
+    seat.allocations.push({ student: student._id, shift });
+    seat.student = null;
+    student.preferredShift = shift;
+    await seat.save({ session });
+    await student.save({ session });
+    return { seat, message: "Daily timing assigned" };
+  }),
+);
+
+function transition(from, to, fields) {
+  return endpoint(async (req) => {
+    const seat = await Seat.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        status: { $in: from },
+        student: null,
+        "allocations.0": { $exists: false },
+      },
+      { $set: { status: to, ...fields(req.body || {}) } },
+      { new: true },
+    );
+    if (!seat) throw problem(409, "Seat unavailable for this action");
+    return { seat, message: "Seat updated" };
+  });
+}
+const blockSeat = transition(["AVAILABLE", "RESERVED"], "BLOCKED", (b) => ({
+  blockedReason: b.reason || "Blocked by administrator",
+}));
+const unblockSeat = transition(["BLOCKED"], "AVAILABLE", () => ({
+  blockedReason: "",
+  reservedFor: "",
+}));
+const reserveSeat = transition(["AVAILABLE"], "RESERVED", (b) => ({
+  reservedFor: b.reservedFor || "Library Administration",
+}));
+const unreserveSeat = transition(["RESERVED"], "AVAILABLE", () => ({
+  reservedFor: "",
+}));
+module.exports = {
+  assignDailySeat,
+  getAllSeats,
+  getAvailableSeats,
+  getSpecialSeats,
+  getSeatById,
+  getRoster,
+  setLegacyShift,
+  vacateSeat,
+  changeStudentSeat,
+  blockSeat,
+  unblockSeat,
+  reserveSeat,
+  unreserveSeat,
+};

@@ -39,7 +39,7 @@ export default function Login() {
       if (response.student?.role === "admin") {
         navigate("/admin");
       } else {
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       }
     } catch (error) {
       setError(

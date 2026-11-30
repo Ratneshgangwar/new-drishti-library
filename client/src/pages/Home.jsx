@@ -1,3 +1,4 @@
+import { useAuth } from "../context/useAuth";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../index.css";
@@ -321,6 +322,17 @@ function SectionHeading({ label, children, text }) {
   );
 }
 
+function StudentAccountLink({ children, ...props }) {
+  const { isAuthenticated, student } = useAuth();
+  const signedIn = isAuthenticated && student?.role === "student";
+
+  return (
+    <Link {...props} to={signedIn ? "/dashboard" : "/login"}>
+      {signedIn ? "My Dashboard" : children}
+    </Link>
+  );
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -412,18 +424,14 @@ export default function Home() {
                 {label}
               </a>
             ))}
-            <Link to="/login" className="nd-mobile-login" onClick={closeMenu}>
-              Login
-            </Link>
+            <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>Login</StudentAccountLink>
             <a href="#pricing" className="nd-mobile-book" onClick={closeMenu}>
               Book Seat →
             </a>
           </nav>
 
           <div className="nd-navbar-actions">
-            <Link to="/login" className="nd-login-btn">
-              Login
-            </Link>
+            <StudentAccountLink className="nd-login-btn">Login</StudentAccountLink>
             <a href="#pricing" className="nd-book-btn">
               Book Seat →
             </a>
@@ -471,9 +479,7 @@ export default function Home() {
               <a href="#pricing" className="nd-primary-btn">
                 Book Seat →
               </a>
-              <Link to="/login" className="nd-secondary-btn">
-                Login
-              </Link>
+              <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -909,9 +915,7 @@ export default function Home() {
               <Link to="/register" className="nd-primary-btn">
                 Create an account →
               </Link>
-              <Link to="/login" className="dx-contact-login">
-                Student Login
-              </Link>
+              <StudentAccountLink className="dx-contact-login">Student Login</StudentAccountLink>
             </div>
           </div>
         </section>
@@ -943,7 +947,7 @@ export default function Home() {
             <h4>Student desk</h4>
             <a href="#pricing">Book Seat &amp; view fees</a>
             <Link to="/register">Create an account</Link>
-            <Link to="/login">Student Login</Link>
+            <StudentAccountLink>Student Login</StudentAccountLink>
             <Link to="/admin/login">Admin Login</Link>
             <a href="#faq">Common questions</a>
             <a href="#contact">Contact the library</a>

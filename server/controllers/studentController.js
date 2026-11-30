@@ -35,7 +35,7 @@ async function nextStudentId() {
   );
 
   if (!counter) {
-    // Initialize from the highest existing LIB number on first use.
+    // On first use, continue from the highest existing LIB number.
     const [last] = await Student.aggregate([
       { $match: { studentId: /^LIB[0-9]+$/ } },
       {
@@ -82,6 +82,15 @@ function clean(value) {
 
 function fail(res, status, message) {
   return res.status(status).json({ success: false, message });
+}
+
+// Compare timing labels consistently, then store the label from Seat.js.
+function timingKey(value) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, " ")
+    .replace(/\s*[-–—]\s*/g, "-");
 }
 
 async function photoResponse(photo) {
@@ -146,15 +155,43 @@ async function registerStudent(req, res) {
   let saved = false;
 
   try {
-    const { password, preferredShift } = req.body;
-    if (!require("../models/Seat").studyShifts.valid(preferredShift)) {
-      return fail(res, 400, "Choose a study timing before registering.");
+    const body = req.body || {};
+    const { password } = body;
+    const submittedShift = body.preferredShift;
+
+    if (
+      submittedShift == null ||
+      (typeof submittedShift === "string" && !submittedShift.trim())
+    ) {
+      return fail(
+        res,
+        400,
+        "Registration request is missing preferredShift. Please select your daily study timing.",
+      );
     }
-    const fullName = clean(req.body.fullName);
-    const mobile = clean(req.body.mobile);
-    const email = clean(req.body.email).toLowerCase();
-    const fatherName = clean(req.body.fatherName);
-    const address = clean(req.body.address);
+
+    if (typeof submittedShift !== "string") {
+      return fail(res, 400, "Please select exactly one daily study timing.");
+    }
+
+    const selectedKey = timingKey(submittedShift);
+    const preferredShift = Seat.studyShifts.shifts.find(
+      (shift) => timingKey(shift) === selectedKey,
+    );
+
+    if (!preferredShift) {
+      return fail(
+        res,
+        400,
+        "Selected study timing is not supported. Please choose a listed timing.",
+      );
+    }
+
+    const fullName = clean(body.fullName);
+    const mobile = clean(body.mobile);
+    const email = clean(body.email).toLowerCase();
+    const fatherName = clean(body.fatherName);
+    const address = clean(body.address);
 
     const photo = req.files?.photo?.[0];
     const aadhaar = req.files?.aadhaarDocument?.[0];
@@ -164,6 +201,7 @@ async function registerStudent(req, res) {
       !mobile ||
       !email ||
       typeof password !== "string" ||
+      !password ||
       !fatherName ||
       !address
     ) {
@@ -175,7 +213,7 @@ async function registerStudent(req, res) {
     }
 
     if (password.length < 6) {
-      return fail(res, 400, "Password must be at least 6 characters.");
+      return fail(res, 400, "Password must contain at least 6 characters.");
     }
 
     if (!/^[0-9]{10}$/.test(mobile)) {
@@ -217,9 +255,9 @@ async function registerStudent(req, res) {
       email,
       password: hashedPassword,
       fatherName,
-      motherName: clean(req.body.motherName),
+      motherName: clean(body.motherName),
       address,
-      course: clean(req.body.course),
+      course: clean(body.course),
       preferredShift,
       photo: {
         url: "",
@@ -243,7 +281,7 @@ async function registerStudent(req, res) {
       student: await studentSummary(student),
     });
   } catch (error) {
-    // A timeout can happen after MongoDB commits. Keep files in that case.
+    // A timeout may occur after MongoDB has committed the student record.
     if (!saved && (!writeAttempted || definiteWriteRejection(error))) {
       await Promise.all([removeObject(photoKey), removeObject(aadhaarKey)]);
     }
@@ -394,7 +432,7 @@ async function updateProfilePhoto(req, res) {
     newKey = await uploadToR2(req.file, student.studentId, "photo");
     const photo = { url: "", publicId: newKey };
 
-    // Get the photo this write actually replaced, including concurrent updates.
+    // Read the photo this write actually replaces.
     const previous = await Student.findOneAndUpdate(
       { _id: student._id },
       { $set: { photo } },
@@ -408,9 +446,7 @@ async function updateProfilePhoto(req, res) {
       return fail(res, 404, "Student not found.");
     }
 
-    if (previous.photo?.publicId !== newKey) {
-      await removeObject(previous.photo?.publicId);
-    }
+    await removeObject(previous.photo?.publicId);
 
     return res.json({
       success: true,

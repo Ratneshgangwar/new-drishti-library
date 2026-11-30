@@ -166,7 +166,7 @@ export default function Register() {
 
       formData.append("photo", photo);
       formData.append("aadhaarDocument", aadhaar);
-
+      formData.set("preferredShift", form.preferredShift);
       await register(formData);
 
       navigate("/dashboard");
@@ -440,6 +440,7 @@ export default function Register() {
                       "2 PM – 8 PM",
                       "8 AM – 8 PM",
                       "8 PM – 8 AM",
+                      "24 Hours",
                     ].map((time) => (
                       <option key={time}>{time}</option>
                     ))}

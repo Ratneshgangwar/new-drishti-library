@@ -34,8 +34,8 @@ const requestSeat = endpoint(
         { new: true, session },
       );
       if (!student) throw problem(404, "Student not found");
-      if (student.accountStatus === "blocked")
-        throw problem(403, "Account blocked");
+      if (["blocked", "inactive"].includes(student.accountStatus))
+        throw problem(403, "Account is blocked or inactive");
       if (student.preferredShift && student.preferredShift !== shift)
         throw problem(409, "Select your registered timing");
       if (student.seat)
@@ -77,7 +77,7 @@ const approveSeatRequest = endpoint((req) =>
     if (!valid(shift))
       throw problem(400, "Select a timing for this older request");
     const student = await Student.findById(request.student).session(session);
-    if (!student || student.seat || student.accountStatus === "blocked")
+    if (!student || student.seat || ["blocked", "inactive"].includes(student.accountStatus))
       throw problem(409, "Student cannot receive this allocation");
     const seat = await Seat.findById(request.seat).session(session);
     if (!seat || !available(seat, shift))

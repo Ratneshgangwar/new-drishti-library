@@ -1,3 +1,4 @@
+import { useAuth } from "./context/useAuth";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
@@ -14,6 +15,20 @@ import Profile from "./pages/student/Profile";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
+function StudentLoginRoute() {
+  const { loading, isAuthenticated, student } = useAuth();
+
+  if (loading) {
+    return <p role="status">Checking your session...</p>;
+  }
+
+  if (isAuthenticated && student?.role === "student") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Login />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -23,7 +38,7 @@ export default function App() {
 
           <Route path="/" element={<Home />} />
 
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<StudentLoginRoute />} />
 
           <Route path="/register" element={<Register />} />
 

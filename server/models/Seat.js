@@ -5,6 +5,7 @@ const masks = new Map([
   ["2 PM – 8 PM", 2],
   ["8 AM – 8 PM", 3],
   ["8 PM – 8 AM", 4],
+  ["24 Hours", 1 | 2 | 4],
 ]);
 const shifts = [...masks.keys()];
 const valid = (shift) => masks.has(shift);

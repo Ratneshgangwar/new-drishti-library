@@ -41,7 +41,7 @@ function DailySeatForm({ student, afterSave }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
-  const shifts = ["8 AM – 2 PM", "2 PM – 8 PM", "8 AM – 8 PM", "8 PM – 8 AM"];
+  const shifts = ["8 AM – 2 PM", "2 PM – 8 PM", "8 AM – 8 PM", "8 PM – 8 AM", "24 Hours"];
 
   useEffect(() => {
     let active = true;
@@ -589,8 +589,7 @@ export default function AdminDashboard() {
     "8 AM – 2 PM",
     "2 PM – 8 PM",
     "8 AM – 8 PM",
-    "8 PM – 8 AM",
-  ];
+    "8 PM – 8 AM", "24 Hours"];
   const [timingChoices, setTimingChoices] = useState({});
   function timingPicker(id) {
     return (
@@ -960,26 +959,35 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleSeatVacate = async (seat, occupant = seat.student) => {
-    if (!seat?._id || !occupant?._id) return;
+  const handleSeatVacate = async (seat, occupant = seat.student, shift) => {
+    const studentId =
+      occupant?._id || (typeof occupant === "string" ? occupant : null);
 
+    if (!seat?._id || (!shift && !studentId)) {
+      setSeatMessage("Refresh the roster and choose the allocation again.");
+      return;
+    }
+
+    const label =
+      occupant?.fullName || occupant?.studentId || studentId || "student record unavailable";
+
+    const detail = shift ? shift + " on " : "";
     const confirmed = window.confirm(
-      `Vacate seat ${seat.seatNumber}? Release only the allocation for ${occupant.fullName || occupant.studentId}.`,
+      "Vacate " + detail + seat.seatNumber + " (" + label + ")?"
     );
 
     if (!confirmed) return;
 
     const result = await runSeatAction(
       "patch",
-      `/seats/${seat._id}/vacate`,
-      { studentId: occupant._id },
-      `Seat ${seat.seatNumber} vacated successfully.`,
+      "/seats/" + seat._id + "/vacate",
+      { studentId, shift },
+      "Allocation released."
     );
 
     if (result) {
-      setSelectedSeat((previous) =>
-        previous?._id === seat._id ? null : previous,
-      );
+      setSelectedSeat(previous => previous?._id === seat._id ? null : previous);
+      setSeatMessage(result.message || "Allocation released.");
     }
   };
 
@@ -2415,16 +2423,13 @@ export default function AdminDashboard() {
                               {selectedSeat.allocations?.map((entry) => (
                                 <div key={entry.shift}>
                                   <strong>
-                                    {entry.shift} · {entry.student?.fullName}
+                                    {entry.shift} · {entry.student?.fullName || entry.student?.studentId || "Student record unavailable"}
                                   </strong>
                                   <small>{entry.student?.studentId}</small>
                                   <button
                                     disabled={seatActionLoading}
                                     onClick={() =>
-                                      handleSeatVacate(
-                                        selectedSeat,
-                                        entry.student,
-                                      )
+                                      handleSeatVacate(selectedSeat, entry.student ?? null, entry.shift)
                                     }
                                   >
                                     Vacate this student

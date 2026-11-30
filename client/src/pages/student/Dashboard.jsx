@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
 
@@ -80,11 +80,16 @@ export default function Dashboard() {
 
     let cancelled = false;
 
-    const loadSeats = async () => {
-      try {
-        setLoading(true);
+    let inFlight = false;
+    const loadSeats = async (initial = false) => {
+      if (inFlight || cancelled) return;
+      inFlight = true;
 
-        setError("");
+      try {
+        if (initial) {
+          setLoading(true);
+          setError("");
+        }
 
         const response = await api.get("/seats");
 
@@ -115,16 +120,26 @@ export default function Dashboard() {
           seatError.response?.data?.message || "Unable to load library seats.",
         );
       } finally {
+        inFlight = false;
         if (!cancelled) {
           setLoading(false);
         }
       }
     };
 
-    loadSeats();
+    loadSeats(true);
+
+    const refresh = () => {
+      if (!document.hidden) loadSeats();
+    };
+
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
 
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [student]);
 
@@ -360,6 +375,7 @@ export default function Dashboard() {
             <span className="profile-arrow">→</span>
           </button>
 
+          <Link to="/" className="admin-home-button">Home</Link>
           <button type="button" className="logout-button" onClick={logout}>
             Logout
           </button>
@@ -582,8 +598,7 @@ export default function Dashboard() {
                     "8 AM – 2 PM",
                     "2 PM – 8 PM",
                     "8 AM – 8 PM",
-                    "8 PM – 8 AM",
-                  ].map((t) => (
+                    "8 PM – 8 AM", "24 Hours"].map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>

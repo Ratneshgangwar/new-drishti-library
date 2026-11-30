@@ -1,10 +1,10 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "https://new-drishti-library.onrender.com/api",
-
+  baseURL: import.meta.env.DEV
+    ? "http://localhost:5000/api"
+    : import.meta.env.VITE_API_URL ||
+      "https://new-drishti-library.onrender.com/api",
   timeout: 20000,
 });
 
@@ -16,13 +16,10 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(
-      "library_token",
-    );
+    const token = localStorage.getItem("library_token");
 
     if (token) {
-      config.headers.Authorization =
-        `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     /*
@@ -38,8 +35,7 @@ api.interceptors.request.use(
       delete config.headers["Content-Type"];
       delete config.headers["content-type"];
     } else {
-      config.headers["Content-Type"] =
-        "application/json";
+      config.headers["Content-Type"] = "application/json";
     }
 
     return config;

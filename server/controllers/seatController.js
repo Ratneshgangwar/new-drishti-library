@@ -29,10 +29,12 @@ function list(filter = {}, onlyAvailable = false, roster = false) {
       throw problem(400, "Invalid timing");
     let query = Seat.find(filter).sort({ seatType: 1, seatNumber: 1 });
     if (roster) {
-      query = query.populate(
-        "student allocations.student",
-        "studentId fullName",
-      );
+      query = query.populate({
+        path: "student allocations.student",
+        select: "studentId fullName",
+        transform: (record, originalId) =>
+          record || (originalId ? { _id: originalId } : null),
+      });
     }
     let seats = (await query.lean()).map((seat) => {
       if (roster) return seat;
@@ -78,26 +80,81 @@ function release(seat, studentId) {
     seat.student || seat.allocations.length ? "OCCUPIED" : "AVAILABLE";
 }
 
-const vacateSeat = endpoint((req) =>
-  mongoose.connection.transaction(async (session) => {
-    const seat = await Seat.findById(req.params.id).session(session);
-    if (!seat) throw problem(404, "Seat not found");
-    if (seat.status !== "OCCUPIED") throw problem(409, "Seat is not occupied");
-    const studentId = req.body?.studentId || seat.student;
-    if (!studentId)
-      throw problem(400, "Choose the student allocation to vacate");
-    release(seat, studentId);
-    await seat.save({ session });
-    await Student.updateOne(
-      { _id: studentId, seat: seat._id },
-      { $set: { seat: null } },
-      { session },
-    );
-    return { seat, studentId, message: "Student allocation vacated" };
-  }),
-);
+// DRISHTI: exact daily allocation release
+const vacateSeat = endpoint(req => mongoose.connection.transaction(async session => {
+  const seat = await Seat.findById(req.params.id).session(session);
 
-// Save a registered student's missing preference or allocate a free daily slot.
+  if (!seat) throw problem(404, "Seat not found");
+  if (seat.status !== "OCCUPIED") {
+    throw problem(409, "Seat is no longer occupied. Refresh the roster.");
+  }
+
+  const body = req.body || {};
+  const sameId = (a, b) => String(a ?? "") === String(b ?? "");
+  const entries = Array.from(seat.allocations || []);
+  let remaining = entries;
+  let legacyStudent = seat.student || null;
+  let releasedId = null;
+
+  if (body.shift !== undefined) {
+    if (!valid(body.shift) || body.studentId === undefined) {
+      throw problem(400, "Select a daily allocation to vacate.");
+    }
+
+    const matches = entries.filter(entry => entry.shift === body.shift);
+
+    if (matches.length !== 1 || !sameId(matches[0].student, body.studentId)) {
+      throw problem(409, "This allocation changed. Refresh and choose it again.");
+    }
+
+    releasedId = matches[0].student || null;
+    remaining = entries.filter(entry => entry !== matches[0]);
+  } else {
+    // Also support the original Vacate Seat button.
+    releasedId = body.studentId || legacyStudent;
+    if (!releasedId) throw problem(400, "Choose the allocation to vacate.");
+
+    if (sameId(legacyStudent, releasedId)) {
+      legacyStudent = null;
+    } else {
+      const matches = entries.filter(entry => sameId(entry.student, releasedId));
+      if (matches.length !== 1) {
+        throw problem(409, "Choose the specific shift in Daily Allocations.");
+      }
+      remaining = entries.filter(entry => entry !== matches[0]);
+    }
+  }
+
+  const status = legacyStudent || remaining.length ? "OCCUPIED" : "AVAILABLE";
+
+  const updated = await Seat.findByIdAndUpdate(
+    seat._id,
+    { $set: { student: legacyStudent, allocations: remaining, status } },
+    { new: true, session }
+  );
+
+  const stillOnSeat = releasedId && (
+    sameId(legacyStudent, releasedId) ||
+    remaining.some(entry => sameId(entry.student, releasedId))
+  );
+
+  if (releasedId && !stillOnSeat) {
+    await Student.updateOne(
+      { _id: releasedId, seat: seat._id },
+      { $set: { seat: null } },
+      { session }
+    );
+  }
+
+  return {
+    seat: updated,
+    studentId: releasedId,
+    message: body.shift
+      ? "Released " + body.shift + " on seat " + seat.seatNumber
+      : "Seat allocation released",
+  };
+}));
+
 const assignDailySeat = endpoint((req) =>
   mongoose.connection.transaction(async (session) => {
     const { studentId, seatId, shift } = req.body;
