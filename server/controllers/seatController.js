@@ -1,3 +1,4 @@
+const { setShift } = require("../attendance/store");
 const mongoose = require("mongoose");
 const Seat = require("../models/Seat");
 const Student = require("../models/Student");
@@ -139,11 +140,12 @@ const vacateSeat = endpoint(req => mongoose.connection.transaction(async session
   );
 
   if (releasedId && !stillOnSeat) {
-    await Student.updateOne(
+    const detached = await Student.updateOne(
       { _id: releasedId, seat: seat._id },
       { $set: { seat: null } },
       { session }
     );
+    if (detached.matchedCount) await setShift(releasedId, null, session);
   }
 
   return {
@@ -196,6 +198,7 @@ const assignDailySeat = endpoint((req) =>
     student.preferredShift = shift;
     await seat.save({ session });
     await student.save({ session });
+    await setShift(student._id, shift, session);
     const review = {
       status: "APPROVED",
       shift,
@@ -304,6 +307,7 @@ const setLegacyShift = endpoint((req) =>
     student.preferredShift = shift;
     await seat.save({ session });
     await student.save({ session });
+    await setShift(student._id, shift, session);
     return { seat, message: "Daily timing assigned" };
   }),
 );

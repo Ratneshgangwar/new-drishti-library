@@ -50,14 +50,13 @@ async function setShift(student, shift, session) {
 // Existing assignments start accruing attendance at rollout. Earlier days are unknown.
 async function initialize() {
   await Promise.all([Period.init(), Mark.init(), Gate.init(), Closure.init()]);
-  if (await Gate.exists({ _id: "initialized" })) return;
+  if (await Gate.exists({ _id: "allocation-period-sync-v1" })) return;
   try {
     await mongoose.connection.transaction(async (session) => {
-      if (await Gate.exists({ _id: "initialized" }).session(session)) return;
-      await Gate.create([{ _id: "initialized" }, { _id: "reception" }], {
-        session,
-        ordered: true,
-      });
+      if (await Gate.exists({ _id: "allocation-period-sync-v1" }).session(session)) return;
+      await Gate.create([{ _id: "allocation-period-sync-v1" }], { session });
+      await Gate.updateOne({ _id: "reception" }, { $setOnInsert: { _id: "reception" } }, { upsert: true, session });
+      await Gate.updateOne({ _id: "initialized" }, { $setOnInsert: { _id: "initialized" } }, { upsert: true, session });
       const roster = await Student.find({
         role: "student",
         seat: { $ne: null },
@@ -71,20 +70,30 @@ async function initialize() {
         .session(session)
         .lean();
       const byId = new Map(seats.map((s) => [String(s._id), s]));
-      const start = new Date();
-      const periods = [];
+      const expected = new Map();
       for (const s of roster) {
         const seat = byId.get(String(s.seat));
         const shift =
           seat?.allocations?.find((a) => s._id.equals(a.student))?.shift ||
           (s._id.equals(seat?.student) && s.preferredShift);
-        if (shifts.includes(shift))
-          periods.push({ student: s._id, shift, start });
+        if (shifts.includes(shift)) expected.set(String(s._id), shift);
       }
-      if (periods.length) await Period.insertMany(periods, { session });
+      const open = await Period.find({ end: null }).session(session);
+      const now = new Date();
+      const closeIds = [];
+      for (const period of open) {
+        const id = String(period.student);
+        if (expected.get(id) === period.shift) expected.delete(id);
+        else closeIds.push(period._id);
+      }
+      if (closeIds.length) {
+        await Period.updateMany({ _id: { $in: closeIds } }, { $set: { end: now } }, { session });
+      }
+      const missing = Array.from(expected, ([student, shift]) => ({ student, shift, start: now }));
+      if (missing.length) await Period.insertMany(missing, { session });
     });
   } catch (e) {
-    if (e.code !== 11000 || !(await Gate.exists({ _id: "initialized" })))
+    if (e.code !== 11000 || !(await Gate.exists({ _id: "allocation-period-sync-v1" })))
       throw e;
   }
 }

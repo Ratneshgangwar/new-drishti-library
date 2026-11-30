@@ -1,3 +1,4 @@
+const { setShift } = require("../attendance/store");
 const mongoose = require("mongoose");
 const Student = require("../models/Student");
 const Seat = require("../models/Seat");
@@ -326,6 +327,7 @@ async function updateStudentStatus(req, res) {
           );
         }
 
+        await setShift(record._id, null, session);
         record.seat = null;
       }
 
