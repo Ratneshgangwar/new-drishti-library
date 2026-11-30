@@ -43,7 +43,7 @@ function useReport(month, admin, refresh) {
     return () => {
       live = false;
     };
-  }, [month, admin, refresh]);
+  }, [month, admin, refresh, key]);
   return report?.key === key
     ? { data: report.data, error: report.error }
     : { data: null, error: "" };
