@@ -1,77 +1,265 @@
-.att {
-  max-width: 860px;
-  margin: 20px auto;
-  padding: clamp(16px, 4vw, 32px);
-  background: white;
-  color: #17352f;
-  border-radius: 14px;
+/* Student attendance, admin report and reception QR */
+.att,
+.att-reception {
+  --att-text: #172033;
+  --att-muted: #526475;
+  --att-primary: #0f766e;
+  --att-primary-dark: #0b5f59;
+  --att-soft: #e7f5f2;
+  --att-border: #d7e3df;
+
+  box-sizing: border-box;
+  color: var(--att-text);
+  font-family: inherit;
+  line-height: 1.5;
 }
+
+.att *,
+.att-reception * {
+  box-sizing: border-box;
+}
+
+/* Student history and admin report share the same panel */
+.att {
+  width: min(100%, 980px);
+  min-width: 0;
+  margin: 20px auto;
+  padding: clamp(16px, 3vw, 32px);
+  overflow-x: auto;
+  border: 1px solid var(--att-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(15, 35, 50, 0.07);
+}
+
+/* Standalone student page */
+main.att {
+  width: min(calc(100% - 24px), 980px);
+}
+
 .att h1,
 .att h2,
+.att-reception h1 {
+  margin: 0 0 16px;
+  color: var(--att-text);
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.2;
+}
+
 .att p {
   margin: 12px 0;
+  color: var(--att-muted);
 }
-.att a {
+
+.att > a {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--att-primary-dark);
+  font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
+/* Date, month, shift and report actions */
 .att-tools {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 12px;
-  align-items: end;
-  margin: 16px 0;
+  margin: 18px 0;
 }
+
 .att label {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
+  color: var(--att-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.att > label {
+  max-width: 220px;
+  margin: 16px 0;
+}
+
+.att input,
+.att select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #abbfb8;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--att-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.att button,
+.att-reception button {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid var(--att-primary-dark);
+  border-radius: 9px;
+  background: var(--att-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.att button:hover:not(:disabled),
+.att-reception button:hover:not(:disabled) {
+  background: var(--att-primary-dark);
+}
+
+.att button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.att :is(a, button, input, select):focus-visible,
+.att-reception button:focus-visible {
+  outline: 3px solid var(--att-primary);
+  outline-offset: 3px;
+}
+
+/* Check-in feedback and API errors */
+.att [role="status"]:empty {
+  display: none;
+}
+
+.att [role="status"]:not(:empty),
+.att [role="alert"] {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 14px;
   font-weight: 600;
 }
-.att input,
-.att select,
-.att button,
-.att-reception button {
-  padding: 9px 12px;
-  border: 1px solid #b2c9c3;
-  border-radius: 7px;
-  font: inherit;
+
+.att [role="status"]:not(:empty) {
+  background: #edf4f8;
+  color: #24445d;
 }
-.att button,
-.att-reception button {
-  background: #0b6058;
-  color: white;
-  cursor: pointer;
+
+.att [role="alert"] {
+  background: #fff1f0;
+  color: #9b2929;
 }
-.att button:disabled {
-  opacity: 0.6;
-}
+
+/* Student history and admin roster */
 .att table {
   width: 100%;
+  margin-top: 16px;
   border-collapse: collapse;
+  font-size: 14px;
 }
-.att td,
-.att th {
+
+.att th,
+.att td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--att-border);
   text-align: left;
-  padding: 8px 4px;
-  border-bottom: 1px solid #d8e7e3;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
+
+.att th {
+  background: var(--att-soft);
+  color: var(--att-primary-dark);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.att tbody tr:nth-child(even) {
+  background: #f8fbfa;
+}
+
 .att td button {
   display: block;
-  margin-top: 4px;
+  margin-top: 7px;
 }
+
+/* Reception screen: keep the QR square, still and easy to scan */
 .att-reception {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: white;
-  color: #17352f;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  justify-content: center;
   align-items: center;
-  padding: 20px;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 36px);
+  overflow: auto;
+  background: #fff;
   text-align: center;
 }
+
+.att-reception h1 {
+  margin: auto 0 0;
+}
+
+.att-reception p {
+  margin: 0;
+  color: var(--att-muted);
+}
+
 .att-reception img {
+  display: block;
+  flex: none;
   width: min(80vw, 55vh, 560px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+}
+
+.att-reception button {
+  flex: none;
+  margin-bottom: auto;
+}
+
+/* Phone layout */
+@media (max-width: 600px) {
+  .att {
+    margin-block: 12px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .att-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .att-tools > *,
+  .att > label {
+    width: 100%;
+    max-width: none;
+  }
+
+  .att input,
+  .att select {
+    font-size: 16px;
+  }
+
+  .att th,
+  .att td {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .att button,
+  .att-reception button {
+    transition: none;
+  }
 }

@@ -14201,3 +14201,45 @@ img {
     animation: none;
   }
 }
+.dashboard-content > a.profile-view-button[href="/attendance"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-bottom: 20px;
+  padding: 10px 18px;
+  border: 1px solid #0b5f59;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.16);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dashboard-content > a.profile-view-button[href="/attendance"]:hover {
+  background: #0b5f59;
+  transform: translateY(-1px);
+}
+
+.dashboard-content > a.profile-view-button[href="/attendance"]:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .dashboard-content > a.profile-view-button[href="/attendance"] {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-content > a.profile-view-button[href="/attendance"] {
+    transition: none;
+    transform: none;
+  }
+}

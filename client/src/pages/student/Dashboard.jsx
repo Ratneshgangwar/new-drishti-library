@@ -375,7 +375,9 @@ export default function Dashboard() {
             <span className="profile-arrow">→</span>
           </button>
 
-          <Link to="/" className="admin-home-button">Home</Link>
+          <Link to="/" className="admin-home-button">
+            Home
+          </Link>
           <button type="button" className="logout-button" onClick={logout}>
             Logout
           </button>
@@ -388,6 +390,9 @@ export default function Dashboard() {
 
       <main className="dashboard-content">
         {/* WELCOME */}
+        <a href="/attendance" className="profile-view-button">
+          My Attendance
+        </a>
 
         <section className="welcome-section">
           <div>
@@ -598,7 +603,9 @@ export default function Dashboard() {
                     "8 AM – 2 PM",
                     "2 PM – 8 PM",
                     "8 AM – 8 PM",
-                    "8 PM – 8 AM", "24 Hours"].map((t) => (
+                    "8 PM – 8 AM",
+                    "24 Hours",
+                  ].map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>

@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
 import ProtectedRoute from "./components/ProtectedRoute";
-
+import { AttendancePage } from "./pages/attendance/Attendance";
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -53,7 +53,7 @@ export default function App() {
           {/* ADMIN */}
 
           <Route path="/admin/login" element={<AdminLogin />} />
-
+          <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
           {/* FALLBACK */}
