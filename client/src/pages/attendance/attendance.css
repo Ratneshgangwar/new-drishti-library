@@ -1,0 +1,77 @@
+.att {
+  max-width: 860px;
+  margin: 20px auto;
+  padding: clamp(16px, 4vw, 32px);
+  background: white;
+  color: #17352f;
+  border-radius: 14px;
+}
+.att h1,
+.att h2,
+.att p {
+  margin: 12px 0;
+}
+.att a {
+  text-decoration: underline;
+}
+.att-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+.att label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.att input,
+.att select,
+.att button,
+.att-reception button {
+  padding: 9px 12px;
+  border: 1px solid #b2c9c3;
+  border-radius: 7px;
+  font: inherit;
+}
+.att button,
+.att-reception button {
+  background: #0b6058;
+  color: white;
+  cursor: pointer;
+}
+.att button:disabled {
+  opacity: 0.6;
+}
+.att table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.att td,
+.att th {
+  text-align: left;
+  padding: 8px 4px;
+  border-bottom: 1px solid #d8e7e3;
+}
+.att td button {
+  display: block;
+  margin-top: 4px;
+}
+.att-reception {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: white;
+  color: #17352f;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+}
+.att-reception img {
+  width: min(80vw, 55vh, 560px);
+}

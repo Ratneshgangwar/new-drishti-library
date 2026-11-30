@@ -13,13 +13,13 @@ const studentRoutes = require("./routes/studentRoutes");
 const seatRoutes = require("./routes/seatRoutes");
 const seatRequestRoutes = require("./routes/seatRequestRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const attendanceRoutes = require("./attendance/routes");
+const { initialize: initializeAttendance } = require("./attendance/store");
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-// DATABASE
-connectDB();
-
-// SECURITY
+// Security
 app.use(
   helmet({
     crossOriginResourcePolicy: {
@@ -48,7 +48,7 @@ app.use(
   }),
 );
 
-// BODY PARSERS
+// Body parsers
 app.use(express.json({ limit: "10mb" }));
 app.use(
   express.urlencoded({
@@ -57,12 +57,10 @@ app.use(
   }),
 );
 
-// LOGGER
+// Request logger
 app.use(morgan("dev"));
 
-// LEGACY LOCAL UPLOADS
-// Keeps old /uploads URLs working if files still exist.
-// New uploads should be stored in Cloudflare R2.
+// Legacy local uploads
 const serverUploadDirectory = path.join(__dirname, "uploads");
 const legacyUploadDirectory = path.join(process.cwd(), "uploads");
 
@@ -74,8 +72,7 @@ if (
   app.use("/uploads", express.static(legacyUploadDirectory));
 }
 
-// R2 CONFIG CHECK
-// Never print actual credentials.
+// R2 configuration check
 console.log("R2 CONFIG CHECK:", {
   accountId: Boolean(process.env.R2_ACCOUNT_ID),
   accessKey: Boolean(process.env.R2_ACCESS_KEY_ID),
@@ -84,13 +81,14 @@ console.log("R2 CONFIG CHECK:", {
   endpoint: Boolean(process.env.R2_ENDPOINT || process.env.R2_ACCOUNT_ID),
 });
 
-// API ROUTES
+// API routes
 app.use("/api/students", studentRoutes);
 app.use("/api/seats", seatRoutes);
 app.use("/api/seat-requests", seatRequestRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
-// HOME ROUTE
+// Home route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -98,7 +96,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// 404 ROUTE
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -106,10 +104,13 @@ app.use((req, res) => {
   });
 });
 
-// GLOBAL ERROR HANDLER
+// Global error handler
 app.use((err, req, res, next) => {
-  console.error("GLOBAL ERROR:", err.message);
+  if (res.headersSent) {
+    return next(err);
+  }
 
+  console.error("GLOBAL ERROR:", err.message);
   const statusCode = err.status || err.statusCode || 500;
 
   res.status(statusCode).json({
@@ -118,12 +119,22 @@ app.use((err, req, res, next) => {
   });
 });
 
-// SERVER
-const PORT = process.env.PORT || 5000;
+// Start the API after MongoDB and attendance are ready
+async function startServer() {
+  await connectDB();
+  await initializeAttendance();
 
-app.listen(PORT, () => {
-  console.log("=================================");
-  console.log(`Server running on port ${PORT}`);
-  console.log("Cloudflare R2 storage configured");
-  console.log("=================================");
+  console.log("Attendance initialized");
+
+  app.listen(PORT, () => {
+    console.log("=================================");
+    console.log(`Server running on port ${PORT}`);
+    console.log("Cloudflare R2 storage configured");
+    console.log("=================================");
+  });
+}
+
+startServer().catch((error) => {
+  console.error("Server startup failed:", error.message);
+  process.exit(1);
 });

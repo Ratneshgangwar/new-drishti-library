@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
-
+import { AdminAttendance } from "../attendance/Attendance";
 // Change this single path to your actual New Drishti Library logo.
 const LIBRARY_LOGO_PATH = "/LibraryLogo.png";
 
@@ -41,7 +41,13 @@ function DailySeatForm({ student, afterSave }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
-  const shifts = ["8 AM – 2 PM", "2 PM – 8 PM", "8 AM – 8 PM", "8 PM – 8 AM", "24 Hours"];
+  const shifts = [
+    "8 AM – 2 PM",
+    "2 PM – 8 PM",
+    "8 AM – 8 PM",
+    "8 PM – 8 AM",
+    "24 Hours",
+  ];
 
   useEffect(() => {
     let active = true;
@@ -589,7 +595,9 @@ export default function AdminDashboard() {
     "8 AM – 2 PM",
     "2 PM – 8 PM",
     "8 AM – 8 PM",
-    "8 PM – 8 AM", "24 Hours"];
+    "8 PM – 8 AM",
+    "24 Hours",
+  ];
   const [timingChoices, setTimingChoices] = useState({});
   function timingPicker(id) {
     return (
@@ -969,11 +977,14 @@ export default function AdminDashboard() {
     }
 
     const label =
-      occupant?.fullName || occupant?.studentId || studentId || "student record unavailable";
+      occupant?.fullName ||
+      occupant?.studentId ||
+      studentId ||
+      "student record unavailable";
 
     const detail = shift ? shift + " on " : "";
     const confirmed = window.confirm(
-      "Vacate " + detail + seat.seatNumber + " (" + label + ")?"
+      "Vacate " + detail + seat.seatNumber + " (" + label + ")?",
     );
 
     if (!confirmed) return;
@@ -982,11 +993,13 @@ export default function AdminDashboard() {
       "patch",
       "/seats/" + seat._id + "/vacate",
       { studentId, shift },
-      "Allocation released."
+      "Allocation released.",
     );
 
     if (result) {
-      setSelectedSeat(previous => previous?._id === seat._id ? null : previous);
+      setSelectedSeat((previous) =>
+        previous?._id === seat._id ? null : previous,
+      );
       setSeatMessage(result.message || "Allocation released.");
     }
   };
@@ -1203,6 +1216,23 @@ export default function AdminDashboard() {
             <span className="admin-nav-icon">▦</span>
             Seats
           </button>
+          <button
+            type="button"
+            className={
+              activeMenu === "attendance"
+                ? "admin-nav-item active"
+                : "admin-nav-item"
+            }
+            onClick={() => {
+              setActiveMenu("attendance");
+              closeMobileSidebar();
+            }}
+          >
+            <span className="admin-nav-icon" aria-hidden="true">
+              ✓
+            </span>
+            Attendance
+          </button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -1299,9 +1329,7 @@ export default function AdminDashboard() {
         )}
 
         <div className="admin-content">
-          {/* =================================================
-              DASHBOARD
-          ================================================= */}
+          {activeMenu === "attendance" && <AdminAttendance />}
 
           {activeMenu === "dashboard" && (
             <>
@@ -2423,13 +2451,20 @@ export default function AdminDashboard() {
                               {selectedSeat.allocations?.map((entry) => (
                                 <div key={entry.shift}>
                                   <strong>
-                                    {entry.shift} · {entry.student?.fullName || entry.student?.studentId || "Student record unavailable"}
+                                    {entry.shift} ·{" "}
+                                    {entry.student?.fullName ||
+                                      entry.student?.studentId ||
+                                      "Student record unavailable"}
                                   </strong>
                                   <small>{entry.student?.studentId}</small>
                                   <button
                                     disabled={seatActionLoading}
                                     onClick={() =>
-                                      handleSeatVacate(selectedSeat, entry.student ?? null, entry.shift)
+                                      handleSeatVacate(
+                                        selectedSeat,
+                                        entry.student ?? null,
+                                        entry.shift,
+                                      )
                                     }
                                   >
                                     Vacate this student
