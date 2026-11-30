@@ -1,11 +1,11 @@
 :root {
-  --library-ink: hsl(0, 0%, 5%);
+  --library-ink: hsl(183, 65%, 48%);
   --library-muted: #0e1211;
-  --library-primary: #040505;
+  --library-primary: #37aeae;
   --library-deep: #404646;
   --library-accent: #19ecd3;
   --library-mint: #a7e1d8;
-  --library-soft: #e7f5f2;
+  --library-soft: #a5e0d4;
   --library-line: #d4e2df;
   --library-canvas: #f5f8f7;
   --library-white: #ffffff;
