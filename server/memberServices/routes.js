@@ -1,0 +1,378 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const auth = require("../middleware/authMiddleware");
+const adminOnly = require("../middleware/adminMiddleware");
+const Student = require("../models/Student");
+const Seat = require("../models/Seat");
+const { Mark, Period } = require("../attendance/store");
+const { dateAt, monthDays, bounds } = require("../attendance/calendar");
+const { Receipt, Queue, Leave, Issue } = require("./models");
+const { allocate } = require("../controllers/seatController");
+const { shifts, available, problem } = Seat.studyShifts;
+const router = express.Router();
+router.use(auth);
+function endpoint(fn) {
+  return async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store").json(await fn(req));
+    } catch (e) {
+      if (e.code === 11000)
+        return res
+          .status(409)
+          .json({ message: "An entry already exists. Refresh and check." });
+      const status = e.status || (e.name === "CastError" ? 400 : 500);
+      if (status === 500) console.error("Member services:", e.message);
+      res
+        .status(status)
+        .json({
+          message: status === 500 ? "Request failed. Please retry." : e.message,
+        });
+    }
+  };
+}
+function day(value) {
+  if (
+    typeof value !== "string" ||
+    !monthDays(value.slice(0, 7)).includes(value)
+  )
+    throw problem(400, "Choose a valid date.");
+  return value;
+}
+function details(value, max) {
+  if (typeof value !== "string" || !value.trim() || value.trim().length > max)
+    throw problem(400, "Enter a short description.");
+  return value.trim();
+}
+function studentFilter(id) {
+  return {
+    _id: id,
+    role: "student",
+    accountStatus: { $nin: ["blocked", "inactive"] },
+  };
+}
+async function student(req, session) {
+  const s = await Student.findOne(studentFilter(req.user.id))
+    .select("studentId fullName seat preferredShift")
+    .session(session || null);
+  if (!s) throw problem(403, "An eligible student account is required.");
+  return s;
+}
+async function lineup(session) {
+  const entries = await Queue.find()
+    .sort({ createdAt: 1, _id: 1 })
+    .session(session || null)
+    .populate("student", "studentId fullName seat preferredShift accountStatus")
+    .lean();
+  return entries.filter(
+    ({ student: s, shift }) =>
+      s &&
+      !s.seat &&
+      !["blocked", "inactive"].includes(s.accountStatus) &&
+      (!s.preferredShift || s.preferredShift === shift),
+  );
+}
+async function seatChoices(session) {
+  const seats = await Seat.find()
+    .select("seatNumber seatType status student allocations")
+    .sort({ seatNumber: 1 })
+    .session(session || null)
+    .lean();
+  return Object.fromEntries(
+    shifts.map((shift) => [
+      shift,
+      seats
+        .filter((s) => available(s, shift))
+        .map((s) => ({ id: s._id, number: s.seatNumber, type: s.seatType })),
+    ]),
+  );
+}
+router.get(
+  "/coverage",
+  endpoint(async (req) => {
+    const s = await student(req);
+    return {
+      periods: await Receipt.find({ student: s.id })
+        .select("from through -_id")
+        .lean(),
+      today: dateAt(Date.now()),
+    };
+  }),
+);
+router.get(
+  "/mine",
+  endpoint(async (req) => {
+    const s = await student(req);
+    const [receipts, leaves, issues, queue, choices, seat] = await Promise.all([
+      Receipt.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
+      Leave.find({ student: s.id }).sort({ day: -1 }).lean(),
+      Issue.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
+      lineup(),
+      seatChoices(),
+      s.seat && Seat.findById(s.seat).select("seatNumber").lean(),
+    ]);
+    const own = queue.find((q) => String(q.student._id) === s.id);
+    return {
+      receipts,
+      leaves,
+      issues,
+      seat: seat?.seatNumber,
+      shift: s.preferredShift,
+      shifts,
+      today: dateAt(Date.now()),
+      full: shifts.filter((shift) => !choices[shift].length),
+      waiting: own && {
+        shift: own.shift,
+        position: queue.filter((q) => q.shift === own.shift).indexOf(own) + 1,
+      },
+    };
+  }),
+);
+router.get(
+  "/admin",
+  adminOnly,
+  endpoint(async () => {
+    const [students, receipts, leaves, issues, queue, choices] =
+      await Promise.all([
+        Student.find({ role: "student" })
+          .select("studentId fullName accountStatus")
+          .sort({ studentId: 1 })
+          .lean(),
+        Receipt.find().sort({ createdAt: -1 }).lean(),
+        Leave.find()
+          .populate("student", "studentId fullName")
+          .sort({ day: -1 })
+          .lean(),
+        Issue.find()
+          .populate("student", "studentId fullName")
+          .sort({ createdAt: -1 })
+          .lean(),
+        lineup(),
+        seatChoices(),
+      ]);
+    return {
+      students,
+      receipts,
+      leaves,
+      issues,
+      queue,
+      choices,
+      shifts,
+      today: dateAt(Date.now()),
+    };
+  }),
+);
+router.post(
+  "/fees",
+  adminOnly,
+  endpoint(async (req) => {
+    const { student: id, amount, mode, requestId } = req.body;
+    const from = day(req.body.from),
+      through = day(req.body.through);
+    if (
+      through < from ||
+      !["Cash", "UPI"].includes(mode) ||
+      !/^\d{1,7}(\.\d{1,2})?$/.test(String(amount)) ||
+      Number(amount) <= 0 ||
+      !/^[a-f0-9-]{36}$/i.test(requestId || "")
+    )
+      throw problem(400, "Check payment amount, mode and period.");
+    const amountPaise = Math.round(Number(amount) * 100);
+    return mongoose.connection.transaction(async (session) => {
+      const s = await Student.findOneAndUpdate(
+        { _id: id, role: "student" },
+        { $inc: { __v: 1 } },
+        { session },
+      ).select("fullName studentId");
+      if (!s) throw problem(404, "Student not found.");
+      const prior = await Receipt.findOne({ requestId }).session(session);
+      if (prior) {
+        if (
+          String(prior.student) !== String(id) ||
+          prior.from !== from ||
+          prior.through !== through ||
+          prior.mode !== mode ||
+          prior.amountPaise !== amountPaise
+        )
+          throw problem(
+            409,
+            "Payment details changed. Refresh before recording.",
+          );
+        return prior;
+      }
+      if (
+        await Receipt.exists({
+          student: id,
+          from: { $lte: through },
+          through: { $gte: from },
+        }).session(session)
+      )
+        throw problem(409, "A receipt already covers part of this period.");
+      const [saved] = await Receipt.create(
+        [
+          {
+            student: id,
+            name: s.fullName,
+            libraryId: s.studentId,
+            receivedBy: req.user.id,
+            from,
+            through,
+            amountPaise,
+            mode,
+            requestId,
+          },
+        ],
+        { session },
+      );
+      return saved;
+    });
+  }),
+);
+router.post(
+  "/waiting",
+  endpoint(async (req) => {
+    const { shift } = req.body;
+    return mongoose.connection.transaction(async (session) => {
+      const s = await Student.findOneAndUpdate(
+        studentFilter(req.user.id),
+        { $inc: { __v: 1 } },
+        { session },
+      );
+      if (
+        !s ||
+        s.seat ||
+        !shifts.includes(shift) ||
+        (s.preferredShift && s.preferredShift !== shift)
+      )
+        throw problem(
+          409,
+          "Choose your registered shift before seat allocation.",
+        );
+      if ((await seatChoices(session))[shift].length)
+        throw problem(409, "Seats are available. Use the dashboard seat map.");
+      await Queue.create([{ student: s.id, shift }], { session });
+      return { success: true };
+    });
+  }),
+);
+router.delete(
+  "/waiting",
+  endpoint(async (req) => {
+    await Queue.deleteOne({ student: req.user.id });
+    return { success: true };
+  }),
+);
+router.post(
+  "/offer",
+  adminOnly,
+  endpoint(async (req) =>
+    mongoose.connection.transaction(async (session) => {
+      const head = (await lineup(session)).find(
+        (q) => q.shift === req.body.shift,
+      );
+      if (
+        !head ||
+        String(head._id) !== req.body.entry ||
+        !mongoose.isObjectIdOrHexString(req.body.seatId)
+      )
+        throw problem(409, "Queue changed. Refresh before allocating.");
+      return allocate(
+        {
+          studentId: head.student._id,
+          shift: head.shift,
+          seatId: req.body.seatId,
+        },
+        req.user.id,
+        session,
+      );
+    }),
+  ),
+);
+router.post(
+  "/leave",
+  endpoint(async (req) => {
+    const from = day(req.body.from),
+      through = day(req.body.through),
+      reason = details(req.body.reason, 300);
+    const length = (Date.parse(through) - Date.parse(from)) / 86400000 + 1;
+    if (length < 1 || length > 31)
+      throw problem(400, "Choose a range of 1–31 days.");
+    return mongoose.connection.transaction(async (session) => {
+      const s = await student(req, session),
+        p = await Period.findOne({ student: s.id, end: null }).session(session);
+      if (!s.seat || !p) throw problem(409, "An assigned shift is required.");
+      if (Date.now() >= bounds(from, p.shift)[1])
+        throw problem(400, "This shift has already ended.");
+      const docs = Array.from({ length }, (_, i) => ({
+        student: s._id,
+        shift: p.shift,
+        reason,
+        day: new Date(Date.parse(from) + i * 86400000)
+          .toISOString()
+          .slice(0, 10),
+      }));
+      if (
+        await Mark.exists({
+          student: s._id,
+          day: { $in: docs.map((d) => d.day) },
+        }).session(session)
+      )
+        throw problem(409, "Already present on a selected day.");
+      await Leave.insertMany(docs, { session });
+      return { success: true };
+    });
+  }),
+);
+router.patch(
+  "/leave/:id",
+  adminOnly,
+  endpoint(async (req) => {
+    const status = req.body.status;
+    if (!["Approved", "Rejected"].includes(status))
+      throw problem(400, "Invalid decision.");
+    const row = await Leave.findOneAndUpdate(
+      { _id: req.params.id, status: "Pending" },
+      { $set: { status, reviewedBy: req.user.id } },
+      { returnDocument: "after" },
+    );
+    if (!row) throw problem(409, "Request was already reviewed.");
+    return row;
+  }),
+);
+router.post(
+  "/issues",
+  endpoint(async (req) => {
+    const s = await student(req),
+      seat =
+        s.seat &&
+        (await Seat.findOne({
+          _id: s.seat,
+          $or: [{ student: s._id }, { "allocations.student": s._id }],
+        }).select("seatNumber"));
+    if (!seat) throw problem(409, "An assigned seat is required.");
+    return Issue.create({
+      student: s._id,
+      seatNumber: seat.seatNumber,
+      description: details(req.body.description, 500),
+    });
+  }),
+);
+router.patch(
+  "/issues/:id",
+  adminOnly,
+  endpoint(async (req) => {
+    const status = req.body.status;
+    if (!["In progress", "Resolved"].includes(status))
+      throw problem(400, "Invalid status.");
+    const previous =
+      status === "In progress" ? ["Open"] : ["Open", "In progress"];
+    const record = await Issue.findOneAndUpdate(
+      { _id: req.params.id, status: { $in: previous } },
+      { $set: { status } },
+      { returnDocument: "after" },
+    );
+    if (!record)
+      throw problem(409, "Issue status changed. Refresh before updating.");
+    return record;
+  }),
+);
+module.exports = router;

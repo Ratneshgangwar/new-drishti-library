@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
+import MemberServices from "../memberServices/MemberServices";
 import { AdminAttendance } from "../attendance/Attendance";
 // Change this single path to your actual New Drishti Library logo.
 const LIBRARY_LOGO_PATH = "/LibraryLogo.png";
@@ -1233,6 +1234,7 @@ export default function AdminDashboard() {
             </span>
             Attendance
           </button>
+          <button type="button" className={activeMenu === "services" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("services"); closeMobileSidebar(); }}>Fees &amp; student services</button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -1286,7 +1288,7 @@ export default function AdminDashboard() {
                     ? "Seat Requests"
                     : activeMenu === "seats"
                       ? "Seat Management"
-                      : "Dashboard"}
+                      : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
               </h1>
             </div>
           </div>
@@ -1329,6 +1331,7 @@ export default function AdminDashboard() {
         )}
 
         <div className="admin-content">
+          {activeMenu === "services" && <MemberServices admin />}
           {activeMenu === "attendance" && <AdminAttendance />}
 
           {activeMenu === "dashboard" && (

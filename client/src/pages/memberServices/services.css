@@ -1,0 +1,141 @@
+.ms {
+  max-width: 960px;
+  margin: 20px auto;
+  padding: clamp(16px, 3vw, 30px);
+  background: #fff;
+  color: #172033;
+  border: 1px solid #d7e3df;
+  border-radius: 16px;
+}
+.ms header,
+.ms ul li,
+.ms-actions,
+.ms nav,
+.ms-receipt dl div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ms header {
+  margin: 14px 0;
+}
+.ms h3 {
+  margin: 20px 0 10px;
+}
+.ms nav,
+.ms-actions {
+  justify-content: flex-start;
+}
+.ms nav {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d7e3df;
+}
+.ms label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+.ms form {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+  margin: 12px 0;
+}
+.ms-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 12px;
+}
+.ms input,
+.ms textarea,
+.ms select,
+.ms button {
+  font: inherit;
+  min-width: 0;
+  padding: 9px 13px;
+  border: 1px solid #b9cec7;
+  border-radius: 8px;
+}
+.ms textarea {
+  min-height: 75px;
+}
+.ms button {
+  cursor: pointer;
+  color: #fff;
+  background: #0b665e;
+  font-weight: 650;
+}
+.ms nav button[aria-pressed="false"] {
+  color: #22493d;
+  background: #f4f8f5;
+}
+.ms button:disabled {
+  opacity: 0.55;
+}
+.ms a {
+  text-decoration: underline;
+  color: #0b665e;
+}
+.ms small {
+  display: block;
+  color: #50655e;
+}
+.ms p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ms ul {
+  list-style: none;
+  padding: 0;
+}
+.ms ul li,
+.ms-receipt dl div {
+  padding: 12px 0;
+  border-bottom: 1px solid #d7e3df;
+}
+.ms ol {
+  padding-left: 25px;
+}
+.ms-scroll {
+  max-height: 24rem;
+  overflow: auto;
+}
+.ms-receipt {
+  max-width: 640px;
+  margin: 20px auto;
+}
+.ms-receipt .ms-actions {
+  margin-top: 18px;
+}
+.ms [role="alert"] {
+  color: #982424;
+  background: #fff3f3;
+  padding: 10px;
+}
+@media print {
+  html:has(.ms-receipt),
+  body:has(.ms-receipt),
+  body:has(.ms-receipt) *:has(.ms-receipt) {
+    display: block !important;
+    position: static !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  body:has(.ms-receipt) *:not(:has(.ms-receipt), .ms-receipt, .ms-receipt *),
+  .ms-receipt .ms-actions {
+    display: none !important;
+  }
+  .ms-receipt {
+    color: #172033;
+    padding: 12mm;
+    margin: 0;
+    break-inside: avoid;
+  }
+}

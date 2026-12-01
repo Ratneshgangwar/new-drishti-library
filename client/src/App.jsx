@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 
+import MemberServices from "./pages/memberServices/MemberServices";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AttendancePage } from "./pages/attendance/Attendance";
 import Home from "./pages/Home";
@@ -45,6 +46,7 @@ export default function App() {
           {/* STUDENT */}
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/member-services" element={<MemberServices />} />
             <Route path="/dashboard" element={<Dashboard />} />
 
             <Route path="/profile" element={<Profile />} />

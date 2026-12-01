@@ -122,7 +122,7 @@ function StudentAttendance({ token }) {
         <>
           <p>
             <b>{cells.filter((c) => c?.status === "Present").length} present</b>{" "}
-            · {cells.filter((c) => c?.status === "Absent").length} absent
+            · {cells.filter((c) => c?.status === "Absent").length} absent · {cells.filter((c) => c?.status === "Leave").length} leave
           </p>
           {!cells.some(Boolean) ? (
             <p>No allocated attendance days this month.</p>
@@ -224,7 +224,7 @@ async function downloadReport(report, shift, month) {
   const XLSX = await import("xlsx");
   const book = XLSX.utils.book_new();
   for (const timing of shift ? [shift] : report.shifts) {
-    const rows = [["Student ID", "Name", ...report.days, "Present", "Absent"]];
+    const rows = [["Student ID", "Name", ...report.days, "Present", "Absent", "Leave"]];
     for (const row of report.rows) {
       const values = row.cells.map((c) =>
         c?.shift === timing ? c.status : "",
@@ -236,6 +236,7 @@ async function downloadReport(report, shift, month) {
           ...values,
           values.filter((x) => x === "Present").length,
           values.filter((x) => x === "Absent").length,
+          values.filter((x) => x === "Leave").length,
         ]);
     }
     const worksheet = XLSX.utils.aoa_to_sheet(rows);

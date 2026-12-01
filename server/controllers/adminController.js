@@ -1,3 +1,4 @@
+const { Queue } = require("../memberServices/models");
 const { setShift } = require("../attendance/store");
 const mongoose = require("mongoose");
 const Student = require("../models/Student");
@@ -328,6 +329,7 @@ async function updateStudentStatus(req, res) {
         }
 
         await setShift(record._id, null, session);
+      await Queue.deleteOne({student: record._id}, {session});
         record.seat = null;
       }
 

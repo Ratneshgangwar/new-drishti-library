@@ -157,9 +157,8 @@ const vacateSeat = endpoint(req => mongoose.connection.transaction(async session
   };
 }));
 
-const assignDailySeat = endpoint((req) =>
-  mongoose.connection.transaction(async (session) => {
-    const { studentId, seatId, shift } = req.body;
+const { Queue } = require("../memberServices/models");
+async function allocate({studentId, seatId, shift}, reviewer, session) {
     if (!valid(shift)) throw problem(400, "Choose a valid daily timing");
     const student = await Student.findOne({
       _id: studentId,
@@ -187,6 +186,7 @@ const assignDailySeat = endpoint((req) =>
         );
       student.preferredShift = shift;
       await student.save({ session });
+      await Queue.deleteOne({student: student._id, shift: {$ne:shift}}, {session});
       return { message: "Daily timing saved", shift };
     }
     const seat = await Seat.findById(seatId).session(session);
@@ -199,10 +199,11 @@ const assignDailySeat = endpoint((req) =>
     await seat.save({ session });
     await student.save({ session });
     await setShift(student._id, shift, session);
+    await Queue.deleteOne({student: student._id}, {session});
     const review = {
       status: "APPROVED",
       shift,
-      reviewedBy: req.user.id,
+      reviewedBy: reviewer,
       reviewedAt: new Date(),
       adminRemark: "Allocated by admin",
     };
@@ -226,7 +227,7 @@ const assignDailySeat = endpoint((req) =>
       {
         $set: {
           status: "CANCELLED",
-          reviewedBy: req.user.id,
+          reviewedBy: reviewer,
           reviewedAt: new Date(),
           adminRemark: "Superseded by admin allocation",
         },
@@ -237,8 +238,8 @@ const assignDailySeat = endpoint((req) =>
       message: "Seat " + seat.seatNumber + " allocated for " + shift,
       shift,
     };
-  }),
-);
+}
+const assignDailySeat = endpoint(req => mongoose.connection.transaction(session => allocate(req.body, req.user.id, session)));
 
 const changeStudentSeat = endpoint((req) =>
   mongoose.connection.transaction(async (session) => {
@@ -342,6 +343,7 @@ const unreserveSeat = transition(["RESERVED"], "AVAILABLE", () => ({
   reservedFor: "",
 }));
 module.exports = {
+  allocate,
   assignDailySeat,
   getAllSeats,
   getAvailableSeats,

@@ -1,3 +1,4 @@
+const { Queue } = require("../memberServices/models");
 const { setShift } = require("../attendance/store");
 const mongoose = require("mongoose");
 const SeatRequest = require("../models/SeatRequest");
@@ -95,6 +96,7 @@ const approveSeatRequest = endpoint((req) =>
     await student.save({ session });
     await request.save({ session });
     await setShift(student._id, shift, session);
+      await Queue.deleteOne({student: student._id}, {session});
     return {
       message: "Seat approved for " + shift,
       seat: {

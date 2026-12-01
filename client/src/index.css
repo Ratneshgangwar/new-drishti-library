@@ -14243,3 +14243,192 @@ img {
     transform: none;
   }
 }
+@media screen {
+  /* Fees, Waiting list, Leave aur Seat issues ke tabs */
+  .ms nav button[aria-pressed="true"] {
+    background: #0b5f59;
+    color: white;
+    box-shadow: inset 0 -3px #6ad8c4;
+  }
+
+  .ms :is(button, input, select) {
+    min-height: 44px;
+  }
+
+  .ms textarea {
+    width: 100%;
+    resize: vertical;
+  }
+
+  .ms button:enabled:hover {
+    border-color: #0b5f59;
+  }
+
+  .ms button:disabled {
+    cursor: not-allowed;
+  }
+
+  .ms :is(button, input, select, textarea, a):focus-visible {
+    outline: 3px solid #0f766e;
+    outline-offset: 3px;
+  }
+
+  /* Payment form, shift cards, leave aur complaint forms */
+  .ms form,
+  .ms .ms-section,
+  .ms .ms-receipt {
+    margin-block: 16px;
+    padding: clamp(14px, 3vw, 24px);
+    border: 1px solid #cbded8;
+    border-radius: 12px;
+  }
+
+  .ms form {
+    background: #f6faf8;
+  }
+
+  .ms .ms-section > h3 {
+    margin-top: 0;
+  }
+
+  .ms .ms-scroll {
+    padding-inline: 4px 12px;
+  }
+
+  .ms ul li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ms .ms-actions {
+    row-gap: 8px;
+  }
+
+  /* Fees receipt */
+  .ms .ms-receipt {
+    border-top: 4px solid #0f766e;
+  }
+
+  .ms .ms-receipt dd {
+    margin: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  /* Admin Seats → Vacate Seat aur Vacate this student */
+  .admin-selected-seat-panel
+    :is(
+      .seat-action-warning,
+      .admin-selected-seat-student > div > small + button
+    ) {
+    min-height: 44px;
+    padding: 9px 15px;
+    border: 1px solid #b85548;
+    border-radius: 9px;
+    background: #fff4f2;
+    color: #8e3027;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .admin-selected-seat-student > div > small + button {
+    display: block;
+    margin-top: 8px;
+  }
+
+  .admin-selected-seat-panel
+    :is(
+      .seat-action-warning,
+      .admin-selected-seat-student > div > small + button
+    ):enabled:hover {
+    background: #912f26;
+    border-color: #912f26;
+    color: white;
+  }
+
+  .admin-selected-seat-panel
+    :is(
+      .seat-action-warning,
+      .admin-selected-seat-student > div > small + button
+    ):focus-visible {
+    outline: 3px solid #912f26;
+    outline-offset: 3px;
+  }
+
+  .admin-selected-seat-panel
+    :is(
+      .seat-action-warning,
+      .admin-selected-seat-student > div > small + button
+    ):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Phone par tabs do columns mein aur forms ek column mein */
+@media screen and (max-width: 560px) {
+  .ms {
+    margin: 12px auto;
+  }
+
+  .ms nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ms .ms-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms .ms-receipt dl div {
+    display: grid;
+    gap: 4px;
+  }
+
+  .admin-selected-seat-student > div > small + button {
+    width: 100%;
+  }
+}
+.dashboard-content > .profile-view-button[href="/member-services"] {
+  margin-inline-end: 12px;
+  margin-block-end: 8px;
+}
+/* Admin sidebar — Fees & student services */
+.admin-sidebar-nav > button.admin-nav-item:not(:has(.admin-nav-icon)) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+/* ₹ icon text ke pehle dikhega */
+.admin-sidebar-nav > button.admin-nav-item:not(:has(.admin-nav-icon))::before {
+  content: "₹";
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #39cbbb;
+  border-radius: 7px;
+  background: #164b49;
+  color: #96f5e8;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 1;
+  transform: none;
+}
+
+/* Hover aur selected state */
+.admin-sidebar-nav
+  > button.admin-nav-item:not(:has(.admin-nav-icon)):is(
+    :hover,
+    .active
+  )::before {
+  background: #86eddd;
+  border-color: #86eddd;
+  color: #104a43;
+}

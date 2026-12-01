@@ -87,6 +87,7 @@ app.use("/api/seats", seatRoutes);
 app.use("/api/seat-requests", seatRequestRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/member-services", require("./memberServices/routes"));
 
 // Home route
 app.get("/", (req, res) => {
@@ -123,6 +124,7 @@ app.use((err, req, res, next) => {
 async function startServer() {
   await connectDB();
   await initializeAttendance();
+  await Promise.all(Object.values(require("./memberServices/models")).map(model => model.init()));
 
   console.log("Attendance initialized");
 

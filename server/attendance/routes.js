@@ -6,6 +6,7 @@ const admin = require("../middleware/adminMiddleware");
 const Student = require("../models/Student");
 const { Period, Mark, Gate, Closure, shifts } = require("./store");
 const { dateAt, bounds, shiftDay, monthDays, daily } = require("./calendar");
+const { Leave } = require("../memberServices/models");
 const router = express.Router();
 const problem = (code, message) => Object.assign(new Error(message), { code });
 const handle = (fn) => async (req, res) => {
@@ -51,7 +52,7 @@ async function report(month, studentId) {
   const from = new Date(bounds(days[0], "24 Hours")[0]);
   const until = new Date(bounds(days.at(-1), "8 PM – 8 AM")[1]);
   const filter = studentId ? { student: studentId } : {};
-  const [periods, marks, closures] = await Promise.all([
+  const [periods, marks, closures, leaves] = await Promise.all([
     Period.find({
       ...filter,
       start: { $lt: until },
@@ -61,6 +62,7 @@ async function report(month, studentId) {
       .lean(),
     Mark.find({ ...filter, day: { $gte: days[0], $lte: days.at(-1) } }).lean(),
     Closure.find({ _id: { $in: days } }).lean(),
+    Leave.find({...filter, day: {$in:days}, status:"Approved"}).select("student day shift").lean(),
   ]);
   const ids = [
     ...new Set([...periods, ...marks].map((p) => String(p.student))),
@@ -70,6 +72,7 @@ async function report(month, studentId) {
     .sort({ studentId: 1 })
     .lean();
   const closed = new Set(closures.map((c) => c._id));
+  const approved = new Map(leaves.map(l => [l.student + "/" + l.day, l.shift]));
   const keyed = new Map(marks.map((m) => [m.student + "/" + m.day, m]));
   const now = Date.now();
   return {
@@ -83,15 +86,13 @@ async function report(month, studentId) {
         id: s._id,
         name: s.fullName,
         studentId: s.studentId,
-        cells: days.map((day) =>
-          daily(
-            day,
-            eligible,
-            keyed.get(s._id + "/" + day),
-            closed.has(day),
-            now,
-          ),
-        ),
+        cells: days.map(day => {
+          const key = s._id + "/" + day;
+          const cell = daily(day, eligible, keyed.get(key), closed.has(day), now);
+          if (cell && !["Present","Closed"].includes(cell.status) && approved.get(key) === cell.shift)
+            return {shift:cell.shift, status:"Leave"};
+          return cell;
+        }),
       };
     }),
   };

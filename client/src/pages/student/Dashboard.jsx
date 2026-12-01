@@ -1,3 +1,4 @@
+import MembershipLink from "../memberServices/MembershipLink";
 import { useEffect, useState } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -60,6 +61,7 @@ export default function Dashboard() {
   }, [student]);
 
   const [allSeats, setSeats] = useState([]);
+  const [availabilityLoaded, setAvailabilityLoaded] = useState(false);
 
   const [loading, setLoading] = useState(() => !(student?._id || student?.id));
 
@@ -106,11 +108,13 @@ export default function Dashboard() {
           : [];
 
         setSeats(seatList);
+        setAvailabilityLoaded(Array.isArray(response.data.seats));
       } catch (seatError) {
         if (cancelled) {
           return;
         }
 
+        setAvailabilityLoaded(false);
         console.error(
           "Seat loading error:",
           seatError.response?.data?.message || seatError.message,
@@ -177,6 +181,9 @@ export default function Dashboard() {
 
   const availableSeats = seats.filter((seat) => seat.status === "AVAILABLE");
 
+  const showWaitingList = !loading && availabilityLoaded && !currentSeat && shift &&
+    hasShiftData && seats.length > 0 && availableSeats.length === 0;
+
   const occupiedSeats = seats.filter((seat) => seat.status === "OCCUPIED");
 
   const reservedSeats = seats.filter((seat) => seat.status === "RESERVED");
@@ -197,6 +204,7 @@ export default function Dashboard() {
           : [];
 
         setSeats(seatList);
+        setAvailabilityLoaded(Array.isArray(response.data.seats));
       }
     } catch (refreshError) {
       console.error(
@@ -389,6 +397,7 @@ export default function Dashboard() {
       ================================================= */}
 
       <main className="dashboard-content">
+        <MembershipLink />
         {/* WELCOME */}
         <a href="/attendance" className="profile-view-button">
           My Attendance
@@ -658,6 +667,16 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {showWaitingList && (
+            <div className="empty-state">
+              <p role="status"><strong>{shift}</strong> · No seats available for this shift.</p>
+              <Link className="profile-view-button"
+                to={"/member-services?tab=waiting&shift=" + encodeURIComponent(shift)}>
+                Open waiting list
+              </Link>
+            </div>
+          )}
+
           {/* SEAT MAP */}
 
           {loading ? (
@@ -691,10 +710,10 @@ export default function Dashboard() {
           )}
         </section>
 
-        <p className="seat-map-help">
+        {availableSeats.length > 0 && !currentSeat && shift && hasShiftData && <p className="seat-map-help">
           Click an <strong>AVAILABLE</strong> seat to submit a seat request.
           Admin approval is required before the seat is allocated.
-        </p>
+        </p>}
       </main>
     </div>
   );
