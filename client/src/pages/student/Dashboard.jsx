@@ -1,3 +1,5 @@
+import { ExamHub } from "../exams/ExamHub";
+import { StudentUpdates } from "../updates/Updates";
 import MembershipLink from "../memberServices/MembershipLink";
 import { useEffect, useState } from "react";
 
@@ -403,6 +405,8 @@ export default function Dashboard() {
           My Attendance
         </a>
 
+        <StudentUpdates />
+        <ExamHub compact />
         <section className="welcome-section">
           <div>
             <p className="small-label">Welcome back</p>
@@ -595,7 +599,7 @@ export default function Dashboard() {
             LIVE SEAT MAP
         ================================================= */}
 
-        <section className="dashboard-card seat-map-card">
+        <section id="seat-updates" className="dashboard-card seat-map-card">
           <div className="card-header">
             <div>
               <h3>Library Seat Map</h3>

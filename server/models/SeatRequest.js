@@ -61,6 +61,7 @@ const seatRequestSchema = new mongoose.Schema(
 // CREATE MODEL
 // ==========================================
 
+seatRequestSchema.add({hiddenFeedStatus:String});
 const SeatRequest = mongoose.model("SeatRequest", seatRequestSchema);
 
 // ==========================================

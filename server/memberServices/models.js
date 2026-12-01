@@ -12,6 +12,9 @@ const receipt = new Schema(
     from: String,
     through: String,
     requestId: String,
+    voidedAt: Date,
+    voidedBy: Schema.Types.ObjectId,
+    voidReason: String,
   },
   { timestamps: true },
 );
@@ -56,6 +59,8 @@ const issue = new Schema(
   },
   { timestamps: true },
 );
+leave.add({hiddenFeedStatus:String});
+issue.add({hiddenFeedStatus:String});
 module.exports = {
   Receipt: mongoose.model("FeeReceipt", receipt),
   Queue: mongoose.model("SeatWaitingEntry", queue),

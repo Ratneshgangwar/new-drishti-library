@@ -1,0 +1,491 @@
+/* =========================================================
+   NEW DRISHTI LIBRARY
+   Notices, offers, student updates and renewal reminders
+   File: client/src/pages/updates/updates.css
+   ========================================================= */
+
+/* ---------- Shared panel ---------- */
+
+.du {
+  --du-ink: #18382f;
+  --du-text: #36534a;
+  --du-muted: #536c62;
+  --du-green: #0f766e;
+  --du-green-dark: #095b55;
+  --du-border: #cddfd6;
+  --du-surface: #f5faf7;
+  --du-white: #ffffff;
+  --du-radius: 16px;
+
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 20px auto;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--du-border);
+  border-radius: var(--du-radius);
+  background: var(--du-white);
+  color: var(--du-ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 20px rgb(20 56 44 / 6%);
+}
+
+.du *,
+.du *::before,
+.du *::after {
+  box-sizing: border-box;
+}
+
+.du h2 {
+  margin: 0 0 16px;
+  color: var(--du-ink);
+  font-size: clamp(21px, 2.5vw, 28px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.du h3 {
+  margin: 20px 0 8px;
+  color: var(--du-ink);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.du p,
+.du li {
+  color: var(--du-text);
+  line-height: 1.65;
+}
+
+.du p {
+  margin: 0 0 8px;
+}
+
+.du a {
+  color: var(--du-green-dark);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.du :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #168981;
+  outline-offset: 3px;
+}
+
+/* ---------- Student dashboard notices ---------- */
+
+.du .du-notice {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border: 1px solid #d1e4da;
+  border-inline-start: 4px solid var(--du-green);
+  border-radius: 12px;
+  background: #f3f9f5;
+}
+
+.du .du-notice > small {
+  display: inline-block;
+  margin: 0 0 9px;
+  color: #356450;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.du .du-notice > h3 {
+  margin: 0 0 8px;
+  font-size: clamp(17px, 2vw, 21px);
+}
+
+.du .du-notice > p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* ---------- Homepage notice board ---------- */
+
+.du.du-public {
+  width: min(1040px, calc(100% - 32px));
+  margin: clamp(16px, 3vw, 32px) auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.du.du-public > h2 {
+  margin: 0 0 10px;
+  color: #35564b;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.du.du-public .du-notice {
+  margin: 0;
+  padding: clamp(20px, 3.5vw, 34px);
+  border: 1px solid #225044;
+  border-radius: 18px;
+  background-color: #123d33;
+  background-image:
+    linear-gradient(
+      100deg,
+      rgb(10 41 34 / 98%) 0%,
+      rgb(13 49 40 / 92%) 48%,
+      rgb(12 43 36 / 70%) 100%
+    ),
+    url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80");
+  background-position:
+    center,
+    center 48%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: 0 8px 24px rgb(20 56 44 / 10%);
+}
+
+.du.du-public .du-notice + .du-notice {
+  margin-top: 14px;
+}
+
+.du.du-public .du-notice > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border: 1px solid rgb(184 237 212 / 35%);
+  border-radius: 999px;
+  background: #245449;
+  color: #e3fff0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.du.du-public .du-notice > small::before {
+  content: "";
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #97e6bc;
+}
+
+.du.du-public .du-notice > h3 {
+  max-width: 44ch;
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: clamp(21px, 3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.du.du-public .du-notice > p {
+  max-width: 70ch;
+  color: #edf8f2;
+}
+
+/* ---------- Expandable guide ---------- */
+
+.du .du-notice .du-guide {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.du .du-guide > summary {
+  display: list-item;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #b8ddcc;
+  border-radius: 9px;
+  background: #e3f7ed;
+  color: #124738;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.du .du-guide > summary::marker {
+  color: #18745b;
+}
+
+.du .du-guide[open] > summary {
+  background: #ccefdc;
+}
+
+/* The guide alone scrolls. The title and toggle stay visible. */
+.du .du-notice .du-guide-body {
+  display: block;
+  min-width: 0;
+  max-height: min(55vh, 28rem);
+  max-height: min(55dvh, 28rem);
+  margin-top: 12px;
+  padding: clamp(15px, 3vw, 24px);
+  overflow-y: auto;
+  border: 1px solid #d5e6dc;
+  border-radius: 12px;
+  background: #fff;
+  color: #263f35;
+  text-align: left;
+  scrollbar-color: #598674 #edf5f0;
+  scrollbar-width: thin;
+}
+
+.du .du-guide-body > p {
+  max-width: 72ch;
+  margin: 0;
+  color: #263f35;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.du .du-guide-body > p + p {
+  margin-top: 1em;
+}
+
+.du .du-guide-body a {
+  color: var(--du-green-dark);
+}
+
+/* ---------- Membership renewal reminder ---------- */
+
+.du .du-reminder {
+  margin: 0 0 16px;
+  padding: 13px 16px;
+  border: 1px solid #e7cb8e;
+  border-inline-start: 4px solid #aa700e;
+  border-radius: 10px;
+  background: #fff8e8;
+  color: #69480f;
+  font-weight: 650;
+}
+
+.du .du-reminder a {
+  color: #62400a;
+}
+
+/* ---------- My requests and updates ---------- */
+
+.du ul {
+  margin: 10px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.du li {
+  margin: 0;
+  border-bottom: 1px solid #e0ebe4;
+}
+
+.du li:last-child {
+  border-bottom: 0;
+}
+
+.du li > a {
+  display: block;
+  padding: 11px 6px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.du [role="status"] {
+  margin-top: 8px;
+  color: var(--du-muted);
+  font-size: 14px;
+}
+
+/* ---------- Shift change ---------- */
+
+.du #shift-change {
+  margin-top: 18px;
+  padding-top: 2px;
+  border-top: 1px solid var(--du-border);
+}
+
+.du #shift-change > summary {
+  padding: 13px 2px;
+  color: var(--du-green-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.du #shift-change > p {
+  color: var(--du-muted);
+}
+
+/* ---------- Publish notice and request forms ---------- */
+
+.du form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 14px 0 22px;
+}
+
+.du label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #304d40;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.du label:has([name="title"]),
+.du label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.du :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #aebfb5;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--du-ink);
+  font: inherit;
+}
+
+.du textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* ---------- Buttons and admin review cards ---------- */
+
+.du button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--du-green-dark);
+  border-radius: 9px;
+  background: var(--du-green-dark);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.du form > button {
+  justify-self: start;
+}
+
+.du button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.du article:not(.du-notice) {
+  margin: 12px 0;
+  padding: 15px;
+  border: 1px solid var(--du-border);
+  border-radius: 10px;
+  background: var(--du-surface);
+}
+
+.du article:not(.du-notice) > p {
+  margin: 5px 0 10px;
+  color: var(--du-muted);
+}
+
+.du article > button + button {
+  margin-inline-start: 8px;
+}
+
+.du article > button + button,
+.du article > button:only-of-type {
+  border-color: #c38e84;
+  background: #fff6f3;
+  color: #863d30;
+}
+
+.du [role="alert"] {
+  padding: 10px 14px;
+  border-inline-start: 3px solid #af4938;
+  border-radius: 7px;
+  background: #fff3f0;
+  color: #873626;
+}
+
+/* ---------- Mouse and keyboard ---------- */
+
+@media (hover: hover) {
+  .du li > a:hover {
+    background: #edf6f1;
+  }
+
+  .du button:enabled:hover {
+    background: #074e48;
+  }
+
+  .du .du-guide > summary:hover {
+    background: #ccefdc;
+  }
+
+  .du article > button + button:enabled:hover,
+  .du article > button:only-of-type:enabled:hover {
+    background: #f8e5df;
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
+  .du {
+    margin: 14px auto;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .du.du-public {
+    width: calc(100% - 24px);
+    margin: 14px auto 20px;
+    padding: 0;
+  }
+
+  .du.du-public .du-notice {
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .du .du-notice .du-guide-body {
+    max-height: 52vh;
+    max-height: 52dvh;
+    padding: 14px;
+  }
+
+  .du form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .du form > button {
+    width: 100%;
+  }
+
+  .du :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}

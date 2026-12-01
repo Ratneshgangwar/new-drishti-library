@@ -107,6 +107,30 @@ async function photoResponse(photo) {
   return { url, publicId: "" };
 }
 
+function aadhaarStatus(document) {
+  return {
+    uploaded: Boolean(document?.url || isR2Key(document?.publicId)),
+    verified: Boolean(document?.verified),
+  };
+}
+
+async function viewMyAadhaar(req, res) {
+  res.set("Cache-Control", "private, no-store");
+  try {
+    const student = await Student.findOne({ _id: req.user.id, role: "student" })
+      .select("aadhaarDocument accountStatus").lean();
+    if (!student || ["blocked", "inactive"].includes(student.accountStatus))
+      return fail(res, 403, "Student access unavailable.");
+    const doc = student.aadhaarDocument;
+    if (!aadhaarStatus(doc).uploaded) return fail(res, 404, "Document unavailable.");
+    if (!doc.verified) return fail(res, 403, "Aadhaar verification is pending.");
+    const url = isR2Key(doc.publicId) ? await getR2SignedUrl(doc.publicId) : doc.url;
+    return res.json({ url });
+  } catch {
+    return fail(res, 503, "Unable to open your document. Please retry.");
+  }
+}
+
 async function studentSummary(student) {
   return {
     id: student._id,
@@ -120,10 +144,7 @@ async function studentSummary(student) {
     course: student.course,
     preferredShift: student.preferredShift,
     photo: await photoResponse(student.photo),
-    aadhaarDocument: {
-      url: "",
-      verified: Boolean(student.aadhaarDocument?.verified),
-    },
+    aadhaarDocument: aadhaarStatus(student.aadhaarDocument),
     role: student.role,
     accountStatus: student.accountStatus,
   };
@@ -401,10 +422,7 @@ async function getStudentProfile(req, res) {
         ...student,
         seat: seat || null,
         photo: await photoResponse(student.photo),
-        aadhaarDocument: {
-          url: "",
-          verified: Boolean(student.aadhaarDocument?.verified),
-        },
+        aadhaarDocument: aadhaarStatus(student.aadhaarDocument),
       },
     });
   } catch (error) {
@@ -464,6 +482,7 @@ async function updateProfilePhoto(req, res) {
 }
 
 module.exports = {
+  viewMyAadhaar,
   registerStudent,
   loginStudent,
   getStudentProfile,

@@ -89,6 +89,10 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/member-services", require("./memberServices/routes"));
 
+app.use("/api/updates",require("./updates/routes"));
+
+app.use("/api/exams", require("./exams/routes").router);
+
 // Home route
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -124,8 +128,10 @@ app.use((err, req, res, next) => {
 async function startServer() {
   await connectDB();
   await initializeAttendance();
+  await require("./exams/routes").Exam.init();
   await Promise.all(Object.values(require("./memberServices/models")).map(model => model.init()));
 
+  await Promise.all(Object.values(require("./updates/models")).map(model=>model.init()));
   console.log("Attendance initialized");
 
   app.listen(PORT, () => {

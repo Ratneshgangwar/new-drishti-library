@@ -391,9 +391,26 @@ export default function Profile() {
   // AADHAAR DOCUMENT
   // =====================================================
 
-  const aadhaarUrl = resolveFileUrl(profile?.aadhaarDocument);
+  const aadhaar = profile?.aadhaarDocument;
+  const [openingAadhaar, setOpeningAadhaar] = useState(false);
+  const [documentError, setDocumentError] = useState("");
 
-  const isAadhaarPdf = /\.pdf(?:$|\?)/i.test(aadhaarUrl);
+  async function openMyAadhaar() {
+    setOpeningAadhaar(true);
+    setDocumentError("");
+    try {
+      const { data } = await api.get("/students/profile/aadhaar");
+      const base = new URL(api.defaults.baseURL, window.location.origin);
+      if (!data.url) throw new Error("Document unavailable.");
+      const target = new URL(data.url, base.origin);
+      if (!["https:", "http:"].includes(target.protocol)) throw new Error("Invalid document link.");
+      window.location.assign(target.href);
+    } catch (err) {
+      setDocumentError(err.response?.data?.message || "Unable to open your document. Please retry.");
+    } finally {
+      setOpeningAadhaar(false);
+    }
+  }
 
   // =====================================================
   // LOADING
@@ -681,87 +698,21 @@ export default function Profile() {
                 <div>
                   <span>Aadhaar Document</span>
 
-                  <strong className={aadhaarUrl ? "verified" : "pending"}>
-                    {aadhaarUrl
-                      ? profile?.aadhaarDocument?.verified
-                        ? "Uploaded • Verified"
-                        : "Uploaded • Verification Pending"
-                      : "Not Uploaded"}
+                  <strong className={aadhaar?.verified ? "verified" : "pending"}>
+                    {aadhaar?.uploaded === false ? "Not Uploaded" :
+                      aadhaar?.verified ? "Uploaded • Verified" :
+                      aadhaar?.uploaded ? "Uploaded • Verification Pending" : "Document status unavailable"}
                   </strong>
                 </div>
               </div>
 
-              {aadhaarUrl && (
-                <div
-                  style={{
-                    width: "100%",
-                    marginTop: "12px",
-                  }}
-                >
-                  {isAadhaarPdf ? (
-                    <div
-                      style={{
-                        padding: "18px",
-                        borderRadius: "10px",
-                        background: "#f4f7fa",
-                        border: "1px solid #e2e8ee",
-                        textAlign: "center",
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: "34px",
-                        }}
-                      >
-                        📄
-                      </div>
-
-                      <strong
-                        style={{
-                          display: "block",
-                          marginTop: "6px",
-                        }}
-                      >
-                        Aadhaar PDF Document
-                      </strong>
-                    </div>
-                  ) : (
-                    <img
-                      src={aadhaarUrl}
-                      alt="Aadhaar document"
-                      style={{
-                        width: "100%",
-                        maxHeight: "280px",
-                        objectFit: "contain",
-                        borderRadius: "10px",
-                        border: "1px solid #e2e8ee",
-                        background: "#fff",
-                        display: "block",
-                      }}
-                    />
-                  )}
-
-                  <a
-                    href={aadhaarUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      marginTop: "10px",
-                      padding: "9px 14px",
-                      borderRadius: "8px",
-                      background: "#173a63",
-                      color: "#fff",
-                      textDecoration: "none",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                    }}
-                  >
-                    Open Aadhaar Document ↗
-                  </a>
-                </div>
+              {aadhaar?.verified && aadhaar?.uploaded !== false && (
+                <button type="button" className="profile-view-button"
+                  onClick={openMyAadhaar} disabled={openingAadhaar}>
+                  {openingAadhaar ? "Opening…" : "View my Aadhaar"}
+                </button>
               )}
+              {documentError && <p role="alert">{documentError}</p>}
             </div>
 
             {/* =================================================

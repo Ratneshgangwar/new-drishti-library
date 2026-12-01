@@ -1,3 +1,4 @@
+import { PublicBoard } from "./updates/Updates";
 import { useAuth } from "../context/useAuth";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -201,7 +202,7 @@ const sharedFeatures = [
 const plans = [
   {
     name: "Normal Seat",
-    price: "₹800",
+    price: "₹600",
     description: "An individual seat for everyday study and exam preparation.",
     features: ["Dedicated study seat", ...sharedFeatures],
     button: "Book Normal Seat",
@@ -293,6 +294,11 @@ function getPlanPath() {
   return "/login";
 }
 
+function AdminAccountLink() {
+  const active=Boolean(localStorage.getItem("library_admin_token"));
+  return <Link to={active?"/admin/dashboard":"/admin/login"}>{active?"Admin Dashboard":"Admin Login"}</Link>;
+}
+
 function Logo({ onClick }) {
   return (
     <Link
@@ -324,11 +330,12 @@ function SectionHeading({ label, children, text }) {
 
 function StudentAccountLink({ children, ...props }) {
   const { isAuthenticated, student } = useAuth();
+  const adminSignedIn = Boolean(localStorage.getItem("library_admin_token"));
   const signedIn = isAuthenticated && student?.role === "student";
 
   return (
-    <Link {...props} to={signedIn ? "/dashboard" : "/login"}>
-      {signedIn ? "My Dashboard" : children}
+    <Link {...props} to={adminSignedIn ? "/admin/dashboard" : signedIn ? "/dashboard" : "/login"}>
+      {adminSignedIn ? "Admin Dashboard" : signedIn ? "My Dashboard" : children}
     </Link>
   );
 }
@@ -424,14 +431,18 @@ export default function Home() {
                 {label}
               </a>
             ))}
-            <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>Login</StudentAccountLink>
+            <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>
+              Login
+            </StudentAccountLink>
             <a href="#pricing" className="nd-mobile-book" onClick={closeMenu}>
               Book Seat →
             </a>
           </nav>
 
           <div className="nd-navbar-actions">
-            <StudentAccountLink className="nd-login-btn">Login</StudentAccountLink>
+            <StudentAccountLink className="nd-login-btn">
+              Login
+            </StudentAccountLink>
             <a href="#pricing" className="nd-book-btn">
               Book Seat →
             </a>
@@ -454,6 +465,7 @@ export default function Home() {
       </header>
 
       <main>
+        <PublicBoard />
         {/* PHOTO CAROUSEL */}
         <section
           id="home"
@@ -479,7 +491,9 @@ export default function Home() {
               <a href="#pricing" className="nd-primary-btn">
                 Book Seat →
               </a>
-              <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>
+              <StudentAccountLink className="nd-secondary-btn">
+                Login
+              </StudentAccountLink>
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -915,7 +929,9 @@ export default function Home() {
               <Link to="/register" className="nd-primary-btn">
                 Create an account →
               </Link>
-              <StudentAccountLink className="dx-contact-login">Student Login</StudentAccountLink>
+              <StudentAccountLink className="dx-contact-login">
+                Student Login
+              </StudentAccountLink>
             </div>
           </div>
         </section>
@@ -948,7 +964,7 @@ export default function Home() {
             <a href="#pricing">Book Seat &amp; view fees</a>
             <Link to="/register">Create an account</Link>
             <StudentAccountLink>Student Login</StudentAccountLink>
-            <Link to="/admin/login">Admin Login</Link>
+            <AdminAccountLink />
             <a href="#faq">Common questions</a>
             <a href="#contact">Contact the library</a>
           </div>
@@ -964,7 +980,7 @@ export default function Home() {
         <div className="nd-footer-bottom">
           <p>© {new Date().getFullYear()} New Drishti Library.</p>
           <div className="dh-footer-utility">
-            <Link to="/admin/login">Admin Login</Link>
+            <AdminAccountLink />
             <a href="#home">Back to top ↑</a>
           </div>
         </div>

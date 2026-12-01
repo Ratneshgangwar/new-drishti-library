@@ -87,7 +87,7 @@ function StudentAttendance({ token }) {
           result.day +
           " · " +
           clock(result.at) +
-          " IST",
+          " IST · " + result.shift,
       );
       setMonth(result.day.slice(0, 7));
       refresh((v) => v + 1);

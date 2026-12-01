@@ -1,0 +1,109 @@
+.eh {
+  margin: 18px auto;
+  padding: clamp(16px, 3vw, 26px);
+  background: white;
+  color: #193b32;
+  border: 1px solid #cbded5;
+  border-radius: 15px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.eh header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eh h2,
+.eh h3,
+.eh h4 {
+  margin: 0 0 7px;
+  line-height: 1.3;
+}
+.eh p {
+  margin: 6px 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.eh article {
+  padding: 16px;
+  margin-top: 14px;
+  background: #f6faf8;
+  border: 1px solid #d4e3dc;
+  border-radius: 12px;
+}
+.eh .eh-count {
+  font-weight: 700;
+  color: #0b6856;
+}
+.eh summary {
+  cursor: pointer;
+  color: #075e54;
+  padding: 10px 0;
+  font-weight: 650;
+}
+.eh form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.eh label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.eh label:has(textarea) {
+  grid-column: 1/-1;
+}
+.eh :is(input, select, textarea, button) {
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid #afc7bc;
+  border-radius: 8px;
+}
+.eh textarea {
+  min-height: 78px;
+}
+.eh button {
+  cursor: pointer;
+  color: white;
+  background: #0b6458;
+}
+.eh button:disabled {
+  opacity: 0.55;
+}
+.eh [role="alert"] {
+  color: #912e26;
+}
+.eh-thread {
+  border-top: 1px solid #cadfd4;
+  padding-top: 10px;
+  margin-top: 12px;
+}
+.eh-answer {
+  color: #135c49;
+}
+.eh ul {
+  padding-inline-start: 24px;
+}
+.eh :focus-visible {
+  outline: 3px solid #178675;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .eh form {
+    grid-template-columns: 1fr;
+  }
+  .eh :is(select, input, textarea) {
+    font-size: 16px;
+  }
+}
+.eh-compact,.eh nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.eh-compact{justify-content:space-between}.eh-compact a,.eh>a{color:#075e54;text-decoration:underline}
+.eh nav{margin:12px 0}.eh nav button[aria-pressed=false]{background:#fff;color:#154a39}.eh input[type=checkbox]{min-height:0;width:auto;vertical-align:middle}
+.eh-roster-tools,.eh-roster-list li{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.eh-roster-tools label{flex:1 1 220px}.eh .eh-roster-list{padding:0;list-style:none}.eh-roster-list li{align-items:center;padding:12px 0;border-bottom:1px solid #ccded4;line-height:1.6}

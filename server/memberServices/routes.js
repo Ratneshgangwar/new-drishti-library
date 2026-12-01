@@ -57,20 +57,7 @@ async function student(req, session) {
   if (!s) throw problem(403, "An eligible student account is required.");
   return s;
 }
-async function lineup(session) {
-  const entries = await Queue.find()
-    .sort({ createdAt: 1, _id: 1 })
-    .session(session || null)
-    .populate("student", "studentId fullName seat preferredShift accountStatus")
-    .lean();
-  return entries.filter(
-    ({ student: s, shift }) =>
-      s &&
-      !s.seat &&
-      !["blocked", "inactive"].includes(s.accountStatus) &&
-      (!s.preferredShift || s.preferredShift === shift),
-  );
-}
+const lineup=require("./lineup");
 async function seatChoices(session) {
   const seats = await Seat.find()
     .select("seatNumber seatType status student allocations")
@@ -91,7 +78,7 @@ router.get(
   endpoint(async (req) => {
     const s = await student(req);
     return {
-      periods: await Receipt.find({ student: s.id })
+      periods: await Receipt.find({ student: s.id, voidedAt: null })
         .select("from through -_id")
         .lean(),
       today: dateAt(Date.now()),
@@ -103,7 +90,7 @@ router.get(
   endpoint(async (req) => {
     const s = await student(req);
     const [receipts, leaves, issues, queue, choices, seat] = await Promise.all([
-      Receipt.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
+      Receipt.find({ student: s.id, voidedAt: null }).sort({ createdAt: -1 }).lean(),
       Leave.find({ student: s.id }).sort({ day: -1 }).lean(),
       Issue.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
       lineup(),
@@ -137,7 +124,7 @@ router.get(
           .select("studentId fullName accountStatus")
           .sort({ studentId: 1 })
           .lean(),
-        Receipt.find().sort({ createdAt: -1 }).lean(),
+        Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
         Leave.find()
           .populate("student", "studentId fullName")
           .sort({ day: -1 })
@@ -186,6 +173,7 @@ router.post(
       if (!s) throw problem(404, "Student not found.");
       const prior = await Receipt.findOne({ requestId }).session(session);
       if (prior) {
+        if (prior.voidedAt) throw problem(409, "This receipt was cancelled.");
         if (
           String(prior.student) !== String(id) ||
           prior.from !== from ||
@@ -201,6 +189,7 @@ router.post(
       }
       if (
         await Receipt.exists({
+          voidedAt: null,
           student: id,
           from: { $lte: through },
           through: { $gte: from },
@@ -375,4 +364,30 @@ router.patch(
     return record;
   }),
 );
+async function checkAdmin(req) {
+  if (!await Student.exists({ _id: req.user.id, role: "admin", accountStatus: { $nin: ["blocked", "inactive"] } }))
+    throw problem(403, "Active admin required.");
+}
+for (const [path, Model] of [["queue", Queue], ["leave", Leave], ["issues", Issue]]) {
+  router.delete("/records/" + path + "/:id", adminOnly, endpoint(async (req) => {
+    await checkAdmin(req);
+    const filter = { _id: req.params.id };
+    if (Model !== Queue) {
+      if (typeof req.body?.status !== "string") throw problem(400, "Choose a current record.");
+      filter.status = req.body.status;
+    }
+    const result = await Model.deleteOne(filter);
+    if (!result.deletedCount) throw problem(409, "Entry changed or already removed. Refresh the list.");
+    return { success: true };
+  }));
+}
+router.delete("/records/fees/:id", adminOnly, endpoint(async (req) => {
+  await checkAdmin(req);
+  const voidReason = details(req.body?.reason, 200);
+  const result = await Receipt.updateOne({ _id: req.params.id, voidedAt: null }, {
+    $set: { voidedAt: new Date(), voidedBy: req.user.id, voidReason }
+  });
+  if (!result.matchedCount) throw problem(409, "Receipt already removed or unavailable.");
+  return { success: true };
+}));
 module.exports = router;

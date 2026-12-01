@@ -2,6 +2,7 @@
 const express = require("express");
 
 const {
+  viewMyAadhaar,
   registerStudent,
   loginStudent,
   getStudentProfile,
@@ -32,6 +33,8 @@ router.get(
   authMiddleware,
   getStudentProfile
 );
+
+router.get("/profile/aadhaar", authMiddleware, viewMyAadhaar);
 
 // UPDATE PROFILE PHOTO
 router.put(

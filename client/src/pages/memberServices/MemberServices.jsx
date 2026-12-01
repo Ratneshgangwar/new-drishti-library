@@ -1,3 +1,5 @@
+import { ExamHub } from "../exams/ExamHub";
+import { AdminUpdates } from "../updates/Updates";
 import { membership } from "./membership";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -15,7 +17,12 @@ const localDate = (stamp) =>
 function receiptsFor(data, id) {
   return data.receipts.filter((r) => String(r.student) === id);
 }
-function ReceiptList({ rows, onOpen }) {
+function RemoveRecord({ act, busy, path, label, status }) {
+  return <button type="button" disabled={busy} onClick={() => {
+    if (window.confirm(label)) act("delete", "/records/" + path, { status });
+  }}>Delete entry</button>;
+}
+function ReceiptList({ rows, onOpen, act, busy }) {
   return rows.length ? (
     <ul>
       {rows.map((r) => (
@@ -31,6 +38,10 @@ function ReceiptList({ rows, onOpen }) {
           <button type="button" onClick={() => onOpen(r)}>
             View receipt
           </button>
+          {act && <button type="button" disabled={busy} onClick={() => {
+            const reason = window.prompt("Cancel " + r.name + "’s receipt for " + money(r.amountPaise) + " (" + r.from + " to " + r.through + ")? This removes paid coverage for this receipt. Enter a reason.");
+            if (reason?.trim()) act("delete", "/records/fees/" + r._id, { reason: reason.trim() });
+          }}>Cancel receipt</button>}
         </li>
       ))}
     </ul>
@@ -187,7 +198,7 @@ function PaymentForm({ data, act, onOpen, busy }) {
             <button disabled={busy}>Confirm received payment</button>
           </form>
           <h3>Receipts</h3>
-          <ReceiptList rows={receiptsFor(data, id)} onOpen={onOpen} />
+          <ReceiptList rows={receiptsFor(data, id)} onOpen={onOpen} act={act} busy={busy} />
         </>
       )}
     </>
@@ -249,7 +260,7 @@ function AdminQueue({ data, act, busy }) {
           <>
             <ol>
               {q.map((e) => (
-                <li key={e._id}>{person(e.student)}</li>
+                <li key={e._id}>{person(e.student)} <RemoveRecord act={act} busy={busy} path={"queue/"+e._id} label={"Remove "+person(e.student)+" from the "+shift+" waiting list?"}/></li>
               ))}
             </ol>
             {seats.length ? (
@@ -347,6 +358,7 @@ function LeaveTab({ data, admin, act, busy }) {
               </small>
               <p>{l.reason}</p>
             </div>
+            {admin && <RemoveRecord act={act} busy={busy} status={l.status} path={"leave/"+l._id} label={"Delete "+person(l.student)+"’s leave for "+l.day+"? Approved leave will also be removed from attendance reports."}/>}
             {admin && l.status === "Pending" && (
               <div className="ms-actions">
                 {["Approved", "Rejected"].map((status, i) => (
@@ -409,6 +421,7 @@ function IssuesTab({ data, admin, act, busy }) {
               </small>
               <p>{i.description}</p>
             </div>
+            {admin && <RemoveRecord act={act} busy={busy} status={i.status} path={"issues/"+i._id} label={"Delete the seat issue for "+person(i.student)+" at seat "+i.seatNumber+"?"}/>}
             {admin && i.status !== "Resolved" && (
               <button
                 disabled={busy}
@@ -427,9 +440,9 @@ function IssuesTab({ data, admin, act, busy }) {
     </>
   );
 }
-export default function MemberServices({ admin = false }) {
+export default function MemberServices({ admin = false, onViewStudent }) {
   const [params] = useSearchParams();
-  const [tab, setTab] = useState(!admin && params.get("tab") === "waiting" ? "Waiting list" : tabs[0]),
+  const [tab, setTab] = useState((!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
     [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -507,7 +520,7 @@ export default function MemberServices({ admin = false }) {
         </button>
       </header>
       <nav aria-label="Student services">
-        {tabs.map((t) => (
+        {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
           <button
             key={t}
             aria-pressed={t === tab}
@@ -523,6 +536,8 @@ export default function MemberServices({ admin = false }) {
       </nav>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading…</p>}
+      {admin && tab === "Notices & shift changes" && <AdminUpdates />}
+      {admin && tab === "Exam travel help" && <ExamHub admin onViewStudent={onViewStudent} />}
       {data &&
         (receipt ? (
           <ReceiptView r={receipt} close={() => setReceipt(null)} />

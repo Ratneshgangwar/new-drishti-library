@@ -1,3 +1,4 @@
+import { ExamHub } from "./pages/exams/ExamHub";
 import { useAuth } from "./context/useAuth";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
@@ -30,6 +31,12 @@ function StudentLoginRoute() {
   return <Login />;
 }
 
+function AdminSessionRoute({ login = false }) {
+  const active = Boolean(localStorage.getItem("library_admin_token"));
+  if (login) return active ? <Navigate to="/admin/dashboard" replace /> : <AdminLogin />;
+  return active ? <AdminDashboard /> : <Navigate to="/admin/login" replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -46,6 +53,7 @@ export default function App() {
           {/* STUDENT */}
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/my-exams" element={<ExamHub />} />
             <Route path="/member-services" element={<MemberServices />} />
             <Route path="/dashboard" element={<Dashboard />} />
 
@@ -54,9 +62,9 @@ export default function App() {
 
           {/* ADMIN */}
 
-          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<AdminSessionRoute login />} />
           <Route path="/attendance" element={<AttendancePage />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminSessionRoute />} />
 
           {/* FALLBACK */}
 

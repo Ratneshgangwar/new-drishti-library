@@ -254,7 +254,7 @@ export default function AdminDashboard() {
 
   const handleAuthError = useCallback(
     (err) => {
-      if (err.response?.status === 401 || err.response?.status === 403) {
+      if (err.response?.status === 401 && err.config?.headers?.Authorization === "Bearer " + getAdminToken()) {
         logout();
         return true;
       }
@@ -1331,7 +1331,7 @@ export default function AdminDashboard() {
         )}
 
         <div className="admin-content">
-          {activeMenu === "services" && <MemberServices admin />}
+          {activeMenu === "services" && <MemberServices admin onViewStudent={handleViewStudent} />}
           {activeMenu === "attendance" && <AdminAttendance />}
 
           {activeMenu === "dashboard" && (

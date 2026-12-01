@@ -308,7 +308,20 @@ export function AuthProvider({ children }) {
    * =====================================================
    */
 
-  const logout = () => {
+  const logout = async () => {
+    if (localStorage.getItem("drishtiPushOwner") && "serviceWorker" in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration("/");
+        const device = await registration?.pushManager?.getSubscription();
+        if (device) {
+          await device.unsubscribe();
+          await api.delete("/updates/push", { data: { endpoint: device.endpoint }, timeout: 2000 });
+        }
+      } catch {
+        // The expired subscription is also removed by the delivery job.
+      }
+      localStorage.removeItem("drishtiPushOwner");
+    }
     clearAuthState();
 
     window.location.href = "/login";
