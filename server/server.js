@@ -31,7 +31,7 @@ app.use(
 // CORS
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://new-drishti-library.gangwarratnesh124.workers.dev",
+
   "https://newdrishtilibrary.live",
   "https://www.newdrishtilibrary.live",
   ,
