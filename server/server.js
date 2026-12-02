@@ -32,6 +32,9 @@ app.use(
 const allowedOrigins = [
   "http://localhost:5173",
   "https://new-drishti-library.gangwarratnesh124.workers.dev",
+  "https://newdrishtilibrary.live",
+  "https://www.newdrishtilibrary.live",
+  ,
 ];
 
 app.use(
@@ -89,7 +92,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/member-services", require("./memberServices/routes"));
 
-app.use("/api/updates",require("./updates/routes"));
+app.use("/api/updates", require("./updates/routes"));
 
 app.use("/api/exams", require("./exams/routes").router);
 
@@ -131,9 +134,15 @@ async function startServer() {
   await connectDB();
   await initializeAttendance();
   await require("./exams/routes").Exam.init();
-  await Promise.all(Object.values(require("./memberServices/models")).map(model => model.init()));
+  await Promise.all(
+    Object.values(require("./memberServices/models")).map((model) =>
+      model.init(),
+    ),
+  );
 
-  await Promise.all(Object.values(require("./updates/models")).map(model=>model.init()));
+  await Promise.all(
+    Object.values(require("./updates/models")).map((model) => model.init()),
+  );
   console.log("Attendance initialized");
 
   app.listen(PORT, () => {
