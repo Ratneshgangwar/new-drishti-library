@@ -7,6 +7,7 @@ const groupSchema = new Schema(
     token: Schema.Types.ObjectId,
     code: String,
     address: String,
+    verifiedAt: Date,
     time: String,
     stand: String,
   },
@@ -84,9 +85,7 @@ function mount(router, Exam, route, field, fail) {
       const group = {
         token: new db.Types.ObjectId(),
         code: code ? norm(code) : "",
-        address: code
-          ? ""
-          : field(address, 200, "centre name and full address"),
+        address: address?.trim() || !code ? field(address, 200, "centre name and full address") : "",
         time,
         stand: stand ? field(stand, 100, "starting point") : "",
       };
@@ -161,11 +160,20 @@ function mount(router, Exam, route, field, fail) {
   router.patch(
     "/:id/centre",
     route("admin", async (req) => {
-      const updated = await Exam.updateOne(
-        { _id: req.params.id, "group.code": "", "group.token": req.body.token },
-        { $set: { "group.code": norm(req.body.code) } },
-      );
-      if (!updated.matchedCount) throw fail(409, "Centre request changed.");
+      const code = norm(req.body.code);
+      const token = req.body.token;
+      if (!db.isObjectIdOrHexString(token)) throw fail(400, "Select a current membership.");
+      await db.connection.transaction(async session => {
+        const e = await Exam.findOne({ _id: req.params.id, "group.token": token }).session(session);
+        if (!e) throw fail(409, "Membership changed. Refresh first.");
+        if (code !== e.group.code) {
+          await forget(token, session);
+          e.group.token = new db.Types.ObjectId();
+          e.group.code = code;
+        }
+        e.group.verifiedAt = new Date();
+        await e.save({ session });
+      });
       return { success: true };
     }),
   );

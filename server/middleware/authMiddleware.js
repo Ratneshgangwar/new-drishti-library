@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 
-const authMiddleware = (req, res, next) => {
+const Student = require("../models/Student");
+
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -32,6 +34,16 @@ const authMiddleware = (req, res, next) => {
       process.env.JWT_SECRET
     );
 
+    let account;
+    try {
+      account = await Student.findById(decoded.id).select("role accountStatus").lean();
+    } catch (error) {
+      return next(error);
+    }
+    if (!account || account.role !== decoded.role || ["inactive", "blocked"].includes(account.accountStatus)) {
+      return res.status(403).json({ success: false, message: "Account unavailable." });
+    }
+    res.set("Cache-Control", "private, no-store");
     req.user = decoded;
 
     next();

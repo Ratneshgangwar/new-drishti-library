@@ -4,6 +4,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
 const {
+  getAvailabilitySummary,
   getAllSeats,
   getRoster,
   setLegacyShift,
@@ -30,6 +31,7 @@ router.get("/", getAllSeats);
 router.patch("/assign", authMiddleware, adminMiddleware, assignDailySeat);
 router.get("/roster", authMiddleware, adminMiddleware, getRoster);
 router.patch("/:id/shift", authMiddleware, adminMiddleware, setLegacyShift);
+router.get("/availability-summary", getAvailabilitySummary);
 router.get("/available", getAvailableSeats);
 
 router.get("/special", getSpecialSeats);

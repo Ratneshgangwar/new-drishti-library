@@ -93,6 +93,8 @@ app.use("/api/updates",require("./updates/routes"));
 
 app.use("/api/exams", require("./exams/routes").router);
 
+app.use("/api/feedback", require("./routes/feedbackRoutes"));
+
 // Home route
 app.get("/", (req, res) => {
   res.status(200).json({

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../../services/api";
 import { membership } from "./membership";
 
-export default function MembershipLink() {
+export default function MembershipLink({ target, rel }) {
   const [label, setLabel] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -14,8 +14,8 @@ export default function MembershipLink() {
     return () => controller.abort();
   }, []);
   return (
-    <Link className="profile-view-button" to="/member-services">
-      Fees &amp; student services{label && <span> · {label}</span>}
+    <Link to="/member-services" target={target} rel={rel}>
+      Fees &amp; student services{label && <small>{label}</small>}
     </Link>
   );
 }

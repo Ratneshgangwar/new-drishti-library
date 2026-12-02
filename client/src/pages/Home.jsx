@@ -1,8 +1,13 @@
+import { LanguageSwitch } from "../language/LanguageBar";
+import { Reviews } from "./feedback/Feedback";
+import SeatOverview from "./SeatOverview";
+import { plans, shifts } from "./seatPlans";
 import { PublicBoard } from "./updates/Updates";
-import { useAuth } from "../context/useAuth";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import "../index.css";
+import { useAuth } from "../context/useAuth";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import "./home-session.css";
 
 const images = {
   readingRoom:
@@ -20,7 +25,7 @@ const slides = [
     image: images.readingRoom,
     label: "NEW DRISHTI LIBRARY",
     title: "Your dreams deserve a place to grow.",
-    text: "A quiet desk, an open notebook and a little time of your own. Find your study seat at New Drishti Library, with monthly plans starting at ₹800.",
+    text: `A quiet desk, an open notebook and a little time of your own. Find your study seat at New Drishti Library, with monthly plans starting at ${plans[0].price}.`,
   },
   {
     image: images.shelves,
@@ -32,24 +37,22 @@ const slides = [
     image: images.books,
     label: "MORNING • EVENING • NIGHT",
     title: "Find the hours that belong to you.",
-    text: "Start before college, study through the afternoon or settle in for a night of revision. Explore three study shifts and choose the one that fits your day.",
+    text: "Start before college, study through the afternoon or settle in for a night of revision. Explore the available study timings and choose the one that fits your day.",
   },
 ];
 
 const navItems = [
-  ["home", "Home"],
-  ["courses", "Courses"],
-  ["services", "Facilities"],
-  ["pricing", "Seats & Fees"],
-  ["about", "About"],
-  ["contact", "Contact"],
+  ["home","Home"], ["about","About"], ["features","Features & facilities"],
+  ["courses","Courses"], ["pricing","Seats & fees"], ["shifts","Study timings"],
+  ["gallery","Gallery"], ["motivation","Study motivation"], ["faq","FAQs"], ["contact","Contact"], ["reviews","Library reviews"]
 ];
+const pagePath = page => page === "home" ? "/" : "/" + page;
 
 const stats = [
   ["3+", "Years serving students"],
   ["225", "Study seats"],
   ["24×7", "Library hours"],
-  ["3", "Daily study shifts"],
+  [String(shifts.length), "Study timings"],
 ];
 
 const courses = [
@@ -174,53 +177,6 @@ const reasons = [
   ],
 ];
 
-const shifts = [
-  [
-    "Morning Shift",
-    "08:00 AM – 02:00 PM",
-    "Use the earlier hours for new concepts, detailed reading or the subject that needs your freshest attention.",
-  ],
-  [
-    "Evening Shift",
-    "02:00 PM – 08:00 PM",
-    "Settle into a steady afternoon routine for practice papers, online classes or revision after college.",
-  ],
-  [
-    "Night Shift",
-    "08:00 PM – 08:00 AM",
-    "A twelve-hour study window for students who prefer working in the evening and overnight.",
-  ],
-];
-
-const sharedFeatures = [
-  "Wi-Fi and charging facility",
-  "Cool drinking water",
-  "Refreshment and lunch areas",
-  "Daily newspaper",
-];
-
-const plans = [
-  {
-    name: "Normal Seat",
-    price: "₹600",
-    description: "An individual seat for everyday study and exam preparation.",
-    features: ["Dedicated study seat", ...sharedFeatures],
-    button: "Book Normal Seat",
-  },
-  {
-    name: "Special Seat",
-    price: "₹1,200",
-    description: "A premium dedicated seat with priority seat selection.",
-    features: [
-      "Premium dedicated seat",
-      "Priority seat selection",
-      ...sharedFeatures,
-    ],
-    button: "Book Special Seat",
-    featured: true,
-  },
-];
-
 const focusIdeas = [
   {
     label: "I’m finding it hard to start",
@@ -268,7 +224,7 @@ const gallery = [
 const faqs = [
   [
     "What are the monthly seat fees?",
-    "The Normal Seat is listed at ₹800 per month and the Special Seat at ₹1,200 per month. Call the library to confirm current fees and availability.",
+    `The Normal Seat is listed at ${plans[0].price} per month and the Special Seat at ${plans[1].price} per month. Call the library to confirm current fees and availability.`,
   ],
   [
     "Can I study here for my own course or exam?",
@@ -288,15 +244,15 @@ const faqs = [
   ],
 ];
 
-function getPlanPath() {
-  if (localStorage.getItem("library_admin_token")) return "/admin/dashboard";
-  if (localStorage.getItem("library_token")) return "/dashboard";
-  return "/login";
+function usePlanPath() {
+  const { student, adminSession } = useAuth();
+  if (student && sessionStorage.getItem("drishtiDashboardRole") === "student") return "/dashboard";
+  if (adminSession.profile) return "/admin/dashboard";
+  return student ? "/dashboard" : "/login";
 }
-
 function AdminAccountLink() {
-  const active=Boolean(localStorage.getItem("library_admin_token"));
-  return <Link to={active?"/admin/dashboard":"/admin/login"}>{active?"Admin Dashboard":"Admin Login"}</Link>;
+  const { adminSession } = useAuth();
+  return <Link to={adminSession.profile ? "/admin/dashboard" : "/admin/login"}>{adminSession.profile ? "Admin Dashboard" : "Admin Login"}</Link>;
 }
 
 function Logo({ onClick }) {
@@ -329,23 +285,16 @@ function SectionHeading({ label, children, text }) {
 }
 
 function StudentAccountLink({ children, ...props }) {
-  const { isAuthenticated, student } = useAuth();
-  const adminSignedIn = Boolean(localStorage.getItem("library_admin_token"));
-  const signedIn = isAuthenticated && student?.role === "student";
-
-  return (
-    <Link {...props} to={adminSignedIn ? "/admin/dashboard" : signedIn ? "/dashboard" : "/login"}>
-      {adminSignedIn ? "Admin Dashboard" : signedIn ? "My Dashboard" : children}
-    </Link>
-  );
+  const to = usePlanPath();
+  return <Link {...props} to={to}>{to === "/admin/dashboard" ? "Admin Dashboard" : to === "/dashboard" ? "My Dashboard" : children}</Link>;
 }
 
-export default function Home() {
+export default function Home({ page = "home" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
-  const [activeSection, setActiveSection] = useState("home");
-  const [planPath, setPlanPath] = useState(getPlanPath);
+  const planPath = usePlanPath();
+  const { hash } = useLocation();
   const [paused, setPaused] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -353,41 +302,15 @@ export default function Home() {
   const slide = slides[slideIndex];
   const focus = focusIdeas[focusIndex];
 
-  useEffect(() => {
-    const sync = () => setPlanPath(getPlanPath());
-    window.addEventListener("storage", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("auth-changed", sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("auth-changed", sync);
-    };
-  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
   useEffect(() => {
-    if (paused || menuOpen) return;
+    if (page !== "home" || paused || menuOpen) return;
     const timer = window.setInterval(() => {
       setSlideIndex((index) => (index + 1) % slides.length);
     }, 8000);
     return () => window.clearInterval(timer);
-  }, [paused, menuOpen]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        }
-      },
-      { rootMargin: "-15% 0px -65% 0px" },
-    );
-    navItems.forEach(([id]) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
-  }, []);
+  }, [page, paused, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -397,6 +320,8 @@ export default function Home() {
         document.getElementById("nd-menu-toggle")?.focus();
       }
     }
+    const outside = e => { if (!e.target.closest(".nd-navbar")) setMenuOpen(false); };
+    document.addEventListener("pointerdown", outside);
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [menuOpen]);
@@ -410,11 +335,13 @@ export default function Home() {
     setPaused(true);
   }
 
+  const legacy = hash.slice(1) === "services" ? "features" : hash.slice(1);
+  if (page === "home" && legacy && navItems.some(([id])=>id === legacy)) return <Navigate replace to={pagePath(legacy)} />;
   return (
     <div className="nd-library-page drishti-home drishti-expanded">
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
-          <Logo onClick={closeMenu} />
+          <Logo onClick={() => {closeMenu(); window.scrollTo(0,0);}} />
 
           <nav
             id="nd-home-nav"
@@ -422,30 +349,26 @@ export default function Home() {
             aria-label="Main navigation"
           >
             {navItems.map(([id, label]) => (
-              <a
+              <Link
                 key={id}
-                href={`#${id}`}
-                className={activeSection === id ? "active" : ""}
+                to={pagePath(id)} aria-current={page === id ? "page" : undefined}
+                className={page === id ? "active" : ""}
                 onClick={closeMenu}
               >
                 {label}
-              </a>
+              </Link>
             ))}
-            <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>
-              Login
-            </StudentAccountLink>
-            <a href="#pricing" className="nd-mobile-book" onClick={closeMenu}>
+            <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>Login</StudentAccountLink>
+            <Link to="/pricing" className="nd-mobile-book" onClick={closeMenu}>
               Book Seat →
-            </a>
+            </Link>
           </nav>
 
-          <div className="nd-navbar-actions">
-            <StudentAccountLink className="nd-login-btn">
-              Login
-            </StudentAccountLink>
-            <a href="#pricing" className="nd-book-btn">
+          <div className={"nd-navbar-actions" + (planPath !== "/login" ? " nd-session-actions" : "")}>
+            <StudentAccountLink className="nd-login-btn">Login</StudentAccountLink>
+            <Link to="/pricing" className="nd-book-btn">
               Book Seat →
-            </a>
+            </Link>
           </div>
 
           <button
@@ -463,11 +386,12 @@ export default function Home() {
           </button>
         </div>
       </header>
+      <LanguageSwitch />
 
       <main>
-        <PublicBoard />
+        {page === "home" && <PublicBoard />}
         {/* PHOTO CAROUSEL */}
-        <section
+        {page === "home" && (<section
           id="home"
           className="nd-hero"
           aria-label="Welcome to New Drishti Library"
@@ -488,12 +412,10 @@ export default function Home() {
             <h1>{slide.title}</h1>
             <p>{slide.text}</p>
             <div className="nd-hero-buttons">
-              <a href="#pricing" className="nd-primary-btn">
+              <Link to="/pricing" className="nd-primary-btn">
                 Book Seat →
-              </a>
-              <StudentAccountLink className="nd-secondary-btn">
-                Login
-              </StudentAccountLink>
+              </Link>
+              <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -533,10 +455,12 @@ export default function Home() {
               {paused ? "Play" : "Pause"}
             </button>
           </div>
-        </section>
+        </section>)}
+
+        {["home", "pricing", "shifts"].includes(page) && <SeatOverview />}
 
         {/* INTRO */}
-        <section className="nd-intro">
+        {page === "courses" && (<section className="nd-intro">
           <div className="nd-section-container nd-intro-grid">
             <div>
               <span className="nd-section-label">YOUR STUDY SPACE</span>
@@ -555,15 +479,15 @@ export default function Home() {
                 Explore the seats, find your preferred shift and see how
                 students preparing for different courses can use the space.
               </p>
-              <a href="#courses" className="nd-text-link">
+              <Link to="/courses" className="nd-text-link">
                 Explore study options →
-              </a>
+              </Link>
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* STATS */}
-        <section className="nd-stats" aria-label="Library at a glance">
+        {page === "home" && (<section className="nd-stats" aria-label="Library at a glance">
           <div className="nd-section-container nd-stats-grid">
             {stats.map(([value, label]) => (
               <div className="nd-stat" key={label}>
@@ -572,10 +496,10 @@ export default function Home() {
               </div>
             ))}
           </div>
-        </section>
+        </section>)}
 
         {/* COURSES & EXAM PREPARATION */}
-        <section id="courses" className="dx-courses">
+        {page === "courses" && (<section id="courses" className="dx-courses">
           <div className="nd-section-container">
             <SectionHeading
               label="COURSES & EXAM PREPARATION"
@@ -598,10 +522,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* ABOUT US */}
-        <section id="about" className="nd-about">
+        {page === "about" && (<section id="about" className="nd-about">
           <div className="nd-section-container nd-about-grid">
             <div className="nd-about-image">
               <img
@@ -632,7 +556,7 @@ export default function Home() {
                 Every student brings a different timetable. Some arrive early
                 for a demanding subject. Others come after college with a list
                 of assignments or choose the night shift for uninterrupted
-                revision. Our three daily shifts make space for these different
+                revision. Our study timings make space for these different
                 routines.
               </p>
               <p>
@@ -653,15 +577,15 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <a href="#contact" className="nd-text-link">
+              <Link to="/contact" className="nd-text-link">
                 Talk to the library →
-              </a>
+              </Link>
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* FACILITIES */}
-        <section id="services" className="nd-services">
+        {page === "features" && (<section id="services" className="nd-services">
           <div className="nd-section-container">
             <SectionHeading
               label="OUR FACILITIES"
@@ -684,10 +608,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* WHY CHOOSE US */}
-        <section className="nd-why-us">
+        {page === "features" && (<section className="nd-why-us">
           <div className="nd-section-container">
             <SectionHeading label="WHY CHOOSE US">
               A library that fits <span>the way you study.</span>
@@ -704,10 +628,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* STUDY SHIFTS */}
-        <section id="shifts" className="nd-timings">
+        {page === "shifts" && (<section id="shifts" className="nd-timings">
           <div className="nd-section-container">
             <SectionHeading
               label="STUDY TIMINGS"
@@ -728,10 +652,10 @@ export default function Home() {
               <span>●</span> New Drishti Library — Open 24×7
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* BOOK SEAT */}
-        <section id="pricing" className="nd-pricing">
+        {page === "pricing" && (<section id="pricing" className="nd-pricing">
           <div className="nd-section-container">
             <SectionHeading
               label="MONTHLY MEMBERSHIP"
@@ -772,10 +696,10 @@ export default function Home() {
               <a href="tel:+916394468584">6394468584</a>.
             </p>
           </div>
-        </section>
+        </section>)}
 
         {/* INTERACTIVE STUDY MOTIVATION */}
-        <section id="motivation" className="dh-focus-section">
+        {page === "motivation" && (<section id="motivation" className="dh-focus-section">
           <div className="nd-section-container dh-focus-grid">
             <div className="dh-focus-intro">
               <span className="nd-section-label">STUDY MOTIVATION</span>
@@ -817,10 +741,10 @@ export default function Home() {
               </div>
             </article>
           </div>
-        </section>
+        </section>)}
 
         {/* GALLERY */}
-        <section id="gallery" className="nd-gallery">
+        {page === "gallery" && (<section id="gallery" className="nd-gallery">
           <div className="nd-section-container">
             <SectionHeading label="GALLERY">
               Scenes from <span>study life.</span>
@@ -843,10 +767,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* MOTIVATION QUOTE */}
-        <section className="nd-quote">
+        {page === "motivation" && (<section className="nd-quote">
           <div className="nd-quote-overlay" />
           <div className="nd-section-container nd-quote-content">
             <span>A THOUGHT FOR YOUR NEXT SESSION</span>
@@ -858,14 +782,14 @@ export default function Home() {
               those pages. They are a better record of your effort than any
               single afternoon felt at the time.
             </p>
-            <a href="#motivation" className="nd-primary-btn">
+            <Link to="/motivation" className="nd-primary-btn">
               Find today’s study task →
-            </a>
+            </Link>
           </div>
-        </section>
+        </section>)}
 
         {/* FAQ */}
-        <section id="faq" className="dh-faq">
+        {page === "faq" && (<section id="faq" className="dh-faq">
           <div className="nd-section-container dh-faq-layout">
             <div>
               <span className="nd-section-label">BEFORE YOU JOIN</span>
@@ -881,10 +805,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>)}
 
         {/* CONTACT */}
-        <section id="contact" className="nd-contact">
+        {page === "contact" && (<section id="contact" className="nd-contact">
           <div className="nd-section-container nd-contact-grid">
             <div className="nd-contact-content">
               <span className="nd-section-label">CONTACT NEW DRISHTI</span>
@@ -934,7 +858,8 @@ export default function Home() {
               </StudentAccountLink>
             </div>
           </div>
-        </section>
+        </section>)}
+        {page === "home" && <Reviews preview />}
       </main>
 
       {/* FOOTER */}
@@ -953,24 +878,24 @@ export default function Home() {
           </div>
           <div className="nd-footer-column">
             <h4>Explore the library</h4>
-            <a href="#about">Our story</a>
-            <a href="#courses">Courses & exam preparation</a>
-            <a href="#services">Facilities</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#motivation">Study motivation</a>
+            <Link to="/about">Our story</Link>
+            <Link to="/courses">Courses & exam preparation</Link>
+            <Link to="/features">Facilities</Link>
+            <Link to="/gallery">Gallery</Link>
+            <Link to="/motivation">Study motivation</Link>
           </div>
           <div className="nd-footer-column">
             <h4>Student desk</h4>
-            <a href="#pricing">Book Seat &amp; view fees</a>
+            <Link to="/pricing">Book Seat &amp; view fees</Link>
             <Link to="/register">Create an account</Link>
             <StudentAccountLink>Student Login</StudentAccountLink>
             <AdminAccountLink />
-            <a href="#faq">Common questions</a>
-            <a href="#contact">Contact the library</a>
+            <Link to="/faq">Common questions</Link>
+            <Link to="/contact">Contact the library</Link>
           </div>
           <div className="nd-footer-column">
             <h4>Plan your visit</h4>
-            <a href="#shifts">View all study timings</a>
+            <Link to="/shifts">View all study timings</Link>
             <span>Morning · 8 AM – 2 PM</span>
             <span>Evening · 2 PM – 8 PM</span>
             <span>Night · 8 PM – 8 AM</span>
@@ -981,7 +906,7 @@ export default function Home() {
           <p>© {new Date().getFullYear()} New Drishti Library.</p>
           <div className="dh-footer-utility">
             <AdminAccountLink />
-            <a href="#home">Back to top ↑</a>
+            <Link to="/">Back to top ↑</Link>
           </div>
         </div>
       </footer>

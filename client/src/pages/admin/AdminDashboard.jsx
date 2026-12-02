@@ -1,8 +1,10 @@
+import { LanguageSwitch } from "../../language/LanguageBar";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
 import MemberServices from "../memberServices/MemberServices";
+import { AdminFeedback } from "../feedback/Feedback";
 import { AdminAttendance } from "../attendance/Attendance";
 // Change this single path to your actual New Drishti Library logo.
 const LIBRARY_LOGO_PATH = "/LibraryLogo.png";
@@ -188,6 +190,7 @@ function DailySeatForm({ student, afterSave }) {
 }
 
 export default function AdminDashboard() {
+  useEffect(() => { sessionStorage.setItem("drishtiDashboardRole", "admin"); }, []);
   const navigate = useNavigate();
 
   const [admin, setAdmin] = useState(null);
@@ -241,6 +244,7 @@ export default function AdminDashboard() {
 
   const logout = useCallback(() => {
     localStorage.removeItem("library_admin_token");
+      window.dispatchEvent(new Event("auth-changed"));
     localStorage.removeItem("library_admin");
 
     navigate("/admin/login", {
@@ -336,7 +340,6 @@ export default function AdminDashboard() {
       }
 
       setDashboard(response.data);
-      setError("");
     } catch (err) {
       console.error("Admin Dashboard Error:", err);
 
@@ -433,7 +436,6 @@ export default function AdminDashboard() {
       }
 
       setRequestsList(response.data.requests || []);
-      setError("");
     } catch (err) {
       console.error("Seat Requests Error:", err);
 
@@ -451,6 +453,13 @@ export default function AdminDashboard() {
      OPEN STUDENTS
   ========================================================= */
 
+  const [overviewRefreshing, setOverviewRefreshing] = useState(false);
+  async function refreshOverview() {
+    setOverviewRefreshing(true);
+    setError("");
+    try { await Promise.all([loadDashboard(), loadRequests()]); }
+    finally { setOverviewRefreshing(false); }
+  }
   const openStudents = () => {
     setActiveMenu("students");
     setMobileSidebar(false);
@@ -789,13 +798,10 @@ export default function AdminDashboard() {
         throw new Error(response.data?.message || "Unable to load seats.");
       }
 
-      setSeatsList(
-        Array.isArray(response.data?.seats)
-          ? response.data.seats
-          : Array.isArray(response.data?.data?.seats)
-            ? response.data.data.seats
-            : [],
-      );
+      const roster = response.data.seats ?? response.data.data?.seats;
+      if (!Array.isArray(roster)) throw new Error("Unable to load seats.");
+      setSeatsList(roster);
+      setSelectedSeat(current => current ? roster.find(seat => seat._id === current._id) ?? null : null);
     } catch (err) {
       console.error("Load Seats Error:", err);
 
@@ -1129,7 +1135,7 @@ export default function AdminDashboard() {
         className={`admin-sidebar ${mobileSidebar ? "admin-sidebar-open" : ""}`}
       >
         <div className="admin-sidebar-brand">
-          <div
+          <Link to="/" aria-label="Library home"
             className="admin-brand-logo"
             title="New Drishti Library"
             style={{
@@ -1148,7 +1154,7 @@ export default function AdminDashboard() {
                 objectFit: "contain",
               }}
             />
-          </div>
+          </Link>
 
           <div>
             <strong>New Drishti</strong>
@@ -1235,6 +1241,7 @@ export default function AdminDashboard() {
             Attendance
           </button>
           <button type="button" className={activeMenu === "services" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("services"); closeMobileSidebar(); }}>Fees &amp; student services</button>
+          <button type="button" className={activeMenu === "feedback" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("feedback"); closeMobileSidebar(); }}>Feedback</button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -1288,7 +1295,7 @@ export default function AdminDashboard() {
                     ? "Seat Requests"
                     : activeMenu === "seats"
                       ? "Seat Management"
-                      : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
+                      : activeMenu === "feedback" ? "Feedback" : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
               </h1>
             </div>
           </div>
@@ -1313,6 +1320,7 @@ export default function AdminDashboard() {
             <div className="admin-user-avatar">{initials(admin?.fullName)}</div>
           </div>
         </header>
+      <LanguageSwitch />
 
         {/* ===================================================
             GLOBAL ERROR
@@ -1332,6 +1340,7 @@ export default function AdminDashboard() {
 
         <div className="admin-content">
           {activeMenu === "services" && <MemberServices admin onViewStudent={handleViewStudent} />}
+          {activeMenu === "feedback" && <AdminFeedback />}
           {activeMenu === "attendance" && <AdminAttendance />}
 
           {activeMenu === "dashboard" && (
@@ -1346,12 +1355,10 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className="admin-refresh-button"
-                  onClick={() => {
-                    loadDashboard();
-                    loadRequests();
-                  }}
+                  disabled={overviewRefreshing}
+                  onClick={refreshOverview}
                 >
-                  ↻ Refresh
+                  {overviewRefreshing ? "Refreshing…" : "↻ Refresh"}
                 </button>
               </section>
 
@@ -1592,9 +1599,10 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className="admin-refresh-button"
+                  disabled={studentsLoading}
                   onClick={() => loadStudents(search, statusFilter)}
                 >
-                  ↻ Refresh
+                  {studentsLoading ? "Refreshing…" : "↻ Refresh"}
                 </button>
               </div>
 
@@ -1768,12 +1776,10 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     className="admin-refresh-button"
-                    onClick={() => {
-                      loadRequests();
-                      loadDashboard();
-                    }}
-                  >
-                    ↻ Refresh
+                    disabled={overviewRefreshing}
+                  onClick={refreshOverview}
+                >
+                  {overviewRefreshing ? "Refreshing…" : "↻ Refresh"}
                   </button>
                 </div>
 

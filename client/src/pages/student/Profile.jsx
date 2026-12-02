@@ -1,13 +1,15 @@
+import { LanguageSwitch } from "../../language/LanguageBar";
+import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useRef, useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
 
 import api from "../../services/api";
 
 export default function Profile() {
-  const navigate = useNavigate();
+
 
   const { student } = useAuth();
 
@@ -441,7 +443,7 @@ export default function Profile() {
       <header className="profile-header">
         <div className="profile-header-brand">
           <div className="profile-library-logo">
-            <div className="profile-library-logo-mark">
+            <Link to="/" aria-label="Library home" className="profile-library-logo-mark">
               {/* LIBRARY LOGO ONLY */}
 
               <img
@@ -455,7 +457,7 @@ export default function Profile() {
                   display: "block",
                 }}
               />
-            </div>
+            </Link>
 
             <div className="profile-library-logo-text">
               <h1>New Drishti Library</h1>
@@ -465,14 +467,9 @@ export default function Profile() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="profile-dashboard-button"
-          onClick={() => navigate("/dashboard")}
-        >
-          Dashboard →
-        </button>
+        <DashboardLink />
       </header>
+      <LanguageSwitch />
 
       {/* =================================================
           MAIN

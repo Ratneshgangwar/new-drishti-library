@@ -1,5 +1,6 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext } from "react";
 
+import { useSession } from "./useSession";
 import api from "../services/api";
 
 const TOKEN_KEY = "library_token";
@@ -9,168 +10,23 @@ const STUDENT_KEY = "library_student";
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [student, setStudent] = useState(null);
-
-  const [loading, setLoading] = useState(true);
-
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    Boolean(localStorage.getItem(TOKEN_KEY)),
-  );
-
-  /*
-   * =====================================================
-   * CLEAR AUTH STATE
-   * =====================================================
-   */
-
-  const clearAuthState = () => {
+  const session = useSession();
+  const adminSession = useSession(true);
+  const student = session.profile;
+  const loading = session.loading;
+  const isAuthenticated = Boolean(student);
+  function clearAuthState() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(STUDENT_KEY);
-
-    setStudent(null);
-    setIsAuthenticated(false);
-  };
-
-  /*
-   * =====================================================
-   * SAVE AUTH STATE
-   * =====================================================
-   */
-
-  const saveAuthState = (authData) => {
-    if (!authData?.token || !authData?.student) {
-      throw new Error("Invalid authentication response.");
-    }
-
-    localStorage.setItem(TOKEN_KEY, authData.token);
-
-    localStorage.setItem(STUDENT_KEY, JSON.stringify(authData.student));
-
-    setStudent(authData.student);
-    setIsAuthenticated(true);
-  };
-
-  /*
-   * =====================================================
-   * LOAD AUTHENTICATED STUDENT
-   * =====================================================
-   */
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadStudent = async () => {
-      const savedToken = localStorage.getItem(TOKEN_KEY);
-
-      const savedStudent = localStorage.getItem(STUDENT_KEY);
-
-      /*
-       * -------------------------------------------------
-       * NO TOKEN
-       * -------------------------------------------------
-       */
-
-      if (!savedToken) {
-        if (!cancelled) {
-          setStudent(null);
-          setIsAuthenticated(false);
-          setLoading(false);
-        }
-
-        return;
-      }
-
-      /*
-       * -------------------------------------------------
-       * LOAD CACHED STUDENT FIRST
-       * -------------------------------------------------
-       */
-
-      if (savedStudent) {
-        try {
-          const parsedStudent = JSON.parse(savedStudent);
-
-          if (!cancelled) {
-            setStudent(parsedStudent);
-
-            setIsAuthenticated(true);
-          }
-        } catch (error) {
-          console.error("Invalid saved student data:", error);
-
-          localStorage.removeItem(STUDENT_KEY);
-        }
-      }
-
-      /*
-       * -------------------------------------------------
-       * FETCH LATEST PROFILE
-       * -------------------------------------------------
-       */
-
-      try {
-        const response = await api.get("/students/profile");
-
-        if (cancelled) {
-          return;
-        }
-
-        if (response.data?.success && response.data?.student) {
-          const latestStudent = response.data.student;
-
-          setStudent(latestStudent);
-
-          setIsAuthenticated(true);
-
-          localStorage.setItem(STUDENT_KEY, JSON.stringify(latestStudent));
-        } else {
-          throw new Error(
-            response.data?.message || "Unable to load student profile.",
-          );
-        }
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-
-        const status = error.response?.status;
-
-        /*
-         * Token invalid / expired
-         */
-
-        if (status === 401 || status === 403) {
-          clearAuthState();
-        } else {
-          /*
-           * Network/server error:
-           * keep cached student logged in.
-           */
-
-          console.error(
-            "Unable to load student profile:",
-            error.response?.data?.message || error.message || "Unknown error",
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadStudent();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  /*
-   * =====================================================
-   * LOGIN
-   * =====================================================
-   */
+    window.dispatchEvent(new Event("auth-changed"));
+  }
+  function saveAuthState(data) {
+    if (!data?.token || data.student?.role !== "student") throw new Error("Invalid student login.");
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(STUDENT_KEY, JSON.stringify(data.student));
+    sessionStorage.setItem("drishtiDashboardRole", "student");
+    window.dispatchEvent(new Event("auth-changed"));
+  }
 
   const login = async (email, password) => {
     if (!email?.trim()) {
@@ -246,30 +102,6 @@ export function AuthProvider({ children }) {
     }
 
     /*
-     * Debug information.
-     *
-     * This does NOT print the actual Aadhaar
-     * document or sensitive contents.
-     */
-
-    console.log("REGISTER FORM DATA:", {
-      hasPhoto: photo instanceof File && photo.size > 0,
-
-      photoName: photo instanceof File ? photo.name : "",
-
-      photoType: photo instanceof File ? photo.type : "",
-
-      hasAadhaarDocument:
-        aadhaarDocument instanceof File && aadhaarDocument.size > 0,
-
-      aadhaarDocumentName:
-        aadhaarDocument instanceof File ? aadhaarDocument.name : "",
-
-      aadhaarDocumentType:
-        aadhaarDocument instanceof File ? aadhaarDocument.type : "",
-    });
-
-    /*
      * IMPORTANT:
      *
      * Do NOT send:
@@ -334,6 +166,7 @@ export function AuthProvider({ children }) {
    */
 
   const value = {
+    adminSession, session,
     student,
 
     loading,

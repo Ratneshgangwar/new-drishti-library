@@ -1,8 +1,9 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 export default function ProtectedRoute() {
-  const { loading, isAuthenticated, student } = useAuth();
+  const location = useLocation();
+  const { loading, isAuthenticated, student, session } = useAuth();
 
   if (loading) {
     return (
@@ -18,8 +19,10 @@ export default function ProtectedRoute() {
     );
   }
 
+  if (session.error) return <p role="alert">{session.error} <button onClick={session.retry}>Retry</button></p>;
+
   if (!isAuthenticated || !student) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ returnTo: location.pathname + location.search + location.hash }} replace />;
   }
 
   if (student.role === "admin") {

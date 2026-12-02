@@ -2,40 +2,45 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import api from "../../services/api";
 import adminApi from "../../services/adminApi";
 
-export function CentreReview() {
+export function CentreReview({ revision }) {
   const [rows, setRows] = useState([]),
     [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const latest = useRef(0);
   const config = () => ({
     headers: {
       Authorization: "Bearer " + localStorage.getItem("library_admin_token"),
     },
   });
   const load = useCallback(async () => {
+    const sequence = ++latest.current;
+    setRefreshing(true);
     try {
-      setRows(
-        (await adminApi.get("/exams/centres/review", config())).data.rows,
-      );
+      const response = await adminApi.get("/exams/centres/review", config());
+      if (sequence !== latest.current) return;
+      setRows(response.data.rows);
       setError("");
     } catch {
-      setError("Unable to load centres.");
-    }
+      if (sequence === latest.current) setError("Unable to load centres.");
+    } finally { if (sequence === latest.current) setRefreshing(false); }
   }, []);
   useEffect(() => {
     load();
-  }, [load]);
+    return () => { latest.current++; };
+  }, [load, revision]);
   return (
     <details
       onToggle={(e) => {
         if (e.currentTarget.open) load();
       }}
     >
-      <summary>Travel group members ({rows.length}) · Verify exam centres ({rows.filter(r => !r.group.code).length} pending)</summary>
+      <summary>Travel group members ({rows.length}) · Verify exam centres ({rows.filter(r => !r.group.verifiedAt).length} pending)</summary>
       {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={load}>Refresh members</button>
+      <button type="button" disabled={refreshing} onClick={load}>{refreshing ? "Refreshing…" : "Refresh members"}</button>
       {!rows.length && <p>No students have joined yet.</p>}
       {rows.map((r) => (
         <form
-          key={r._id}
+          key={r.group.token}
           onSubmit={async (e) => {
             e.preventDefault();
             const code = new FormData(e.currentTarget).get("code");
@@ -57,11 +62,12 @@ export function CentreReview() {
             {r.student?.fullName || "Former student"} · {r.student?.studentId} · {r.name} · {r.date} · {r.group.time} IST<br />
             {r.group.code ? "Centre code: " + r.group.code : "Awaiting verification"} {r.group.address}
           </p>
-          {!r.group.code && <><label>
+          <p>{r.group.verifiedAt ? "Admin verified" : "Awaiting admin verification"}</p>
+          <label>
             Confirmed centre code
-            <input required maxLength={80} name="code" />
+            <input required maxLength={80} defaultValue={r.group.code || ""} name="code" />
           </label>
-          <button>Confirm centre</button></>}
+          <button type="submit">{r.group.verifiedAt ? "Save centre code" : "Verify centre"}</button>
           <button type="button" onClick={async () => {
             if (!window.confirm("Remove " + (r.student?.fullName || "this student") + " from this travel group and revoke contact sharing?")) return;
             try {
@@ -74,13 +80,15 @@ export function CentreReview() {
     </details>
   );
 }
-export function useTravelGroup(id) {
+export function useTravelGroup(id, revision) {
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const seq = useRef(0);
   const load = useCallback(async () => {
     const n = ++seq.current;
+    setRefreshing(true);
     try {
       const r = await api.get("/exams/" + id + "/group");
       if (seq.current === n) {
@@ -92,7 +100,7 @@ export function useTravelGroup(id) {
         setData(null);
         setError(e.response?.data?.message || "Unable to load group.");
       }
-    }
+    } finally { if (seq.current === n) setRefreshing(false); }
   }, [id]);
   useEffect(() => {
     setData(null);
@@ -107,7 +115,7 @@ export function useTravelGroup(id) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [load]);
+  }, [load, revision]);
   async function act(method, path, body) {
     setBusy(true);
     try {
@@ -120,10 +128,10 @@ export function useTravelGroup(id) {
       setBusy(false);
     }
   }
-  return { data, error, busy, act, load };
+  return { data, error, busy, act, load, refreshing };
 }
 export function TravelGroup({ exam, state }) {
-  const { data, error, busy, act, load } = state;
+  const { data, error, busy, act, load, refreshing } = state;
   return (
     <section>
       <h4>Same centre travel group</h4>
@@ -151,7 +159,7 @@ export function TravelGroup({ exam, state }) {
             <input name="code" maxLength={80} />
           </label>
           <label>
-            Centre name and full address (if code unknown)
+            Centre name and address (required without a code)
             <input name="address" maxLength={200} />
           </label>
           <label>
@@ -186,11 +194,12 @@ export function TravelGroup({ exam, state }) {
             · Reporting {data.group.time} IST
           </p>
           <p role="status">Joined as {data.account?.name} · {data.account?.libraryId}</p>
-          <p>{exam.name} · {exam.date}</p>
+          <p>{exam.name} · {exam.date} · {data.group.verifiedAt ? "Admin verified" : "Admin verification pending"}</p>
           <p>{data.peers.length ? data.peers.length + " matching students" : data.group.code
-            ? "Abhi isi exam, date, centre code aur reporting time ka koi doosra member nahi mila."
-            : "Admin address verify karega. Centre code milte hi matching shuru hogi."}</p>
-          <button type="button" disabled={busy} onClick={load}>Refresh matches</button>
+            ? "No other student has joined for this exam, date, centre and reporting time yet."
+            : "Matching starts once the admin verifies the address and assigns a centre code."}</p>
+          <button type="button" disabled={busy || refreshing} onClick={load}>{refreshing ? "Refreshing…" : "Refresh matches"}</button>
+          {data.peers.length > 0 && <p>Send a connection request. Both students can see each other's mobile number once they agree.</p>}
           {data.peers.map((p) => {
             const contact = (action) =>
               act("post", "/contact", {

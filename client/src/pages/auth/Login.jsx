@@ -60,7 +60,7 @@ export default function Login() {
           <div className="auth-visual-content">
             {/* BRAND */}
             <div className="visual-brand">
-              <div className="visual-brand-icon">
+              <Link to="/" aria-label="Library home" className="visual-brand-icon">
                 <img
                   src="/LibraryLogo.png"
                   alt="New Drishti Library"
@@ -72,7 +72,7 @@ export default function Login() {
                     display: "block",
                   }}
                 />
-              </div>
+              </Link>
 
               <div>
                 <strong>New Drishti</strong>
@@ -138,7 +138,7 @@ export default function Login() {
           <div className="auth-card">
             {/* MOBILE BRAND */}
             <div className="auth-brand mobile-brand">
-              <div className="brand-icon">
+              <Link to="/" aria-label="Library home" className="brand-icon">
                 <img
                   src="/LibraryLogo.png"
                   alt="New Drishti Library"
@@ -150,7 +150,7 @@ export default function Login() {
                     display: "block",
                   }}
                 />
-              </div>
+              </Link>
 
               <div>
                 <h1>New Drishti Library</h1>

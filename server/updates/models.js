@@ -20,6 +20,8 @@ const changes = new Schema(
     student: { type: Schema.Types.ObjectId, ref: "Student", required: true },
     seat: Schema.Types.ObjectId,
     seatNumber: String,
+    targetSeat: Schema.Types.ObjectId,
+    targetSeatNumber: String,
     previous: String,
     requested: String,
     status: { type: String, default: "Pending" },

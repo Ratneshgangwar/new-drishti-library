@@ -1,7 +1,9 @@
+import { LanguageSwitch } from "../../language/LanguageBar";
+import DashboardLink from "../../components/DashboardLink";
 import { ExamHub } from "../exams/ExamHub";
 import { AdminUpdates } from "../updates/Updates";
 import { membership } from "./membership";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
 import adminApi from "../../services/adminApi";
@@ -464,32 +466,31 @@ export default function MemberServices({ admin = false, onViewStudent }) {
       }),
     [admin],
   );
+  const sequence = useRef(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const message = (e) => e.response?.data?.message || "Unable to load services. Please retry.";
   const load = useCallback(async () => {
-    const response = await request("get", admin ? "/admin" : "/mine");
-    setData(response.data);
+    const id = ++sequence.current;
+    setRefreshing(true);
+    try {
+      const response = await request("get", admin ? "/admin" : "/mine");
+      if (id === sequence.current) { setData(response.data); setError(""); }
+    } catch (e) {
+      if (id === sequence.current) setError(message(e));
+    } finally {
+      if (id === sequence.current) setRefreshing(false);
+    }
   }, [request, admin]);
-  const message = (e) =>
-    e.response?.data?.message || "Unable to load services. Please retry.";
   useEffect(() => {
-    load().catch((e) => setError(message(e)));
+    load();
+    return () => { sequence.current++; };
   }, [load]);
   useEffect(() => {
     if (!admin || tab !== "Waiting list" || busy) return;
-    let active = true;
-    const timer = window.setInterval(async () => {
-      if (document.hidden) return;
-      try {
-        const { data } = await request("get", "/admin");
-        if (active) setData(data);
-      } catch (e) {
-        if (active) setError(message(e));
-      }
-    }, 30000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [admin, tab, busy, request]);
+    const timer = window.setInterval(() => { if (!document.hidden) load(); }, 30000);
+    return () => window.clearInterval(timer);
+  }, [admin, tab, busy, load]);
+  const [refreshCount, setRefreshCount] = useState(0);
   async function act(method, url, body, after) {
     if (busy) return;
     setBusy(true);
@@ -506,19 +507,21 @@ export default function MemberServices({ admin = false, onViewStudent }) {
   }
   return (
     <section className="ms">
-      {!admin && <Link to="/dashboard">← Dashboard</Link>}
+      {!admin && <DashboardLink />}
       <header>
         <h2>Fees &amp; student services</h2>
         <button
-          disabled={busy}
+          disabled={busy || refreshing}
           onClick={() => {
             setError("");
-            load().catch((e) => setError(message(e)));
+            setRefreshCount(v => v + 1);
+            load();
           }}
         >
-          Refresh
+          {refreshing ? "Refreshing…" : "Refresh"}
         </button>
       </header>
+      {!admin && <LanguageSwitch />}
       <nav aria-label="Student services">
         {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
           <button
@@ -536,8 +539,8 @@ export default function MemberServices({ admin = false, onViewStudent }) {
       </nav>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading…</p>}
-      {admin && tab === "Notices & shift changes" && <AdminUpdates />}
-      {admin && tab === "Exam travel help" && <ExamHub admin onViewStudent={onViewStudent} />}
+      {admin && tab === "Notices & shift changes" && <AdminUpdates revision={refreshCount} />}
+      {admin && tab === "Exam travel help" && <ExamHub admin parentRefresh={refreshCount} onViewStudent={onViewStudent} />}
       {data &&
         (receipt ? (
           <ReceiptView r={receipt} close={() => setReceipt(null)} />

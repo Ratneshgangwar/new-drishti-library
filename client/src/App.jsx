@@ -1,23 +1,36 @@
 import { ExamHub } from "./pages/exams/ExamHub";
 import { useAuth } from "./context/useAuth";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 
 import MemberServices from "./pages/memberServices/MemberServices";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AttendancePage } from "./pages/attendance/Attendance";
+import LanguageBar, { LanguageSwitch } from "./language/LanguageBar";
+import DashboardLink from "./components/DashboardLink";
+import { StudentUpdates } from "./pages/updates/Updates";
+import FeedbackPage, { Reviews } from "./pages/feedback/Feedback";
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 
-import Dashboard from "./pages/student/Dashboard";
+import { lazy, Suspense } from "react";
+const Dashboard = lazy(() => import("./pages/student/Dashboard"));
 import Profile from "./pages/student/Profile";
 
 import AdminLogin from "./pages/admin/AdminLogin";
-import AdminDashboard from "./pages/admin/AdminDashboard";
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+
+function AuthLanguage() {
+  const { pathname } = useLocation();
+  return ["/login", "/register", "/admin/login"].includes(pathname) ? <LanguageSwitch /> : null;
+}
 
 function StudentLoginRoute() {
+  const { state } = useLocation();
+  const target = state?.returnTo;
+  const afterLogin = typeof target === "string" && ["/dashboard","/profile","/dashboard/updates","/member-services","/my-exams"].includes(target.split(/[?#]/)[0]) ? target : "/dashboard";
   const { loading, isAuthenticated, student } = useAuth();
 
   if (loading) {
@@ -25,14 +38,17 @@ function StudentLoginRoute() {
   }
 
   if (isAuthenticated && student?.role === "student") {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={afterLogin} replace />;
   }
 
-  return <Login />;
+  return <Login afterLogin={afterLogin} />;
 }
 
 function AdminSessionRoute({ login = false }) {
-  const active = Boolean(localStorage.getItem("library_admin_token"));
+  const { adminSession } = useAuth();
+  if (adminSession.loading) return <p role="status">Checking admin session…</p>;
+  if (adminSession.error) return <p role="alert">{adminSession.error} <button onClick={adminSession.retry}>Retry</button></p>;
+  const active = Boolean(adminSession.profile);
   if (login) return active ? <Navigate to="/admin/dashboard" replace /> : <AdminLogin />;
   return active ? <AdminDashboard /> : <Navigate to="/admin/login" replace />;
 }
@@ -40,14 +56,24 @@ function AdminSessionRoute({ login = false }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <LanguageBar>
       <AuthProvider>
+        <AuthLanguage />
+        <Suspense fallback={<p role="status">Loading page…</p>}>
         <Routes>
           {/* PUBLIC */}
 
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home page="home" />} />
+          {["about", "features", "courses", "pricing", "gallery", "faq", "contact", "motivation", "shifts"].map(page =>
+            <Route key={page} path={"/"+page} element={<Home key={page} page={page} />} />
+          )}
+          <Route path="/services" element={<Navigate to="/features" replace />} />
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
 
           <Route path="/login" element={<StudentLoginRoute />} />
 
+          <Route path="/reviews" element={<Reviews />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/register" element={<Register />} />
 
           {/* STUDENT */}
@@ -55,6 +81,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/my-exams" element={<ExamHub />} />
             <Route path="/member-services" element={<MemberServices />} />
+            <Route path="/dashboard/updates" element={<main className="dashboard-content"><DashboardLink /><LanguageSwitch /><StudentUpdates /></main>} />
             <Route path="/dashboard" element={<Dashboard />} />
 
             <Route path="/profile" element={<Profile />} />
@@ -70,7 +97,9 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
+      </LanguageBar>
     </BrowserRouter>
   );
 }

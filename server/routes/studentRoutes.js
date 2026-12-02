@@ -27,19 +27,22 @@ router.post(
 // LOGIN STUDENT
 router.post("/login", loginStudent);
 
+router.use(authMiddleware, (req, res, next) => {
+  if (req.user.role !== "student") return res.status(403).json({ success: false, message: "Student account required." });
+  next();
+});
+
 // GET STUDENT PROFILE
 router.get(
   "/profile",
-  authMiddleware,
   getStudentProfile
 );
 
-router.get("/profile/aadhaar", authMiddleware, viewMyAadhaar);
+router.get("/profile/aadhaar", viewMyAadhaar);
 
 // UPDATE PROFILE PHOTO
 router.put(
   "/profile/photo",
-  authMiddleware,
   upload.single("photo"),
   updateProfilePhoto
 );

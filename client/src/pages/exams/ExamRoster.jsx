@@ -22,20 +22,20 @@ export default function ExamRoster({ students, onViewStudent, save, busy }) {
     });
   }
   return <section className="eh-roster">
-    <h3>Students ke bataye hue exams</h3>
+    <h3>Student exam entries</h3>
     <div className="eh-roster-tools">
-      <label>Student name or LIB ID<input type="search" placeholder="Naam ya LIB00001" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-      {!query&&matches.length>0&&<button type="button" aria-expanded={allOpen} onClick={()=>setExpanded(allOpen?new Set():new Set(matches.map(([key])=>key)))}>{allOpen?"Close all details":"Sabki details kholein"}</button>}
+      <label>Student name or LIB ID<input type="search" placeholder="Name or LIB00001" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+      {!query&&matches.length>0&&<button type="button" aria-expanded={allOpen} onClick={()=>setExpanded(allOpen?new Set():new Set(matches.map(([key])=>key)))}>{allOpen?"Close all details":"Expand all details"}</button>}
     </div>
-    {!matches.length&&<p>{query?"Koi matching student nahi mila.":"Abhi kisi student ne exam add nahi kiya."}</p>}
+    {!matches.length&&<p>{query?"No matching student found.":"No student has added an exam yet."}</p>}
     {matches.map(([key,g])=>{
       const open=Boolean(query)||expanded.has(key);
       const registered=g.rows.filter(r=>r.registration==="Registered").length;
       return <article key={key}><h4>{g.name}</h4>
-        <p>Form bhara: {registered} · Taiyari: {g.rows.length-registered}</p>
-        {!query&&<button type="button" aria-expanded={open} onClick={()=>toggle(key)}>{open?"Details band karein":"Students dekhein ("+g.rows.length+")"}</button>}
+        <p>Registered: {registered} · Preparing: {g.rows.length-registered}</p>
+        {!query&&<button type="button" aria-expanded={open} onClick={()=>toggle(key)}>{open?"Hide details":"View students ("+g.rows.length+")"}</button>}
         {open&&<ul className="eh-roster-list">{g.visible.map(r=><li key={r.id}>
-          <div><strong>{r.name}</strong> · {r.libraryId}<br/>{r.registration==="Registered"?"Form bhara":"Taiyari"} · {r.date||"Exam date pending"}
+          <div><strong>{r.name}</strong> · {r.libraryId}<br/>{r.registration==="Registered"?"Registered":"Preparing"} · {r.date||"Exam date pending"}
           <br/>Seat: {r.seat||"Unassigned"} · Timing: {r.shift||"Pending"}</div>
           <button type="button" onClick={()=>onViewStudent(r.student)}>View full profile</button>
           <button type="button" disabled={busy} onClick={()=>window.confirm("Delete " + r.examName + " for " + r.name + " (" + r.libraryId + ")? Their travel membership, shared contacts and questions for this exam will also be removed.") && save("delete","/"+r.id)}>Delete exam entry</button>

@@ -52,6 +52,13 @@ function list(filter = {}, onlyAvailable = false, roster = false) {
   });
 }
 
+const getAvailabilitySummary = endpoint(async () => {
+  const seats = await Seat.find().select("status student allocations.shift -_id").lean();
+  return { shifts: shifts.map(shift => ({
+    shift, count: seats.filter(seat => available(seat, shift)).length
+  })) };
+});
+
 const getAllSeats = list();
 const getAvailableSeats = list({}, true);
 const getSpecialSeats = list({ seatType: "SPECIAL" });
@@ -343,6 +350,7 @@ const unreserveSeat = transition(["RESERVED"], "AVAILABLE", () => ({
   reservedFor: "",
 }));
 module.exports = {
+  getAvailabilitySummary,
   allocate,
   assignDailySeat,
   getAllSeats,

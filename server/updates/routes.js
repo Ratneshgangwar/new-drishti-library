@@ -135,9 +135,9 @@ router.get(
       })),
       ...changes.filter(r=>r.status!==r.hiddenFeedStatus).map((r) => ({
         id: "changes-" + r._id,
-        text: "Shift change to " + r.requested + " · " + r.status,
+        text: (r.targetSeat ? "Seat change to " + r.targetSeatNumber : "Shift change to " + r.requested) + " · " + r.status,
         at: r.updatedAt,
-        link: "/dashboard#shift-change",
+        link: "/dashboard/updates#" + (r.targetSeat ? "seat-change" : "shift-change"),
       })),
     ]
       .sort((a, b) => new Date(b.at) - new Date(a.at))
@@ -159,22 +159,33 @@ router.post(
   endpoint(async (req) =>
     db.connection.transaction(async (session) => {
       const s = await member(req.user.id, session),
-        target = req.body.shift;
+        movingSeat = req.body.seatId !== undefined,
+        target = movingSeat ? s.preferredShift : req.body.shift;
       if (
         !s.seat ||
         !s.preferredShift ||
         !shifts.includes(target) ||
-        target === s.preferredShift
+        (!movingSeat && target === s.preferredShift)
       )
         throw problem(400, "Choose a different shift for your assigned seat.");
       const seat = await Seat.findById(s.seat).session(session);
       if (!seat) throw problem(409, "Seat allocation has changed.");
+      let destination;
+      if (movingSeat) {
+        if (!db.isObjectIdOrHexString(req.body.seatId) || seat._id.equals(req.body.seatId))
+          throw problem(400, "Select a different seat.");
+        destination = await Seat.findById(req.body.seatId).session(session);
+        if (!destination || !available(destination, target))
+          throw problem(409, "The requested seat is no longer available for your timing.");
+      }
       await Change.create(
         [
           {
             student: s._id,
             seat: seat._id,
             seatNumber: seat.seatNumber,
+            targetSeat: destination?._id,
+            targetSeatNumber: destination?.seatNumber,
             previous: s.preferredShift,
             requested: target,
           },
@@ -298,25 +309,24 @@ router.patch(
         )
           throw problem(409, "The original allocation has changed.");
         const others = seat.allocations.filter((a) => !s._id.equals(a.student));
-        if (
-          !available(
-            {
-              status: others.length ? "OCCUPIED" : "AVAILABLE",
-              allocations: others,
-              student: legacy ? null : seat.student,
-            },
-            change.requested,
-          )
-        )
-          throw problem(
-            409,
-            "This seat is occupied during the requested timing.",
-          );
-        if (legacy) seat.student = null;
-        seat.allocations = [
-          ...others,
-          { student: s._id, shift: change.requested },
-        ];
+        if (change.targetSeat) {
+          const destination = await Seat.findById(change.targetSeat).session(session);
+          if (!destination || !available(destination, change.requested))
+            throw problem(409, "The requested seat is no longer available for your timing.");
+          destination.allocations.push({ student: s._id, shift: change.requested });
+          destination.status = "OCCUPIED";
+          if (legacy) seat.student = null;
+          seat.allocations = others;
+          seat.status = others.length || seat.student ? "OCCUPIED" : "AVAILABLE";
+          s.seat = destination._id;
+          await destination.save({ session });
+        } else {
+          if (!available({status: others.length ? "OCCUPIED" : "AVAILABLE", allocations: others,
+            student: legacy ? null : seat.student}, change.requested))
+            throw problem(409, "This seat is occupied during the requested timing.");
+          if (legacy) seat.student = null;
+          seat.allocations = [...others, { student: s._id, shift: change.requested }];
+        }
         s.preferredShift = change.requested;
         await seat.save({ session });
         await s.save({ session });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 
@@ -11,6 +11,7 @@ export default function Register() {
     mobile: "",
     email: "",
     password: "",
+    confirmPassword: "",
     fatherName: "",
     motherName: "",
     address: "",
@@ -27,9 +28,15 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [errors, setErrors] = useState({});
+  const fieldError = (name, message) => setErrors(old => ({ ...old, [name]: message }));
+  const hint = name => errors[name] && <p className="register-field-error" id={"error-"+name} role="alert">{errors[name]}</p>;
+  useEffect(() => () => { if (photoPreview) URL.revokeObjectURL(photoPreview); }, [photoPreview]);
+  useEffect(() => () => { if (aadhaarPreview) URL.revokeObjectURL(aadhaarPreview); }, [aadhaarPreview]);
   const handleChange = (event) => {
     const { name, value } = event.target;
 
+    fieldError(name, "");
     setForm((previous) => ({
       ...previous,
       [name]: value,
@@ -45,19 +52,23 @@ export default function Register() {
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please upload a valid student photo.");
+    if (!["image/jpeg", "image/jpg", "image/png"].includes(file.type)) {
+      fieldError("photo", "Please upload a valid student photo.");
+      setPhoto(null);
+      setPhotoPreview("");
       event.target.value = "";
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError("Student photo must be less than 2 MB.");
+    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+      fieldError("photo", "Student photo must be less than 2 MB.");
+      setPhoto(null);
+      setPhotoPreview("");
       event.target.value = "";
       return;
     }
 
-    setError("");
+    fieldError("photo", "");
     setPhoto(file);
 
     const previewUrl = URL.createObjectURL(file);
@@ -79,18 +90,22 @@ export default function Register() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Aadhaar card must be JPG, PNG or PDF.");
+      fieldError("aadhaar", "Aadhaar card must be JPG, PNG or PDF.");
+      setAadhaar(null);
+      setAadhaarPreview("");
       event.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Aadhaar document must be less than 5 MB.");
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+      fieldError("aadhaar", "Aadhaar document must be less than 5 MB.");
+      setAadhaar(null);
+      setAadhaarPreview("");
       event.target.value = "";
       return;
     }
 
-    setError("");
+    fieldError("aadhaar", "");
     setAadhaar(file);
 
     if (file.type.startsWith("image/")) {
@@ -106,49 +121,26 @@ export default function Register() {
 
     setError("");
 
-    const requiredFields = [
-      "fullName",
-      "mobile",
-      "email",
-      "password",
-      "fatherName",
-      "address",
-    ];
-
-    const missingField = requiredFields.some((field) => !form[field].trim());
-
-    if (missingField) {
-      setError("Please fill all required fields.");
+    const problems = {};
+    for (const [name, label] of Object.entries({ fullName:"full name", mobile:"mobile number", email:"email address", password:"password", confirmPassword:"password confirmation", fatherName:"father’s name", preferredShift:"study timing", address:"address" })) {
+      if (!form[name].trim()) problems[name] = "Please enter your " + label + ".";
+    }
+    if (form.mobile && !/^[0-9]{10}$/.test(form.mobile)) problems.mobile = "Enter a 10-digit mobile number.";
+    if (form.email && event.currentTarget.elements.email.validity.typeMismatch) problems.email = "Enter a valid email address.";
+    if (form.password && form.password.length < 6) problems.password = "Use at least 6 characters.";
+    if (form.confirmPassword && form.password !== form.confirmPassword) problems.confirmPassword = "Both passwords must match.";
+    if (!photo) problems.photo = errors.photo || "Please upload your passport-size photo.";
+    if (!aadhaar) problems.aadhaar = errors.aadhaar || "Please upload your Aadhaar card.";
+    setErrors(problems);
+    const first = Object.keys(problems)[0];
+    if (first) {
+      const target = event.currentTarget.elements.namedItem(first) || document.getElementById("upload-"+first);
+      target?.focus();
+      target?.scrollIntoView({block:"center"});
       return;
     }
-
-    if (form.password.length < 6) {
-      setError("Password must contain at least 6 characters.");
-      return;
-    }
-
-    if (!/^[0-9]{10}$/.test(form.mobile)) {
-      setError("Please enter a valid 10-digit mobile number.");
-      return;
-    }
-
-    if (!photo) {
-      setError("Please upload your passport-size photo.");
-      return;
-    }
-
-    if (!aadhaar) {
-      setError("Please upload your Aadhaar card.");
-      return;
-    }
-
     try {
       setLoading(true);
-
-      if (!form.preferredShift) {
-        setError("Choose your preferred study timing.");
-        return;
-      }
       const formData = new FormData();
 
       formData.append("fullName", form.fullName.trim());
@@ -166,7 +158,6 @@ export default function Register() {
 
       formData.append("photo", photo);
       formData.append("aadhaarDocument", aadhaar);
-      formData.set("preferredShift", form.preferredShift);
       await register(formData);
 
       navigate("/dashboard");
@@ -191,7 +182,7 @@ export default function Register() {
 
           <div className="register-visual-content">
             <div className="register-brand">
-              <div className="register-brand-icon">
+              <Link to="/" aria-label="Library home" className="register-brand-icon">
                 <img
                   src="/LibraryLogo.png"
                   alt="New Drishti Library logo"
@@ -203,7 +194,7 @@ export default function Register() {
                     display: "block",
                   }}
                 />
-              </div>
+              </Link>
 
               <div>
                 <strong>New Drishti</strong>
@@ -277,7 +268,7 @@ export default function Register() {
         <div className="register-form-side">
           <div className="register-card">
             <div className="register-mobile-brand">
-              <div className="brand-icon">
+              <Link to="/" aria-label="Library home" className="brand-icon">
                 <img
                   src="/LibraryLogo.png"
                   alt="New Drishti Library logo"
@@ -289,7 +280,7 @@ export default function Register() {
                     display: "block",
                   }}
                 />
-              </div>
+              </Link>
 
               <div>
                 <h1>New Drishti Library</h1>
@@ -312,7 +303,7 @@ export default function Register() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit}>
+            <form noValidate onSubmit={handleSubmit}>
               {/* ================= PERSONAL DETAILS ================= */}
 
               <div className="registration-section-title">
@@ -328,13 +319,14 @@ export default function Register() {
                 {/* FULL NAME */}
 
                 <div className="form-group">
-                  <label>
+                  <label htmlFor="fullName">
                     Full Name <span>*</span>
                   </label>
 
+                  {hint("fullName")}
                   <input
                     type="text"
-                    name="fullName"
+                    id="fullName" required name="fullName" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "error-fullName" : undefined}
                     placeholder="Enter full name"
                     value={form.fullName}
                     onChange={handleChange}
@@ -345,13 +337,14 @@ export default function Register() {
                 {/* MOBILE */}
 
                 <div className="form-group">
-                  <label>
+                  <label htmlFor="mobile">
                     Mobile Number <span>*</span>
                   </label>
 
+                  {hint("mobile")}
                   <input
                     type="tel"
-                    name="mobile"
+                    id="mobile" required name="mobile" aria-invalid={Boolean(errors.mobile)} aria-describedby={errors.mobile ? "error-mobile" : undefined}
                     placeholder="10-digit mobile number"
                     value={form.mobile}
                     onChange={handleChange}
@@ -364,13 +357,14 @@ export default function Register() {
                 {/* EMAIL */}
 
                 <div className="form-group">
-                  <label>
+                  <label htmlFor="email">
                     Email Address <span>*</span>
                   </label>
 
+                  {hint("email")}
                   <input
                     type="email"
-                    name="email"
+                    id="email" required name="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "error-email" : undefined}
                     placeholder="Enter email address"
                     value={form.email}
                     onChange={handleChange}
@@ -381,13 +375,14 @@ export default function Register() {
                 {/* PASSWORD */}
 
                 <div className="form-group">
-                  <label>
+                  <label htmlFor="password">
                     Password <span>*</span>
                   </label>
 
+                  {hint("password")}
                   <input
                     type="password"
-                    name="password"
+                    id="password" required name="password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "error-password" : undefined}
                     placeholder="Minimum 6 characters"
                     value={form.password}
                     onChange={handleChange}
@@ -395,16 +390,25 @@ export default function Register() {
                   />
                 </div>
 
+                <div className="form-group">
+                  <label htmlFor="confirmPassword">Confirm password <span>*</span></label>
+                  {hint("confirmPassword")}
+                  <input id="confirmPassword" type="password" name="confirmPassword" required
+                    aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? "error-confirmPassword" : undefined}
+                    autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} />
+                </div>
+
                 {/* FATHER NAME */}
 
                 <div className="form-group">
-                  <label>
+                  <label htmlFor="fatherName">
                     Father's Name <span>*</span>
                   </label>
 
+                  {hint("fatherName")}
                   <input
                     type="text"
-                    name="fatherName"
+                    id="fatherName" required name="fatherName" aria-invalid={Boolean(errors.fatherName)} aria-describedby={errors.fatherName ? "error-fatherName" : undefined}
                     placeholder="Enter father's name"
                     value={form.fatherName}
                     onChange={handleChange}
@@ -427,9 +431,10 @@ export default function Register() {
 
                 <div className="form-group">
                   <label htmlFor="study-timing">Daily study timing *</label>
+                  {hint("preferredShift")}
                   <select
                     id="study-timing"
-                    name="preferredShift"
+                    name="preferredShift" aria-invalid={Boolean(errors.preferredShift)} aria-describedby={errors.preferredShift ? "error-preferredShift" : undefined}
                     required
                     value={form.preferredShift}
                     onChange={handleChange}
@@ -463,12 +468,13 @@ export default function Register() {
                 {/* ADDRESS */}
 
                 <div className="form-group full-width">
-                  <label>
+                  <label htmlFor="address">
                     Address <span>*</span>
                   </label>
 
+                  {hint("address")}
                   <textarea
-                    name="address"
+                    id="address" required name="address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "error-address" : undefined}
                     placeholder="Enter your complete address"
                     value={form.address}
                     onChange={handleChange}
@@ -492,12 +498,13 @@ export default function Register() {
               <div className="document-upload-grid">
                 {/* ================= PHOTO ================= */}
 
-                <div className="upload-card">
+                <div className="upload-card" tabIndex={-1} id="upload-photo">
+                  {hint("photo")}
                   <div className="upload-card-header">
                     <div className="upload-icon photo-icon">📷</div>
 
                     <div>
-                      <h3>Student Photo</h3>
+                      <h3>Student Photo *</h3>
                       <p>Passport-size photo</p>
                     </div>
                   </div>
@@ -527,22 +534,23 @@ export default function Register() {
                   )}
 
                   <input
-                    id="student-photo"
+                    id="student-photo" aria-invalid={Boolean(errors.photo)} aria-describedby={errors.photo ? "error-photo" : undefined}
                     type="file"
                     accept="image/jpeg,image/jpg,image/png"
                     onChange={handlePhotoChange}
-                    hidden
+                    className="registration-file-input" required
                   />
                 </div>
 
                 {/* ================= AADHAAR DOCUMENT ================= */}
 
-                <div className="upload-card">
+                <div className="upload-card" tabIndex={-1} id="upload-aadhaar">
+                  {hint("aadhaar")}
                   <div className="upload-card-header">
                     <div className="upload-icon aadhaar-icon">🪪</div>
 
                     <div>
-                      <h3>Aadhaar Card</h3>
+                      <h3>Aadhaar Card *</h3>
 
                       <p>Identity verification document</p>
                     </div>
@@ -595,11 +603,11 @@ export default function Register() {
                   )}
 
                   <input
-                    id="aadhaar-document"
+                    id="aadhaar-document" aria-invalid={Boolean(errors.aadhaar)} aria-describedby={errors.aadhaar ? "error-aadhaar" : undefined}
                     type="file"
                     accept="image/jpeg,image/jpg,image/png,application/pdf"
                     onChange={handleAadhaarChange}
-                    hidden
+                    className="registration-file-input" required
                   />
                 </div>
               </div>

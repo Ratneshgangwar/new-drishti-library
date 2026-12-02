@@ -1,9 +1,10 @@
-import { ExamHub } from "../exams/ExamHub";
-import { StudentUpdates } from "../updates/Updates";
-import MembershipLink from "../memberServices/MembershipLink";
+import { LanguageSwitch } from "../../language/LanguageBar";
+import StudentTabs from "./StudentTabs";
+
+
 import { useEffect, useState } from "react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
 
@@ -12,7 +13,13 @@ import api from "../../services/api";
 import SeatMap from "../../components/SeatMap";
 
 export default function Dashboard() {
+  useEffect(() => { sessionStorage.setItem("drishtiDashboardRole", "student"); }, []);
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#seat-updates") document.getElementById("seat-updates")?.scrollIntoView();
+  }, [hash]);
+  const updatesOpen = ["#request-updates", "#shift-change", "#seat-change"].includes(hash);
 
   const { student, logout } = useAuth();
 
@@ -316,97 +323,49 @@ export default function Dashboard() {
      RENDER
   ===================================================== */
 
+  if (updatesOpen) return <Navigate replace to={"/dashboard/updates" + hash} />;
   return (
     <div className="dashboard-page">
       {/* =================================================
           HEADER
       ================================================= */}
 
-      <header className="dashboard-header">
-        <div className="dashboard-brand">
-          <div className="admin-brand-logo" title="New Drishti Library">
-            {/* LIBRARY LOGO — PATH UNCHANGED */}
+      <div className="student-dashboard-top">
+        <header className="dashboard-header">
+          <div className="dashboard-brand">
+            <Link to="/" aria-label="Library home" className="admin-brand-logo" title="New Drishti Library">
+              {/* LIBRARY LOGO — PATH UNCHANGED */}
 
-            <img
-              src="LibraryLogo.png"
-              alt="New Drishti Library"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                borderRadius: "inherit",
-                display: "block",
-              }}
-            />
+              <img
+                src="/LibraryLogo.png"
+                alt="New Drishti Library"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  borderRadius: "inherit",
+                  display: "block",
+                }}
+              />
+            </Link>
+
+            <div>
+              <h1>New Drishti Library</h1>
+
+              <span>Student Dashboard</span>
+            </div>
           </div>
 
-          <div>
-            <h1>New Drishti Library</h1>
-
-            <span>Student Dashboard</span>
-          </div>
-        </div>
-
-        <div className="header-right">
-          {/* PROFILE MINI CARD */}
-
-          <button
-            type="button"
-            className="student-profile-button"
-            onClick={() => navigate("/profile")}
-          >
-            <div className="student-avatar">
-              {profilePhoto && failedProfilePhoto !== profilePhoto ? (
-                <img
-                  src={profilePhoto}
-                  alt={profile?.fullName || "Student"}
-                  onError={() => setFailedProfilePhoto(profilePhoto)}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: "inherit",
-                    display: "block",
-                  }}
-                />
-              ) : (
-                <span>
-                  {profile?.fullName?.charAt(0)?.toUpperCase() || "S"}
-                </span>
-              )}
-            </div>
-
-            <div className="header-student">
-              <strong>{profile?.fullName || "Student"}</strong>
-
-              <span>{profile?.studentId || ""}</span>
-            </div>
-
-            <span className="profile-arrow">→</span>
-          </button>
-
-          <Link to="/" className="admin-home-button">
-            Home
-          </Link>
-          <button type="button" className="logout-button" onClick={logout}>
-            Logout
-          </button>
-        </div>
-      </header>
+          <StudentTabs onLogout={logout} />
+        </header>
+        <LanguageSwitch />
+      </div>
 
       {/* =================================================
           MAIN
       ================================================= */}
 
       <main className="dashboard-content">
-        <MembershipLink />
-        {/* WELCOME */}
-        <a href="/attendance" className="profile-view-button">
-          My Attendance
-        </a>
-
-        <StudentUpdates />
-        <ExamHub compact />
         <section className="welcome-section">
           <div>
             <p className="small-label">Welcome back</p>

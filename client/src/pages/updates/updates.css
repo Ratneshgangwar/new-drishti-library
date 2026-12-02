@@ -489,3 +489,13 @@
     font-size: 16px;
   }
 }
+
+.du .du-activity { margin-block:1rem; padding:clamp(.85rem,2vw,1.35rem); border:1px solid #c7dbd3; border-radius:1rem; background:#f7fbf9; }
+.du .du-activity h3 { margin:0; color:#1b493b; font-size:1rem; }
+.du .du-activity ul { list-style:none; padding:0; margin:.35rem 0; }
+.du .du-activity li { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem .75rem; padding:.55rem 0; }
+.du .du-activity li a { overflow-wrap:anywhere; color:#125846; font-weight:650; text-underline-offset:.18em; }
+.du .du-activity time { color:#52675f; font-size:.85rem; }
+.du .du-activity details { border-top:1px solid #d9e6df; margin-top:.6rem; }
+.du .du-secondary { border-bottom:1px solid #d9e6df; padding:.25rem 0; }
+.du .du-activity summary,.du .du-secondary > summary { cursor:pointer; padding:.7rem .15rem; color:#35594d; font-weight:600; }

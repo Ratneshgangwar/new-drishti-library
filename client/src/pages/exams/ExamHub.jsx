@@ -1,3 +1,5 @@
+import { LanguageSwitch } from "../../language/LanguageBar";
+import DashboardLink from "../../components/DashboardLink";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { TravelGroup, CentreReview, useTravelGroup } from "./TravelGroup";
@@ -9,11 +11,11 @@ import "./exam.css";
 const ExamRoster=lazy(()=>import("./ExamRoster"));
 
 function countdown(date, today) {
-  if (!date) return "Date ka intezaar hai";
+  if (!date) return "Awaiting exam date";
   const days = (Date.parse(date) - Date.parse(today)) / 86400000;
-  if (days === 0) return "Aaj exam hai";
-  if (days < 0) return "Exam date beet gayi";
-  return days + " din baaki";
+  if (days === 0) return "Exam is today";
+  if (days < 0) return "Exam date has passed";
+  return days + " days left";
 }
 function examDate(day) {
   return day
@@ -26,7 +28,7 @@ function examDate(day) {
 function ExamForm({ exam, save, busy }) {
   return (
     <details className="eh-formbox">
-      <summary>{exam ? "Edit details" : "Exam jodein"}</summary>
+      <summary>{exam ? "Edit details" : "Add an exam"}</summary>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -59,8 +61,8 @@ function ExamForm({ exam, save, busy }) {
             name="registration"
             defaultValue={exam?.registration || "Preparing"}
           >
-            <option value="Preparing">Abhi taiyari kar raha hoon</option>
-            <option value="Registered">Form bhar diya hai</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Registered">Registered</option>
           </select>
         </label>
         <label>
@@ -80,7 +82,7 @@ function TravelForm({ exam, save, busy }) {
   const key = useRef(null);
   return (
     <details className="eh-formbox">
-      <summary>Bus ya route ke baare mein poochhein</summary>
+      <summary>Ask about buses or routes</summary>
       <form
         onChange={() => {
           key.current = null;
@@ -102,35 +104,35 @@ function TravelForm({ exam, save, busy }) {
         }}
       >
         <label>
-          Kahan se chalna hai?
+          Where will you start from?
           <input
             name="origin"
             required
             maxLength={120}
-            placeholder="Town ya bus stand"
+            placeholder="Town or bus stand"
           />
         </label>
         <label>
-          Exam centre ya city
+          Exam centre or city
           <input name="destination" required maxLength={180} />
         </label>
         <label>
-          Sawaal
+          Question
           <textarea
             name="text"
             required
             maxLength={600}
-            placeholder="Reporting 9 baje hai. Kaun se bus stand par utarna chahiye?"
+            placeholder="My reporting time is 9 AM. Which bus stop should I use?"
           />
         </label>
-        <button disabled={busy}>Admin ko sawaal bhejein</button>
+        <button disabled={busy}>Send question to admin</button>
       </form>
     </details>
   );
 }
-function ExamDetail({ exam, today, save, busy }) {
+function ExamDetail({ exam, today, save, busy, revision }) {
   const [tab, setTab] = useState("Exam details");
-  const group = useTravelGroup(exam._id);
+  const group = useTravelGroup(exam._id, revision);
   const pending =
     group.data?.peers.filter((p) => p.status === "Pending" && p.incoming)
       .length || 0;
@@ -141,7 +143,7 @@ function ExamDetail({ exam, today, save, busy }) {
         {countdown(exam.date, today)} {exam.date && " · " + examDate(exam.date)}
       </p>
       <nav aria-label="Exam sections">
-        {["Exam details", "Travel group", "Admin se poochhein"].map((t) => (
+        {["Exam details", "Travel group", "Ask the admin"].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {t}
             {t === "Travel group" && pending > 0 ? " (" + pending + ")" : ""}
@@ -152,14 +154,14 @@ function ExamDetail({ exam, today, save, busy }) {
         <>
           <p>
             {exam.registration === "Registered"
-              ? "Form bhar diya hai"
-              : "Taiyari chal rahi hai"}
+              ? "Registered"
+              : "Preparing"}
           </p>
           <ExamForm {...{ exam, save, busy }} />
         </>
       )}
       {tab === "Travel group" && <TravelGroup exam={exam} state={group} />}
-      {tab === "Admin se poochhein" && (
+      {tab === "Ask the admin" && (
         <>
           <TravelForm {...{ exam, save, busy }} />
           {[...exam.questions].reverse().map((q) => (
@@ -168,7 +170,7 @@ function ExamDetail({ exam, today, save, busy }) {
                 {q.origin} → {q.destination}
               </b>
               <p>{q.text}</p>
-              <p>{q.answer || "Admin ke jawab ka intezaar hai"}</p>
+              <p>{q.answer || "Awaiting an admin reply"}</p>
             </div>
           ))}
         </>
@@ -176,13 +178,13 @@ function ExamDetail({ exam, today, save, busy }) {
     </article>
   );
 }
-function AdminPanel({ data, save, busy, onViewStudent }) {
+function AdminPanel({ data, save, busy, onViewStudent, revision }) {
   return (
     <>
-      <CentreReview />
+      <CentreReview revision={revision} />
       <Suspense fallback={<p>Loading exam roster…</p>}><ExamRoster students={data.students||[]} onViewStudent={onViewStudent} save={save} busy={busy}/></Suspense>
-      <h3>Bus aur route ke sawaal</h3>
-      {!data.questions.length && <p>Abhi koi sawaal nahi hai.</p>}
+      <h3>Bus and route questions</h3>
+      {!data.questions.length && <p>No questions yet.</p>}
       {data.questions.map((q) => (
         <article key={q.id}>
           <h4>
@@ -221,7 +223,7 @@ function AdminPanel({ data, save, busy, onViewStudent }) {
               }}
             >
               <label>
-                Student ke liye jawab
+                Reply to the student
                 <textarea name="answer" required maxLength={1000} />
               </label>
               <button disabled={busy}>Send reply</button>
@@ -232,12 +234,15 @@ function AdminPanel({ data, save, busy, onViewStudent }) {
     </>
   );
 }
-export function ExamHub({ admin = false, compact = false, onViewStudent }) {
+export function ExamHub({ admin = false, compact = false, parentRefresh = 0, onViewStudent }) {
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [refreshCount, setRefreshCount] = useState(0);
+  const revision = parentRefresh + ":" + refreshCount;
   const [selected, setSelected] = useState("");
   const version = useRef(0);
+  const [refreshing, setRefreshing] = useState(false);
   const request = useCallback(
     (method, path, body) =>
       (admin ? adminApi : api).request({
@@ -257,19 +262,20 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
   );
   const load = useCallback(async () => {
     const id = ++version.current;
+    setRefreshing(true);
     try {
       const r = await request(
         "get",
         admin ? "/admin" : compact ? "/summary" : "/mine",
       );
-      if (version.current === id) setData(r.data);
+      if (version.current === id) { setData(r.data); setError(""); }
     } catch (e) {
       if (version.current === id)
         setError(
           e.response?.data?.message ||
             "Exam details could not be loaded. Tap Refresh.",
         );
-    }
+    } finally { if (id === version.current) setRefreshing(false); }
   }, [admin, compact, request]);
   useEffect(() => {
     load();
@@ -283,13 +289,13 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [load]);
+  }, [load, revision]);
   async function save(method, path, body) {
     setBusy(true);
     setError("");
     try {
       await request(method, path, body);
-      await load();
+      setRefreshCount(v => v + 1);
       return true;
     } catch (e) {
       setError(e.response?.data?.message || "Save failed. Please retry.");
@@ -302,7 +308,7 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
     return (
       <section className="eh eh-compact">
         <div>
-          <h2>Agla exam</h2>
+          <h2>Next exam</h2>
           <p>
             {data?.next
               ? data.next.name + " · " + countdown(data.next.date, data.today)
@@ -310,7 +316,7 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
                 (data ? "Add an exam or update its date." : "Loading…")}
           </p>
         </div>
-        <Link to="/my-exams">Mere Exams →</Link>
+        <Link to="/my-exams">My exams →</Link>
       </section>
     );
   const sorted = [...(data?.exams || [])].sort((a, b) =>
@@ -321,32 +327,32 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
   const current = sorted.find((e) => e._id === selected) || sorted[0];
   return (
     <section className="eh">
-      {!admin && <Link to="/dashboard">← Dashboard</Link>}
+      {!admin && <DashboardLink />}
       <header>
-        <h2>{admin ? "Exam travel help" : "Mere Exams"}</h2>
+        <h2>{admin ? "Exam travel help" : "My exams"}</h2>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || refreshing}
           onClick={() => {
             setError("");
-            load();
+            setRefreshCount(v => v + 1);
           }}
         >
-          Refresh
+          {refreshing ? "Refreshing…" : "Refresh"}
         </button>
       </header>
+      {!admin && <LanguageSwitch />}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading exams…</p>}
       {data &&
         (admin ? (
-          <AdminPanel {...{ data, save, busy, onViewStudent }} />
+          <AdminPanel {...{ data, save, busy, onViewStudent, revision }} />
         ) : (
           <>
             <ExamForm {...{ save, busy }} />
             {!data.exams.length && (
               <p>
-                Countdown aur exam centre ki travel help ke liye apna exam
-                jodein.
+                Add an exam to see your countdown and plan your trip to the centre.
               </p>
             )}
             {current && (
@@ -366,6 +372,7 @@ export function ExamHub({ admin = false, compact = false, onViewStudent }) {
                 </label>
                 <ExamDetail
                   key={current._id}
+                  revision={revision}
                   exam={current}
                   today={data.today}
                   save={save}

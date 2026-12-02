@@ -1,3 +1,5 @@
+import { LanguageSwitch } from "../../language/LanguageBar";
+import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QRCode from "qrcode";
@@ -58,7 +60,7 @@ export function AttendancePage() {
         <p>Loading account…</p>
       </main>
     );
-  if (!student) return <Login afterLogin={"/attendance" + location.hash} />;
+  if (!student) return <><LanguageSwitch /><Login afterLogin={"/attendance" + location.hash} /></>;
   if (student.role === "admin")
     return <Link to="/admin/dashboard">Open Admin Dashboard</Link>;
   return (
@@ -99,7 +101,8 @@ function StudentAttendance({ token }) {
   }
   return (
     <main className="att">
-      <Link to="/dashboard">← Dashboard</Link>
+      <DashboardLink />
+      <LanguageSwitch />
       <h1>My Attendance</h1>
       {token ? (
         <button disabled={busy} onClick={checkIn}>
@@ -117,6 +120,7 @@ function StudentAttendance({ token }) {
           onChange={(e) => e.target.value && setMonth(e.target.value)}
         />
       </label>
+      <button type="button" disabled={!data && !error} onClick={() => refresh(v => v + 1)}>{!data && !error ? "Refreshing…" : "Refresh"}</button>
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
@@ -209,7 +213,7 @@ function Reception({ close }) {
   return (
     <section className="att-reception">
       <h1>Scan to mark attendance</h1>
-      <p>One student at a time · एक बार में एक विद्यार्थी</p>
+      <p>One student at a time</p>
       {image ? (
         <img alt="Reception check-in QR" src={image} />
       ) : (
@@ -307,7 +311,7 @@ export function AdminAttendance() {
             ))}
           </select>
         </label>
-        <button onClick={() => refresh((v) => v + 1)}>Refresh</button>
+        <button type="button" disabled={busy || (!data && !error)} onClick={() => refresh(v => v + 1)}>{!data && !error ? "Refreshing…" : "Refresh"}</button>
       </div>
       {(error || message) && <p role="alert">{error || message}</p>}
       {data && (

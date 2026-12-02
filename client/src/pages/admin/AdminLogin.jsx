@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
 
@@ -74,6 +74,7 @@ export default function AdminLogin() {
        */
 
       localStorage.setItem("library_admin_token", token);
+      window.dispatchEvent(new Event("auth-changed"));
 
       localStorage.setItem("library_admin", JSON.stringify(admin || {}));
 
@@ -113,7 +114,7 @@ export default function AdminLogin() {
         <div className="admin-login-overlay" />
 
         <div className="admin-login-brand">
-          <div className="admin-brand-logo">
+          <Link to="/" aria-label="Library home" className="admin-brand-logo">
             <img
               src="/LibraryLogo.png"
               alt="New Drishti Library"
@@ -125,7 +126,7 @@ export default function AdminLogin() {
                 display: "block",
               }}
             />
-          </div>
+          </Link>
 
           <div>
             <h1>New Drishti Library</h1>
@@ -174,7 +175,7 @@ export default function AdminLogin() {
       <section className="admin-login-form-section">
         <div className="admin-login-card">
           <div className="admin-login-mobile-logo">
-            <div className="admin-brand-logo">
+            <Link to="/" aria-label="Library home" className="admin-brand-logo">
               <img
                 src="/LibraryLogo.png"
                 alt="New Drishti Library"
@@ -186,7 +187,7 @@ export default function AdminLogin() {
                   display: "block",
                 }}
               />
-            </div>
+            </Link>
           </div>
 
           <div className="admin-login-heading">
