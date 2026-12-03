@@ -28,7 +28,7 @@ const sharedFeatures = [
 export const plans = [
   {
     name: "Normal Seat",
-    price: "₹600",
+    price: "₹700",
     description: "An individual seat for everyday study and exam preparation.",
     features: ["Dedicated study seat", ...sharedFeatures],
     button: "Book Normal Seat",
