@@ -1,0 +1,41 @@
+.community-wrap {width:min(78rem,94%);margin:2rem auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start;color:#173d37}
+.community-board {min-width:0;padding:clamp(.9rem,2vw,1.5rem);background:white;border:1px solid #cbded8;border-radius:1rem}
+.community-board header {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.community-board h2,.community-board h3 {margin:0;line-height:1.25}
+.community-board h2 {font-size:1.35rem}
+.community-board button,.community-board a {font:inherit;color:#075f56;font-weight:650}
+.community-board button {border:1px solid #bfd5ce;background:#fff;border-radius:.55rem;padding:.45rem .7rem;cursor:pointer}
+.community-board button:disabled {opacity:.6}
+.community-board .community-add,.community-form button[type=submit] {background:#125b50;color:#fff}
+.community-board summary {cursor:pointer;font-weight:600;padding:.55rem 0}
+.community-card {display:grid;gap:.5rem;border-top:1px solid #dce6e2;margin-top:1rem;padding-top:1rem;overflow-wrap:anywhere}
+.community-card img {max-width:100%;max-height:12rem;border-radius:.5rem}
+.community-card small {color:#53695f}
+.community-detail,.community-answer p {white-space:pre-wrap}
+.community-board form,.community-board label {display:grid;gap:.4rem}
+.community-board form {gap:.8rem;margin:.85rem 0}
+.community-board input,.community-board select,.community-board textarea {box-sizing:border-box;max-width:100%;min-width:0;width:100%;font:inherit;border:1px solid #b9cdc4;padding:.55rem;border-radius:.45rem;background:white;color:#183e32}
+.community-answer {padding:.65rem 0;border-top:1px solid #ddd}
+.community-board .community-delete {color:#912c2c;justify-self:start}
+
+.community-wrap {width:min(78rem,calc(100% - 2rem));gap:clamp(.75rem,1.8vw,1.5rem);align-items:stretch}
+.community-board {--ink:#11564c;--wash:#e6f3ed;--rim:#b6d8c8;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1rem,2vw,1.65rem);border:1px solid var(--rim);border-radius:1.2rem;background:linear-gradient(135deg,var(--wash),#fff 55%);box-shadow:0 6px 20px #183d320a}
+#community-doubts {--ink:#4b427f;--wash:#f0edfa;--rim:#d3cce8}
+#community-papers {--ink:#724c20;--wash:#fbf1df;--rim:#e9d8b9}
+.community-board .community-heading {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;width:100%;margin:0 0 1.1rem}
+.community-heading h2 {color:var(--ink);font-size:clamp(1.12rem,1.5vw,1.4rem);letter-spacing:-.025em;overflow-wrap:anywhere}
+.community-icon {display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.75rem;color:var(--ink);background:var(--wash);border:1px solid var(--rim)}
+.community-icon svg {width:1.35rem;height:1.35rem}
+.community-board .community-refresh {width:2.5rem;height:2.5rem;display:grid;place-items:center;padding:0;background:transparent;color:var(--ink);border-color:transparent;border-radius:50%}
+.community-refresh svg {width:1.1rem;height:1.1rem}
+.community-board .community-refresh:hover {background:var(--wash);border-color:var(--rim)}
+.community-board .community-add {display:inline-block;box-sizing:border-box;max-width:100%;padding:.64rem .95rem;background:var(--ink);border:1px solid var(--ink);border-radius:.65rem;color:white;font-size:.92rem;line-height:1.3;text-decoration:none}
+.community-board>div,.community-board>details,.community-card {width:100%;min-width:0}
+.community-board>details {margin-top:.55rem}
+.community-board>details>summary {color:var(--ink);font-size:.9rem}
+.community-board>p {box-sizing:border-box;width:100%;padding:.65rem .8rem;border-radius:.55rem;font-size:.9rem;margin:.75rem 0 0}
+.community-board>.community-empty,.community-board>[role=status] {color:#476158;background:#f2f6f3}
+.community-board>[role=alert] {color:#764520;background:#fff3e4;border-inline-start:3px solid #bf874a}
+.community-board .community-card {box-sizing:border-box;background:#fff;border:1px solid var(--rim);border-radius:.75rem;padding:.9rem}
+.community-board :is(a,button,summary):focus-visible,.library-reviews :is(a,button):focus-visible {outline:3px solid #4b9a9a;outline-offset:3px}
+@media(max-width:400px){.community-wrap {width:calc(100% - 1.25rem)}.community-board .community-heading{gap:.5rem}}

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
 import MemberServices from "../memberServices/MemberServices";
+import Community from "../community/Community";
 import { AdminFeedback } from "../feedback/Feedback";
 import { AdminAttendance } from "../attendance/Attendance";
 // Change this single path to your actual New Drishti Library logo.
@@ -1241,6 +1242,7 @@ export default function AdminDashboard() {
             Attendance
           </button>
           <button type="button" className={activeMenu === "services" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("services"); closeMobileSidebar(); }}>Fees &amp; student services</button>
+          <button type="button" className={activeMenu === "community" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("community"); closeMobileSidebar(); }}>Community posts</button>
           <button type="button" className={activeMenu === "feedback" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("feedback"); closeMobileSidebar(); }}>Feedback</button>
         </nav>
 
@@ -1295,7 +1297,7 @@ export default function AdminDashboard() {
                     ? "Seat Requests"
                     : activeMenu === "seats"
                       ? "Seat Management"
-                      : activeMenu === "feedback" ? "Feedback" : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
+                      : activeMenu === "community" ? "Community posts" : activeMenu === "feedback" ? "Feedback" : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
               </h1>
             </div>
           </div>
@@ -1340,6 +1342,7 @@ export default function AdminDashboard() {
 
         <div className="admin-content">
           {activeMenu === "services" && <MemberServices admin onViewStudent={handleViewStudent} />}
+          {activeMenu === "community" && <Community manage />}
           {activeMenu === "feedback" && <AdminFeedback />}
           {activeMenu === "attendance" && <AdminAttendance />}
 

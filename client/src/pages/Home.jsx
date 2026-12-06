@@ -1,4 +1,5 @@
 import { LanguageSwitch } from "../language/LanguageBar";
+import Community from "./community/Community";
 import { Reviews } from "./feedback/Feedback";
 import SeatOverview from "./SeatOverview";
 import { plans, shifts } from "./seatPlans";
@@ -859,7 +860,7 @@ export default function Home({ page = "home" }) {
             </div>
           </div>
         </section>)}
-        {page === "home" && <Reviews preview />}
+        {page === "home" && <><Community /><Reviews preview /></>}
       </main>
 
       {/* FOOTER */}

@@ -140,14 +140,17 @@ export function Reviews({ preview = false }) {
   const Heading = preview ? "h2" : "h1";
   return <section className="library-reviews">
     {!preview && <><Link to="/">Back to Home</Link><LanguageSwitch /></>}
-    <header><Heading>Library reviews</Heading><Link to="/feedback">Write a review</Link></header>
+    <header className="reviews-heading"><Heading>Library reviews</Heading><div className="review-actions">
+      <Link className="review-compose" to="/feedback">Write a review</Link>
+      {preview && <Link to="/reviews">See all reviews <span aria-hidden="true">→</span></Link>}
+    </div></header>
     <div className="review-grid">{items.map(row => <article className="review-tile" key={row._id}>
       <Stars rating={row.rating} /><p translate="no">{row.message}</p>
       <footer><Reviewer row={row} /><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"})}</time></footer>
     </article>)}</div>
     {busy && <p role="status">Loading…</p>}
     {error && <p role="alert">{error} <button onClick={() => load(next, preview)}>Retry</button></p>}
-    {!busy && !error && !items.length && <p>No public reviews yet.</p>}
-    {preview ? <Link to="/reviews">See all reviews →</Link> : next && !error && <button disabled={busy} onClick={() => load(next, false)}>Load more reviews</button>}
+    {!busy && !error && !items.length && <p className="reviews-empty">No public reviews yet.</p>}
+    {!preview && next && !error && <button disabled={busy} onClick={() => load(next, false)}>Load more reviews</button>}
   </section>;
 }

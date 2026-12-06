@@ -36,3 +36,22 @@
 .feedback-card label.review-photo-choice { display:flex; align-items:center; gap:.6rem; }
 .feedback-card .review-photo-choice input { width:1.1rem; height:1.1rem; }
 .feedback-entry button.review-delete { margin-top:.75rem; background:#fff; color:#923333; border:1px solid #dec2c2; }
+
+.library-reviews {box-sizing:border-box;width:min(78rem,calc(100% - 2rem));margin:1.75rem auto 3rem;padding:clamp(1.1rem,3vw,2.35rem);border:1px solid #cddfd6;border-radius:1.3rem;background:linear-gradient(125deg,#eef6f0,#f9faf4 80%);color:#173f35}
+.library-reviews .reviews-heading {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.reviews-heading :is(h1,h2) {margin:0;font-size:clamp(1.55rem,2.8vw,2.15rem);line-height:1.15;letter-spacing:-.04em}
+.review-actions {display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}
+.review-actions a,.library-reviews button {font-size:.92rem;text-decoration:none}
+.library-reviews .review-compose,.library-reviews button {border:1px solid #c0d5c9;background:white;color:#164c3b;border-radius:.6rem;padding:.6rem .88rem;cursor:pointer}
+.library-reviews .review-compose {background:#194d3f;border-color:#194d3f;color:white}
+.review-actions a:hover {text-decoration:underline}
+.library-reviews .review-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));align-items:stretch;margin:1rem 0 0}
+.library-reviews .review-grid:empty {display:none}
+.library-reviews .review-tile {display:flex;flex-direction:column;gap:.75rem;padding:1.15rem;background:#fff;border:1px solid #d6e3db;box-shadow:0 3px 12px #184c3610;border-radius:.9rem}
+.library-reviews .review-tile p {font-size:1.04rem;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.library-reviews .review-stars {color:#95620c;letter-spacing:.13em}
+.library-reviews .review-tile footer {position:static;width:auto;min-height:0;background:transparent;color:inherit;align-items:center;margin:auto 0 0;padding:.8rem 0 0;border-top:1px solid #e3ebe6}
+.library-reviews>p {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.75rem .95rem;border-radius:.65rem;margin:1rem 0 0}
+.library-reviews>[role=alert] {background:#fff4e6;color:#754922}
+.library-reviews>[role=status],.library-reviews>.reviews-empty {background:#fff;color:#4d665a}
+@media(max-width:400px){.library-reviews{width:calc(100% - 1.25rem)}}
