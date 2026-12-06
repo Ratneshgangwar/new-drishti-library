@@ -1,0 +1,5 @@
+.dr-card-page {width:min(94%,40rem);margin:1.5rem auto;color:#193f36}
+.dr-card-page>nav {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.dr-card-page h1 {font-size:1.65rem;margin:1.5rem 0 1rem}
+.dr-card-preview {display:block;width:100%;height:auto;border-radius:1rem;box-shadow:0 6px 24px #183d3220}
+.dr-card-page .dr-card-export {display:inline-block;background:#145744;color:white;border-radius:.65rem;padding:.8rem 1rem;margin:1rem 0;font:inherit;font-weight:650;text-decoration:none}

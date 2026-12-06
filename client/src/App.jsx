@@ -1,3 +1,4 @@
+import LibraryCard from "./pages/student/LibraryCard";
 import { ExamHub } from "./pages/exams/ExamHub";
 import { useAuth } from "./context/useAuth";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -79,6 +80,7 @@ export default function App() {
           {/* STUDENT */}
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard/library-card" element={<LibraryCard />} />
             <Route path="/my-exams" element={<ExamHub />} />
             <Route path="/member-services" element={<MemberServices />} />
             <Route path="/dashboard/updates" element={<main className="dashboard-content"><DashboardLink /><LanguageSwitch /><StudentUpdates /></main>} />
