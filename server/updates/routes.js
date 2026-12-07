@@ -64,6 +64,7 @@ router.post(
   }),
 );
 router.use(auth);
+require("./seatAlerts").mount(router, endpoint);
 async function member(id, session = null) {
   const row = await Student.findOne({
     _id: id,

@@ -150,17 +150,29 @@ async function uploadCommunityFile(buffer, type) {
   const extension = extensionByMime.get(type);
   if (!extension) throw new Error("Invalid community file type.");
   const key = `community/${randomUUID()}${extension}`;
-  await getS3Client().send(new PutObjectCommand({Bucket:getBucket(),Key:key,Body:buffer,ContentType:type}));
+  await getS3Client().send(
+    new PutObjectCommand({
+      Bucket: getBucket(),
+      Key: key,
+      Body: buffer,
+      ContentType: type,
+    }),
+  );
   return key;
 }
 
 function communityObject(key) {
-  if (!/^community\/[a-f0-9-]{36}\.(jpg|png|webp|pdf)$/.test(key)) throw new Error("Invalid community attachment.");
-  return {Bucket:getBucket(),Key:key};
+  if (!/^community\/[a-f0-9-]{36}\.(jpg|png|webp|pdf)$/.test(key))
+    throw new Error("Invalid community attachment.");
+  return { Bucket: getBucket(), Key: key };
 }
 
 function communityFileUrl(key) {
-  return getSignedUrl(getS3Client(),new GetObjectCommand(communityObject(key)),{expiresIn:300});
+  return getSignedUrl(
+    getS3Client(),
+    new GetObjectCommand(communityObject(key)),
+    { expiresIn: 300 },
+  );
 }
 
 function deleteCommunityFile(key) {
@@ -168,7 +180,9 @@ function deleteCommunityFile(key) {
 }
 
 module.exports = {
-  uploadCommunityFile, communityFileUrl, deleteCommunityFile,
+  uploadCommunityFile,
+  communityFileUrl,
+  deleteCommunityFile,
   uploadToR2,
   getR2SignedUrl,
   deleteR2Object,

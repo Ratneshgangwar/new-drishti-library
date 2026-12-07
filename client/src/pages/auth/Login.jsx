@@ -51,7 +51,7 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page student-login-page">
       <div className="auth-container">
         {/* ================= LEFT SIDE (VISUAL) ================= */}
         <div className="auth-visual">

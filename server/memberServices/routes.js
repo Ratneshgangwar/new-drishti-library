@@ -338,11 +338,13 @@ router.post(
           $or: [{ student: s._id }, { "allocations.student": s._id }],
         }).select("seatNumber"));
     if (!seat) throw problem(409, "An assigned seat is required.");
-    return Issue.create({
+    const issue = await Issue.create({
       student: s._id,
       seatNumber: seat.seatNumber,
       description: details(req.body.description, 500),
     });
+    require("../updates/seatAlerts").notifySeatIssue(issue._id).catch(() => console.warn("Seat alert delivery failed"));
+    return issue;
   }),
 );
 router.patch(

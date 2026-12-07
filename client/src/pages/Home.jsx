@@ -43,9 +43,10 @@ const slides = [
 ];
 
 const navItems = [
-  ["home","Home"], ["about","About"], ["features","Features & facilities"],
-  ["courses","Courses"], ["pricing","Seats & fees"], ["shifts","Study timings"],
-  ["gallery","Gallery"], ["motivation","Study motivation"], ["faq","FAQs"], ["contact","Contact"], ["reviews","Library reviews"]
+  ["home","Home"], ["pricing","Seats & fees"], ["shifts","Study timings"],
+  ["features","Facilities"], ["courses","Exam preparation"], ["motivation","Study motivation"],
+  ["gallery","Gallery"], ["reviews","Library reviews"], ["about","About"],
+  ["faq","FAQs"], ["contact","Contact"]
 ];
 const pagePath = page => page === "home" ? "/" : "/" + page;
 
@@ -251,10 +252,6 @@ function usePlanPath() {
   if (adminSession.profile) return "/admin/dashboard";
   return student ? "/dashboard" : "/login";
 }
-function AdminAccountLink() {
-  const { adminSession } = useAuth();
-  return <Link to={adminSession.profile ? "/admin/dashboard" : "/admin/login"}>{adminSession.profile ? "Admin Dashboard" : "Admin Login"}</Link>;
-}
 
 function Logo({ onClick }) {
   return (
@@ -416,7 +413,7 @@ export default function Home({ page = "home" }) {
               <Link to="/pricing" className="nd-primary-btn">
                 Book Seat →
               </Link>
-              <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>
+              {planPath !== "/admin/dashboard" && <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>}
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -854,13 +851,17 @@ export default function Home({ page = "home" }) {
               <Link to="/register" className="nd-primary-btn">
                 Create an account →
               </Link>
-              <StudentAccountLink className="dx-contact-login">
+              {planPath !== "/admin/dashboard" && <StudentAccountLink className="dx-contact-login">
                 Student Login
-              </StudentAccountLink>
+              </StudentAccountLink>}
             </div>
           </div>
         </section>)}
-        {page === "home" && <><Community /><Reviews preview /></>}
+        {page === "home" && <><div id="community-boards"><Community preview /></div><Reviews preview /></>}
+      {["lost","doubts","papers"].includes(page) && <section className="board-directory">
+          <Link to="/#community-boards">← Community boards</Link>
+          <Community only={page} />
+        </section>}
       </main>
 
       {/* FOOTER */}
@@ -878,35 +879,21 @@ export default function Home({ page = "home" }) {
             </a>
           </div>
           <div className="nd-footer-column">
-            <h4>Explore the library</h4>
-            <Link to="/about">Our story</Link>
-            <Link to="/courses">Courses & exam preparation</Link>
-            <Link to="/features">Facilities</Link>
-            <Link to="/gallery">Gallery</Link>
-            <Link to="/motivation">Study motivation</Link>
+            <h4>Exam resources</h4>
+            <a href="https://ssc.gov.in/">Staff Selection Commission ↗</a>
+            <a href="https://nta.ac.in/Quiz">NTA mock tests ↗</a>
           </div>
           <div className="nd-footer-column">
-            <h4>Student desk</h4>
-            <Link to="/pricing">Book Seat &amp; view fees</Link>
-            <Link to="/register">Create an account</Link>
-            <StudentAccountLink>Student Login</StudentAccountLink>
-            <AdminAccountLink />
-            <Link to="/faq">Common questions</Link>
-            <Link to="/contact">Contact the library</Link>
-          </div>
-          <div className="nd-footer-column">
-            <h4>Plan your visit</h4>
-            <Link to="/shifts">View all study timings</Link>
-            <span>Morning · 8 AM – 2 PM</span>
-            <span>Evening · 2 PM – 8 PM</span>
-            <span>Night · 8 PM – 8 AM</span>
-            <span>Open 24 hours</span>
+            <h4>Study together</h4>
+            <Link to="/community/papers">Previous year papers</Link>
+            <Link to="/community/doubts">Ask a study question</Link>
+            <Link to="/community/lost">Lost &amp; Found</Link>
           </div>
         </div>
         <div className="nd-footer-bottom">
           <p>© {new Date().getFullYear()} New Drishti Library.</p>
           <div className="dh-footer-utility">
-            <AdminAccountLink />
+            <Link to="/admin/login">Admin Login</Link>
             <Link to="/">Back to top ↑</Link>
           </div>
         </div>

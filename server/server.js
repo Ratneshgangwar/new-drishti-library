@@ -85,6 +85,9 @@ console.log("R2 CONFIG CHECK:", {
 });
 
 // API routes
+const portalAlerts = require("./notifications/portal");
+app.use("/api/portal-alerts", portalAlerts.router);
+app.use("/api", portalAlerts.observe);
 app.use("/api/students", studentRoutes);
 app.use("/api/seats", seatRoutes);
 app.use("/api/seat-requests", seatRequestRoutes);

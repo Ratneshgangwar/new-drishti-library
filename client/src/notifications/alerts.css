@@ -1,0 +1,17 @@
+#root .nd-device-alerts {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:16px;margin:12px 0;background:#eef6f3;color:#183c33;border:1px solid #cddfd6;border-radius:14px}
+#root .nd-device-alerts h3,#root .nd-device-alerts p {margin:0;color:#20443b}
+#root .nd-device-alerts p {margin-top:4px;font-size:.9rem;line-height:1.4}
+#root .nd-device-alerts button {min-height:44px;min-width:64px;margin:0;padding:7px 14px;border-radius:24px;border:1px solid #547568;background:white;color:#21483c}
+#root .nd-device-alerts button[aria-checked=true] {background:#145946;color:white}
+#root .nd-device-alerts small {grid-column:1/-1;overflow-wrap:anywhere}
+#root .du-student-feed .du-feed-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#root .du-feed-header h2,#root .du-feed-header button {margin:0}
+#root .du-student-feed > details {margin:10px 0;padding:0 14px;border:1px solid #ccded5;border-radius:12px;background:white}
+#root .du-student-feed > details > summary {padding:13px 0;cursor:pointer;font-weight:650;color:#174c40}
+#root .du-student-feed > details[open] {padding-bottom:14px}
+#root .du-student-feed details form {display:grid;gap:10px}
+#root .du-student-feed details form label {display:grid;gap:4px}
+#root .du-student-feed details :is(select,input) {width:100%;min-width:0;box-sizing:border-box}
+#root .du-student-feed .du-activity ul {list-style:none;padding:0}
+#root .du-student-feed .du-activity li {display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+#root .du-student-feed .du-activity time {font-size:.85rem;color:#54695f}

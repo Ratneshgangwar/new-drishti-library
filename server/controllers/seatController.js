@@ -242,6 +242,7 @@ async function allocate({studentId, seatId, shift}, reviewer, session) {
       { session },
     );
     return {
+      allocatedStudentId: student._id,
       message: "Seat " + seat.seatNumber + " allocated for " + shift,
       shift,
     };

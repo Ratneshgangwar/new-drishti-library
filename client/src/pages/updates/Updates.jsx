@@ -1,3 +1,5 @@
+import AdminNoticePanel from "./AdminNoticePanel";
+import PhoneAlerts from "../../notifications/PhoneAlerts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import api from "../../services/api";
@@ -124,88 +126,9 @@ export function PublicBoard() {
     </section>
   ) : null;
 }
-function PushControl() {
-  const supported =
-    typeof Notification !== "undefined" &&
-    "serviceWorker" in navigator &&
-    "PushManager" in window &&
-    window.isSecureContext;
-  const [enabled, setEnabled] = useState(false),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
-  useEffect(() => {
-    if (supported)
-      navigator.serviceWorker
-        .getRegistration("/")
-        .then((r) => r?.pushManager.getSubscription())
-        .then((s) =>
-          setEnabled(
-            Boolean(
-              s &&
-              localStorage.getItem("drishtiPushOwner") ===
-                JSON.parse(localStorage.getItem("library_student") || "null")
-                  ?.studentId,
-            ),
-          ),
-        )
-        .catch(() => {});
-  }, [supported]);
-  async function toggle() {
-    setBusy(true);
-    setMessage("");
-    try {
-      if (!enabled && (await Notification.requestPermission()) !== "granted")
-        throw Error(
-          "Enable notifications in your browser settings to receive reminders.",
-        );
-      const reg = await navigator.serviceWorker.register("/reminder-sw.js");
-      await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (enabled && sub) {
-        await api.delete("/updates/push", { data: { endpoint: sub.endpoint } });
-        await sub.unsubscribe();
-        localStorage.removeItem("drishtiPushOwner");
-        setEnabled(false);
-      } else {
-        if (!sub) {
-          const { data } = await api.get("/updates/push/key");
-          const s = data.publicKey.replace(/-/g, "+").replace(/_/g, "/");
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: Uint8Array.from(atob(s), (c) =>
-              c.charCodeAt(0),
-            ),
-          });
-        }
-        await api.post("/updates/push", sub.toJSON());
-        localStorage.setItem(
-          "drishtiPushOwner",
-          JSON.parse(localStorage.getItem("library_student") || "{}").studentId,
-        );
-        setEnabled(true);
-      }
-    } catch (e) {
-      setMessage(e.response?.data?.message || e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <div>
-      <button disabled={!supported || busy} onClick={toggle}>
-        {enabled ? "Turn off phone reminders" : "Enable phone reminders"}
-      </button>
-      {!supported && (
-        <p>
-          Phone reminders need a supported browser. On iPhone, open the site
-          from the Home Screen.
-        </p>
-      )}
-      {message && <p role="status">{message}</p>}
-    </div>
-  );
-}
 function SeatChangeForm({ shift, busy, act }) {
+  const [query,setQuery] = useState("");
+
   const [choices, setChoices] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -234,10 +157,9 @@ function SeatChangeForm({ shift, busy, act }) {
       <p>
         Your current seat stays assigned until the admin approves your request.
       </p>
-      <label>
-        Available seat · {shift}
-        <select
-          name="seatId"
+      <label>Find a seat<input type="search" placeholder="e.g. A003" value={query} onChange={event=>setQuery(event.target.value)} /></label>
+    <label>Available seat · {shift}
+        <select key={query} name="seatId"
           required
           defaultValue=""
           disabled={busy || !choices?.length}
@@ -245,7 +167,7 @@ function SeatChangeForm({ shift, busy, act }) {
           <option value="">
             {choices === null && !error ? "Loading seats…" : "Choose a seat"}
           </option>
-          {choices?.map((seat) => (
+          {choices?.filter(seat => seat.seatNumber.toLowerCase().includes(query.trim().toLowerCase())).map(seat => (
             <option key={seat._id} value={seat._id}>
               {seat.seatNumber} · {seat.seatType}
             </option>
@@ -350,11 +272,12 @@ export function StudentUpdates() {
       <p role="status">Loading updates…</p>
     );
   return (
-    <section className="du">
-      <h2 id="request-updates">My requests &amp; updates</h2>
+    <section className="du du-student-feed">
+      <header className="du-feed-header"><h2 id="request-updates">My requests &amp; updates</h2>
       <button type="button" disabled={busy || refreshing} onClick={retry}>
         {refreshing ? "Refreshing…" : "Refresh"}
-      </button>
+      </button></header>
+      <PhoneAlerts />
       {error && <p role="alert">{error}</p>}
       <RequestActivity updates={data.updates} />
       <details id="seat-change">
@@ -399,10 +322,7 @@ export function StudentUpdates() {
           <Notices rows={data.notices} />
         </details>
       )}
-      <details className="du-secondary">
-        <summary>Phone reminders</summary>
-        <PushControl />
-      </details>
+      
       {data.allocated && (
         <details id="shift-change">
           <summary>Request a shift change</summary>
@@ -443,200 +363,6 @@ export function StudentUpdates() {
   );
 }
 export function AdminUpdates({ revision = 0 }) {
-  const { data, error, busy, act, retry } = useUpdates(
-    "/admin",
-    true,
-    false,
-    revision,
-  );
-  if (!data)
-    return (
-      <section className="du">
-        {error || "Loading…"} {error && <button onClick={retry}>Retry</button>}
-      </section>
-    );
-  return (
-    <section className="du">
-      <h2>Notices &amp; shift changes</h2>
-      {error && <p role="alert">{error}</p>}
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = e.currentTarget;
-          if (
-            await act(
-              "post",
-              "/notices",
-              Object.fromEntries(new FormData(form)),
-            )
-          )
-            form.reset();
-        }}
-      >
-        <label>
-          Type
-          <select name="kind">
-            <option>Notice</option>
-            <option>Offer</option>
-          </select>
-        </label>
-        <label>
-          Who can see it?
-          <select name="audience">
-            {["Public", "Students", ...data.shifts].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Title
-          <input name="title" maxLength="100" required />
-        </label>
-        <label>
-          Message
-          <textarea name="message" maxLength="600" required />
-        </label>
-        <label>
-          From (IST)
-          <input name="from" type="date" required />
-        </label>
-        <label>
-          Through (IST)
-          <input name="through" type="date" required />
-        </label>
-        <button disabled={busy}>Publish</button>
-      </form>
-      <h3>Published and scheduled</h3>
-      {data.notices
-        .filter((n) => !n.archived)
-        .map((n) => (
-          <article key={n._id}>
-            <b>{n.title}</b>
-            <p>
-              {n.audience} · {n.from} – {n.through}
-            </p>
-            <button
-              disabled={busy}
-              onClick={() => act("patch", "/notices/" + n._id + "/archive")}
-            >
-              Remove from board
-            </button>
-          </article>
-        ))}
-      <details>
-        <summary>Manage notices and dashboard updates</summary>
-        <h3>Delete notices or offers</h3>
-        {data.notices.map((n) => (
-          <article key={n._id}>
-            <b>{n.title}</b>
-            <p>
-              {n.kind} · {n.through}
-              {n.archived && " · Archived"}
-            </p>
-            <button
-              disabled={busy}
-              onClick={() =>
-                window.confirm('Permanently delete "' + n.title + '"?') &&
-                act("delete", "/notices/" + n._id)
-              }
-            >
-              Delete permanently
-            </button>
-          </article>
-        ))}
-        <h3>Student feed updates</h3>
-        <p>
-          Removing an update clears the dashboard entry. The original request
-          stays in its own section.
-        </p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const before = new FormData(e.currentTarget).get("before");
-            if (
-              window.confirm(
-                "Clear all student feed updates before " +
-                  before +
-                  " (India time)?",
-              )
-            )
-              act("post", "/feed/clear", { before });
-          }}
-        >
-          <label>
-            Clear entries dated before
-            <input type="date" name="before" required />
-          </label>
-          <button disabled={busy}>Clear older updates</button>
-        </form>
-        {(data.feed || []).map((u) => (
-          <article key={u.type + u.id}>
-            <b>
-              {u.name} · {u.libraryId}
-            </b>
-            <p>
-              {u.type} · {u.detail} · {u.status} ·{" "}
-              {new Date(u.at).toLocaleDateString("en-IN", {
-                timeZone: "Asia/Kolkata",
-              })}
-            </p>
-            <button
-              disabled={busy}
-              onClick={() =>
-                window.confirm(
-                  "Remove this entry from the student dashboard?",
-                ) &&
-                act("delete", "/feed/" + u.type + "/" + u.id, {
-                  status: u.status,
-                })
-              }
-            >
-              Remove update
-            </button>
-          </article>
-        ))}
-      </details>
-      <h3>Pending seat and shift changes</h3>
-      {!data.changes.length && <p>No pending change requests.</p>}
-      {data.changes.map((c) => (
-        <article key={c._id}>
-          <strong>
-            {c.student?.fullName} · {c.student?.studentId} · {c.seatNumber}
-          </strong>
-          <p>
-            {c.targetSeat ? (
-              <>
-                {c.seatNumber} → {c.targetSeatNumber} · {c.requested}
-              </>
-            ) : (
-              <>
-                {c.previous} → {c.requested}
-              </>
-            )}
-          </p>
-          <button
-            disabled={busy}
-            onClick={() =>
-              window.confirm(
-                "Delete this pending shift request for " +
-                  c.student?.studentId +
-                  "?",
-              ) && act("delete", "/changes/" + c._id)
-            }
-          >
-            Delete request
-          </button>
-          {["Approved", "Rejected"].map((status, i) => (
-            <button
-              key={status}
-              disabled={busy}
-              onClick={() => act("patch", "/changes/" + c._id, { status })}
-            >
-              {i ? "Reject" : "Approve"}
-            </button>
-          ))}
-        </article>
-      ))}
-    </section>
-  );
+  const state = useUpdates("/admin", true, false, revision);
+  return <AdminNoticePanel {...state} />;
 }

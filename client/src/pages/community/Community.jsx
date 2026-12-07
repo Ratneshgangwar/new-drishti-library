@@ -281,7 +281,7 @@ function Card({ row, kind, manage, student, act, busy }) {
     </article>
   );
 }
-function Section({ kind, manage }) {
+function Section({ kind, manage, preview }) {
   const { student } = useAuth(),
     cfg = boards[kind];
   const [items, setItems] = useState([]),
@@ -316,7 +316,7 @@ function Section({ kind, manage }) {
             ...filters,
             manage: manage ? "1" : undefined,
             before: before || undefined,
-            preview: !before && !manage ? "1" : undefined,
+            preview: preview ? "1" : undefined,
           },
         });
         if (!active.signal.aborted) {
@@ -332,7 +332,7 @@ function Section({ kind, manage }) {
         if (!active.signal.aborted) setLoading(false);
       }
     },
-    [kind, manage, filters, student],
+    [kind, manage, filters, student, preview],
   );
   useEffect(() => {
     let mounted = true;
@@ -495,10 +495,21 @@ function Section({ kind, manage }) {
       {!loading && !items.length && !error && (
         <p className="community-empty">{cfg.empty}</p>
       )}
-      {items.map((row) => (
+      {(preview ? items.slice(0, 3) : items).map((row) => (
         <Card key={row._id} {...{ row, kind, manage, student, act, busy }} />
       ))}
-      {next && (
+      {preview && (
+        <Link className="board-directory-link" to={"/community/" + kind}>
+          View all{" "}
+          {kind === "lost"
+            ? "items"
+            : kind === "doubts"
+              ? "questions"
+              : "papers"}{" "}
+          →
+        </Link>
+      )}
+      {!preview && next && (
         <button disabled={busy || loading} onClick={() => fetchPage(next)}>
           Show more
         </button>
@@ -506,11 +517,11 @@ function Section({ kind, manage }) {
     </section>
   );
 }
-export default function Community({ manage = false }) {
+export default function Community({ manage = false, only, preview = false }) {
   return (
     <div className="community-wrap">
-      {Object.keys(boards).map((kind) => (
-        <Section key={kind} kind={kind} manage={manage} />
+      {(only ? [only] : Object.keys(boards)).map((kind) => (
+        <Section key={kind} kind={kind} manage={manage} preview={preview} />
       ))}
     </div>
   );

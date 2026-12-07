@@ -73,6 +73,7 @@ export default function App() {
 
           <Route path="/login" element={<StudentLoginRoute />} />
 
+          {["lost","doubts","papers"].map(kind => <Route key={kind} path={"/community/"+kind} element={<Home key={kind} page={kind} />} />)}
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/register" element={<Register />} />

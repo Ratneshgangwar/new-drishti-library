@@ -442,9 +442,9 @@ function IssuesTab({ data, admin, act, busy }) {
     </>
   );
 }
-export default function MemberServices({ admin = false, onViewStudent }) {
+export default function MemberServices({ admin = false, onViewStudent, section }) {
   const [params] = useSearchParams();
-  const [tab, setTab] = useState((!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
+  const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
     [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -509,7 +509,7 @@ export default function MemberServices({ admin = false, onViewStudent }) {
     <section className="ms">
       {!admin && <DashboardLink />}
       <header>
-        <h2>Fees &amp; student services</h2>
+        <h2>{section || "Fees & student services"}</h2>
         <button
           disabled={busy || refreshing}
           onClick={() => {
@@ -522,7 +522,7 @@ export default function MemberServices({ admin = false, onViewStudent }) {
         </button>
       </header>
       {!admin && <LanguageSwitch />}
-      <nav aria-label="Student services">
+      {!section && <nav aria-label="Student services">
         {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
           <button
             key={t}
@@ -536,7 +536,7 @@ export default function MemberServices({ admin = false, onViewStudent }) {
             {t}
           </button>
         ))}
-      </nav>
+      </nav>}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading…</p>}
       {admin && tab === "Notices & shift changes" && <AdminUpdates revision={refreshCount} />}

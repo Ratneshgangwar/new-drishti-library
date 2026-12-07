@@ -32,15 +32,23 @@ export default function StudentTabs({ onLogout }) {
       <button className="student-signout" type="button" onClick={onLogout}>Logout</button>
       </div>
       <nav id="student-services-nav" data-open={open} ref={menu} onClick={e => { if (e.target.closest("a")) setOpen(false); }} className="student-service-tabs" aria-label="Student services">
-        <Link to="/dashboard/library-card">My library card</Link>
-        <Link to="/profile">My profile</Link>
-        <MembershipLink />
-        <Link to="/attendance">My attendance</Link>
-        <Link to="/dashboard/updates">Requests &amp; updates</Link>
-        <Link to="/dashboard/updates#seat-change">Request seat change</Link>
-        <Link to="/feedback">Write a review</Link>
-        <Link to="/my-exams">Exams &amp; travel</Link>
-      </nav>
+<div className="student-menu-section"><strong>Account</strong>
+<Link to="/dashboard/library-card">My library card</Link>
+<Link to="/profile">My profile</Link>
+</div>
+<div className="student-menu-section"><strong>Seat &amp; membership</strong>
+<MembershipLink />
+<Link to="/dashboard/updates#seat-change">Request seat change</Link>
+</div>
+<div className="student-menu-section"><strong>Activity</strong>
+<Link to="/attendance">My attendance</Link>
+<Link to="/dashboard/updates">Requests &amp; updates</Link>
+</div>
+<div className="student-menu-section"><strong>Study &amp; community</strong>
+<Link to="/feedback">Write a review</Link>
+<Link to="/my-exams">Exams &amp; travel</Link>
+</div>
+</nav>
     </>
   );
 }

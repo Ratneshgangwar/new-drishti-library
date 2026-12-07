@@ -1,3 +1,4 @@
+import { stopPhoneAlerts } from "../notifications/phone";
 import { createContext } from "react";
 
 import { useSession } from "./useSession";
@@ -141,6 +142,7 @@ export function AuthProvider({ children }) {
    */
 
   const logout = async () => {
+    await stopPhoneAlerts("student").catch(() => {});
     if (localStorage.getItem("drishtiPushOwner") && "serviceWorker" in navigator) {
       try {
         const registration = await navigator.serviceWorker.getRegistration("/");

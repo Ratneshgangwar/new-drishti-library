@@ -1,3 +1,5 @@
+import PhoneAlerts from "../../notifications/PhoneAlerts";
+import { stopPhoneAlerts } from "../../notifications/phone";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -190,6 +192,15 @@ function DailySeatForm({ student, afterSave }) {
   );
 }
 
+const serviceSections = [
+  ["services","Fees & renewals","₹","Fees"],
+  ["waiting","Waiting list","≡","Waiting list"],
+  ["leave","Leave requests","◷","Leave"],
+  ["issues","Seat issues","⚑","Seat issues"],
+  ["notices","Notices & shift changes","↔","Notices & shift changes"],
+  ["exams","Exams & travel","⌖","Exam travel help"],
+];
+
 export default function AdminDashboard() {
   useEffect(() => { sessionStorage.setItem("drishtiDashboardRole", "admin"); }, []);
   const navigate = useNavigate();
@@ -207,7 +218,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
 
-  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeMenu, setActiveMenu] = useState(() => { const panel = new URLSearchParams(window.location.search).get("panel"); const services = ["issues","fees","leave","notices","exams","waiting"]; if (services.includes(panel)) return (panel === "fees" ? "services" : panel); return ["requests","students","attendance","feedback","community","seats"].includes(panel) ? panel : "dashboard"; });
+  const currentService = serviceSections.find(([key]) => key === activeMenu);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [mobileSidebar, setMobileSidebar] = useState(false);
@@ -244,6 +256,7 @@ export default function AdminDashboard() {
   ========================================================= */
 
   const logout = useCallback(() => {
+    void stopPhoneAlerts("admin").catch(() => {});
     localStorage.removeItem("library_admin_token");
       window.dispatchEvent(new Event("auth-changed"));
     localStorage.removeItem("library_admin");
@@ -1241,9 +1254,15 @@ export default function AdminDashboard() {
             </span>
             Attendance
           </button>
-          <button type="button" className={activeMenu === "services" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("services"); closeMobileSidebar(); }}>Fees &amp; student services</button>
-          <button type="button" className={activeMenu === "community" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("community"); closeMobileSidebar(); }}>Community posts</button>
-          <button type="button" className={activeMenu === "feedback" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("feedback"); closeMobileSidebar(); }}>Feedback</button>
+          <small className="admin-nav-group">Member services</small>
+          {serviceSections.map(([key,label,icon]) => <button key={key} type="button"
+            className={activeMenu === key ? "admin-nav-item active" : "admin-nav-item"}
+            onClick={() => { setActiveMenu(key); closeMobileSidebar(); }}>
+            <span className="admin-nav-icon" aria-hidden="true">{icon}</span>{label}
+          </button>)}
+          <small className="admin-nav-group">Community</small>
+          <button type="button" className={activeMenu === "community" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("community"); closeMobileSidebar(); }}><span className="admin-nav-icon" aria-hidden="true">▤</span>Community posts</button>
+          <button type="button" className={activeMenu === "feedback" ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setActiveMenu("feedback"); closeMobileSidebar(); }}><span className="admin-nav-icon" aria-hidden="true">✉</span>Feedback</button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -1297,7 +1316,7 @@ export default function AdminDashboard() {
                     ? "Seat Requests"
                     : activeMenu === "seats"
                       ? "Seat Management"
-                      : activeMenu === "community" ? "Community posts" : activeMenu === "feedback" ? "Feedback" : activeMenu === "services" ? "Student services" : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
+                      : activeMenu === "community" ? "Community posts" : activeMenu === "feedback" ? "Feedback" : currentService ? currentService[1] : activeMenu === "attendance" ? "Attendance" : "Dashboard"}
               </h1>
             </div>
           </div>
@@ -1341,13 +1360,14 @@ export default function AdminDashboard() {
         )}
 
         <div className="admin-content">
-          {activeMenu === "services" && <MemberServices admin onViewStudent={handleViewStudent} />}
+          {currentService && <MemberServices key={currentService[0]} section={currentService[3]} admin onViewStudent={handleViewStudent} />}
           {activeMenu === "community" && <Community manage />}
           {activeMenu === "feedback" && <AdminFeedback />}
           {activeMenu === "attendance" && <AdminAttendance />}
 
           {activeMenu === "dashboard" && (
             <>
+              <PhoneAlerts role="admin" />
               <section className="admin-welcome">
                 <div>
                   <span>Good day, Administrator</span>
