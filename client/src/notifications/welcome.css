@@ -1,0 +1,7 @@
+#root .nd-welcome{position:fixed;z-index:110;inset:auto auto calc(4.75rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));width:min(24rem,calc(100% - 1.5rem));box-sizing:border-box;background:#fff;color:#153e37;padding:1rem;border:1px solid #bfd6ce;border-radius:16px;box-shadow:0 8px 32px #102f392a;font:1rem/1.45 system-ui}
+#root .nd-welcome p{color:#344c46;margin:.4rem 0 .8rem;overflow-wrap:anywhere}
+#root .nd-welcome div{display:flex;gap:.45rem;flex-wrap:wrap}
+#root .nd-welcome button,.nd-install-footer button{border:0;border-radius:9px;background:#115348;color:#fff;padding:.55rem .8rem;min-height:42px;cursor:pointer}
+#root .nd-welcome button:last-child{color:#15483c;background:#eef4ef}
+.nd-install-footer{text-align:center;padding:.65rem}
+@media print{.nd-welcome,.nd-install-footer{display:none}}

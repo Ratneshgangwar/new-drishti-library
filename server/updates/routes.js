@@ -233,15 +233,22 @@ router.delete("/feed/:type/:id",admin,endpoint(async req=>{
  if(!result.matchedCount)throw problem(409,"Update changed. Refresh the list.");
  return {success:true};
 }));
-router.post("/feed/clear",admin,endpoint(async req=>{
- await currentAdmin(req.user.id);
- const day=req.body?.before;
- if(typeof day!=="string" || !monthDays(day.slice(0,7)).includes(day) || day>today())throw problem(400,"Choose today or an earlier date.");
- const cutoff=new Date(day+"T00:00:00+05:30");
- await db.connection.transaction(async session=>{
-   for(const model of feed.sources.values())await model.updateMany({...feed.visible,updatedAt:{$lt:cutoff}},[{$set:{hiddenFeedStatus:"$status"}}],{session,timestamps:false,updatePipeline:true});
- });
- return {success:true};
+router.post("/feed/clear",admin,endpoint(async req => {
+  await currentAdmin(req.user.id);
+  const inclusive=req.body?.through !== undefined;
+  const day=inclusive ? req.body.through : req.body?.before;
+  if(typeof day!=="string" || !monthDays(day.slice(0,7)).includes(day) || day>today())
+    throw problem(400,"Choose today or an earlier date (India time).");
+  const cutoff=new Date(Date.parse(day+"T00:00:00+05:30")+(inclusive?86400000:0));
+  let cleared=0;
+  for(const model of feed.sources.values()){
+    const result=await model.collection.updateMany(
+      {...feed.visible,updatedAt:{$lt:cutoff}},
+      [{$set:{hiddenFeedStatus:"$status"}}]
+    );
+    cleared+=result.modifiedCount;
+  }
+  return {success:true,cleared};
 }));
 router.post(
   "/notices",

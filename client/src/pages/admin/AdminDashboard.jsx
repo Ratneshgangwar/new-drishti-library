@@ -1,4 +1,4 @@
-import PhoneAlerts from "../../notifications/PhoneAlerts";
+
 import { stopPhoneAlerts } from "../../notifications/phone";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import { useCallback, useEffect, useState } from "react";
@@ -1367,7 +1367,7 @@ export default function AdminDashboard() {
 
           {activeMenu === "dashboard" && (
             <>
-              <PhoneAlerts role="admin" />
+              <></>
               <section className="admin-welcome">
                 <div>
                   <span>Good day, Administrator</span>

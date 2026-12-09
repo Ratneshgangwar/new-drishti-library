@@ -33,7 +33,9 @@ export async function stopPhoneAlerts(role) {
   if(role==="student") await retireOldReminder(options);
 }
 export async function enablePhoneAlerts(role) {
-  if(await Notification.requestPermission()!=="granted") throw Error("Allow notifications in your phone settings.");
+const drishtiAccountOptions = config(role);
+
+  if(Notification.permission !== "granted" && await Notification.requestPermission()!=="granted") throw Error("Allow notifications in your phone settings.");
   const prefix=scope(role);
   const reg=await navigator.serviceWorker.register(prefix+"sw.js",{scope:prefix,updateViaCache:"none"});
   const worker=reg.installing || reg.waiting || reg.active;
@@ -47,11 +49,15 @@ export async function enablePhoneAlerts(role) {
     worker.addEventListener("statechange",check);check();
   });
   let sub=await reg.pushManager.getSubscription();
-  if(!sub){
-    const {data}=await adminApi.get("/portal-alerts/key",config(role));
+  const {data}=await adminApi.get("/portal-alerts/key",config(role));
     const raw=atob(data.publicKey.replace(/-/g,"+").replace(/_/g,"/"));
+const oldKey = sub?.options?.applicationServerKey;
+if (oldKey && (oldKey.byteLength !== raw.length || new Uint8Array(oldKey).some((v,i)=>v !== raw.charCodeAt(i)))) { await sub.unsubscribe(); sub = null; }
+if(!sub){
+    
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
   }
-  await adminApi.post("/portal-alerts/enable",sub.toJSON(),config(role));
+  if (drishtiAccountOptions.headers.Authorization !== config(role).headers.Authorization) throw Error("Account changed. Reopen the portal.");
+await adminApi.post("/portal-alerts/enable",sub.toJSON(),drishtiAccountOptions);
   if(role==="student") await retireOldReminder(config(role));
 }

@@ -1,1 +1,26 @@
-{"name":"New Drishti Library","short_name":"Drishti Library","id":"/","start_url":"/","display":"standalone","theme_color":"#0b665e","background_color":"#ffffff","icons":[{"src":"/LibraryLogo.png","sizes":"any","type":"image/png"}]}
+{
+  "name": "New Drishti Library",
+  "short_name": "Drishti Library",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0b665e",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/LibraryLogo.png",
+      "sizes": "any",
+      "type": "image/png"
+    },
+    {
+      "src": "/drishti-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/drishti-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import PortalWelcome from "./notifications/PortalWelcome";
 import LibraryCard from "./pages/student/LibraryCard";
 import { ExamHub } from "./pages/exams/ExamHub";
 import { useAuth } from "./context/useAuth";
@@ -101,7 +102,8 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
-      </AuthProvider>
+      <PortalWelcome />
+</AuthProvider>
       </LanguageBar>
     </BrowserRouter>
   );

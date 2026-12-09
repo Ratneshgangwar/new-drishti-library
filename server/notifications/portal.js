@@ -7,7 +7,7 @@ const auth = require("../middleware/authMiddleware");
 const { keys, validSubscription } = require("../updates/reminders");
 const { Device } = require("../updates/models");
 const events = require("./events");
-const Phones = mongoose.model("PortalAlertPhone", new mongoose.Schema({
+const Phones = mongoose.model("PortalAlertPhone", new mongoose.Schema({ deliveryReady: Boolean, 
   endpoint:{type:String,unique:true},keys:{auth:String,p256dh:String},
   owner:{type:mongoose.Schema.Types.ObjectId,index:true,required:true},role:String
 }));
@@ -30,7 +30,7 @@ router.get("/key", async(req,res,next)=>{
 router.post("/status",async(req,res,next)=>{
   try {
     const endpoint=String(req.body.endpoint);
-    const phone=await Phones.exists({owner:req.user.id,role:req.user.role,endpoint});
+    const phone=await Phones.exists({ deliveryReady: {$ne:false}, owner:req.user.id,role:req.user.role,endpoint});
     const enabled=Boolean(phone && (req.user.role!=="student" || await Device.exists({student:req.user.id,endpoint})));
     res.json({enabled});
   }catch(e){next(e);}
@@ -39,13 +39,15 @@ router.post("/enable",async(req,res,next)=>{
   try {
     const sub=req.body;
     if(!validSubscription(sub)) return res.status(400).json({message:"Unsupported push subscription."});
-    const phone=await Phones.findOneAndUpdate({endpoint:sub.endpoint},{$set:{
+    const phone=await Phones.findOneAndUpdate({endpoint:sub.endpoint},{$set:{ deliveryReady: false, 
       owner:req.user.id,role:req.user.role,keys:{auth:sub.keys.auth,p256dh:sub.keys.p256dh}
     }},{upsert:true,new:true});
     // Existing admin devices reuse their worker. Remove the former seat-only registration.
     if(req.user.role==="admin") await Device.deleteOne({endpoint:sub.endpoint,student:req.user.id});
     if(req.user.role==="student") await Device.updateOne({endpoint:sub.endpoint},{$set:{student:req.user.id,keys:phone.keys}},{upsert:true});
     await send(phone,await keys(),{text:"Your phone alerts are enabled.",tag:"portal-test",url:req.user.role==="admin"?"/admin/dashboard":"/dashboard/updates"});
+await Phones.updateOne({_id:phone._id,owner:req.user.id},{$set:{deliveryReady:true}});
+
     res.json({success:true});
   }catch(e){next(e);}
 });

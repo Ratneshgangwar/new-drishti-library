@@ -26,6 +26,8 @@ function PublishForm({shifts,busy,act}) {
   </details>;
 }
 function Feed({rows,busy,act}) {
+ const [ndClearMessage,setClearMessage]=useState("");
+
   const [limit,setLimit]=useState(5);
   return <details className="an-section"><summary>Student feed updates ({rows.length})</summary>
     <div className="an-body">
@@ -37,11 +39,19 @@ function Feed({rows,busy,act}) {
         <button className="an-danger" disabled={busy} onClick={()=>window.confirm("Remove this entry from the student dashboard?") && act("delete","/feed/"+u.type+"/"+u.id,{status:u.status})}>Remove update</button>
       </article>)}
       {rows.length>limit && <button type="button" className="an-light" onClick={()=>setLimit(n=>n+5)}>Show more</button>}
-      <details><summary>Clear older updates</summary><form className="an-clear" onSubmit={e=>{
-        e.preventDefault(); const before=new FormData(e.currentTarget).get("before");
-        if(window.confirm("Clear all student feed updates before "+before+" (India time)?"))act("post","/feed/clear",{before});
-      }}><label>Clear entries dated before<input type="date" name="before" required/></label>
-        <button className="an-danger" disabled={busy}>Clear older updates</button></form></details>
+      <details><summary>Clear older updates</summary><form className="an-clear" onSubmit={async e=>{
+   e.preventDefault();
+   const through=new FormData(e.currentTarget).get("through");
+   if(!window.confirm("Clear feed entries through "+through+", including that date (India time)?"))return;
+   setClearMessage("");
+   const result=await act("post","/feed/clear",{through});
+   if(result && Number.isInteger(result.cleared)) setClearMessage(result.cleared ? result.cleared+" feed entries cleared." : "No visible entries matched this date range.");
+   else setClearMessage("Clear could not be confirmed. Check the error above and refresh.");
+ }}>
+   <label>Clear entries through (IST)<input required type="date" name="through"/></label>
+   <button type="submit" className="an-danger" disabled={busy}>{busy?"Working…":"Clear older updates"}</button>
+   <span role="status">{ndClearMessage}</span>
+ </form></details>
     </div>
   </details>;
 }

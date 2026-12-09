@@ -1,5 +1,5 @@
 import AdminNoticePanel from "./AdminNoticePanel";
-import PhoneAlerts from "../../notifications/PhoneAlerts";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import api from "../../services/api";
@@ -68,9 +68,9 @@ function useUpdates(path, admin = false, poll = false, revision = 0) {
     setBusy(true);
     setError("");
     try {
-      await request(method, url, body);
+      const ndClearResponse = await request(method, url, body);
       await load();
-      return true;
+      return url === "/feed/clear" ? ndClearResponse.data : true;
     } catch (e) {
       setError(e.response?.data?.message || "Unable to save. Try again.");
       return false;
@@ -194,55 +194,9 @@ function SeatChangeForm({ shift, busy, act }) {
   );
 }
 
-const updateDate = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Kolkata",
-});
 
-function RequestActivity({ updates }) {
-  // The API returns the most recent changes first.
-  const [now] = useState(() => Date.now());
-  const first = updates[0];
-  const timestamp = Date.parse(first?.at);
-  const recent =
-    now !== null &&
-    Number.isFinite(timestamp) &&
-    timestamp >= now - 7 * 86400000;
-  const history = recent ? updates.slice(1) : updates;
 
-  function row(update) {
-    const time = Date.parse(update.at);
-    return (
-      <li key={update.id}>
-        <Link to={update.link}>{update.text}</Link>
-        {Number.isFinite(time) && (
-          <time dateTime={update.at}>{updateDate.format(time)}</time>
-        )}
-      </li>
-    );
-  }
 
-  return (
-    <section className="du-activity">
-      <h3>Latest update</h3>
-      {recent ? (
-        <ul>{row(first)}</ul>
-      ) : (
-        <p>No new requests or status changes in the last 7 days.</p>
-      )}
-      {history.length > 0 && (
-        <details>
-          <summary>
-            Earlier updates <small>({history.length})</small>
-          </summary>
-          <ul>{history.map(row)}</ul>
-        </details>
-      )}
-    </section>
-  );
-}
 
 export function StudentUpdates() {
   const { data, error, busy, act, retry, refreshing } = useUpdates(
@@ -277,9 +231,9 @@ export function StudentUpdates() {
       <button type="button" disabled={busy || refreshing} onClick={retry}>
         {refreshing ? "Refreshing…" : "Refresh"}
       </button></header>
-      <PhoneAlerts />
+      <></>
       {error && <p role="alert">{error}</p>}
-      <RequestActivity updates={data.updates} />
+      
       <details id="seat-change">
         <summary>Request seat change</summary>
         {!data.allocated ? (

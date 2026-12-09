@@ -30,7 +30,7 @@
 }
 @media (max-width: 420px) {
   .drishti-home .nd-session-actions ~ .nd-menu-btn { margin-left: 0; }
-  .drishti-home .nd-navbar-inner:has(.nd-session-actions) .nd-logo-text { display: none; }
+  .drishti-home .nd-navbar-inner:has(.nd-session-actions) .nd-logo-text { display: flex; min-width: 0; white-space: normal; }
 }
 
 .register-field-error { margin: 4px 0 8px; color: #922d28; font-weight: 600; }
