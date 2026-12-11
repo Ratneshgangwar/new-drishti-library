@@ -1,3 +1,4 @@
+import PasswordRecovery from "./pages/auth/PasswordRecovery";
 import PortalWelcome from "./notifications/PortalWelcome";
 import LibraryCard from "./pages/student/LibraryCard";
 import { ExamHub } from "./pages/exams/ExamHub";
@@ -48,11 +49,11 @@ function StudentLoginRoute() {
 
 function AdminSessionRoute({ login = false }) {
   const { adminSession } = useAuth();
-  if (adminSession.loading) return <p role="status">Checking admin session…</p>;
+  if (adminSession.loading) return <p className="admin-route-loading" role="status">Checking admin session…</p>;
   if (adminSession.error) return <p role="alert">{adminSession.error} <button onClick={adminSession.retry}>Retry</button></p>;
   const active = Boolean(adminSession.profile);
   if (login) return active ? <Navigate to="/admin/dashboard" replace /> : <AdminLogin />;
-  return active ? <AdminDashboard /> : <Navigate to="/admin/login" replace />;
+  return active ? <Suspense fallback={<p className="admin-route-loading" role="status">Loading admin dashboard...</p>}><AdminDashboard /></Suspense> : <Navigate to="/admin/login" replace />;
 }
 
 export default function App() {
@@ -63,6 +64,8 @@ export default function App() {
         <AuthLanguage />
         <Suspense fallback={<p role="status">Loading page…</p>}>
         <Routes>
+          <Route path="/forgot-password" element={<PasswordRecovery key="request" />} />
+          <Route path="/reset-password" element={<PasswordRecovery key="reset" reset />} />
           {/* PUBLIC */}
 
           <Route path="/" element={<Home page="home" />} />

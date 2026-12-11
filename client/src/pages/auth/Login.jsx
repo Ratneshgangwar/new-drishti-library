@@ -213,6 +213,7 @@ export default function Login() {
                 </div>
               </div>
 
+              <Link to="/forgot-password" className="nd-forgot-link">Forgot password?</Link>
               <button
                 type="submit"
                 className="primary-button"

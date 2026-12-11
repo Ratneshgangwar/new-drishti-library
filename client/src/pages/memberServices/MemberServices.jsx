@@ -1,3 +1,4 @@
+import MonthlyFeesExport from "./MonthlyFeesExport";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { ExamHub } from "../exams/ExamHub";
@@ -111,6 +112,7 @@ function PaymentForm({ data, act, onOpen, busy }) {
   }
   return (
     <>
+      <MonthlyFeesExport today={data.today} />
       <h3>Membership renewals</h3>
       <div className="ms-fields">
         <label>

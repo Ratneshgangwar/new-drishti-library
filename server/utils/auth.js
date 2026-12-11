@@ -27,6 +27,7 @@ const generateToken = (student) => {
     {
       id: student._id,
       role: student.role,
+      sessionVersion: student.sessionVersion || 0,
     },
     process.env.JWT_SECRET,
     {

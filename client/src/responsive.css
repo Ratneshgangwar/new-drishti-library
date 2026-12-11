@@ -964,3 +964,17 @@
 #root .dh-footer .nd-footer-column a { margin: 0; line-height: 1.4; }
 #root .dh-footer .nd-footer-bottom { padding-block: 10px; gap: 8px; }
 #root .dh-footer .dh-footer-utility { gap: 14px; }
+/* Admin fee report and start-up layout */
+#root .ms [aria-label="Monthly fee report"] {
+  display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 12px; padding:10px 12px;
+}
+#root .ms [aria-label="Monthly fee report"] label {width:min(100%,13rem); min-width:0}
+#root .ms [aria-label="Monthly fee report"] button {
+  flex:0 0 auto; width:auto; max-width:100%; height:auto; min-height:44px;
+  margin:0; padding:8px 14px; font-size:.9rem; line-height:1.2; border-radius:9px;
+}
+#root .ms [aria-label="Monthly fee report"] small {flex-basis:100%; overflow-wrap:anywhere}
+#root .admin-route-loading, #root .admin-loading-page {
+  display:grid; place-items:center; align-content:center; box-sizing:border-box;
+  width:100%; min-height:100vh; min-height:100dvh; margin:0; padding:16px; text-align:center;
+}

@@ -142,4 +142,11 @@ const studentSchema = new mongoose.Schema(
 // INDEXES
 studentSchema.index({ createdAt: -1 });
 
+studentSchema.add({
+  resetHash: {type:String,select:false,index:{sparse:true}},
+  resetExpires: {type:Date,select:false},
+  resetRequestedAt: {type:Date,select:false},
+  sessionVersion: {type:Number,default:0}
+});
+
 module.exports = mongoose.model("Student", studentSchema);

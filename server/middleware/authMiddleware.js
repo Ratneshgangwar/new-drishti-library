@@ -36,7 +36,7 @@ const authMiddleware = async (req, res, next) => {
 
     let account;
     try {
-      account = await Student.findById(decoded.id).select("role accountStatus").lean();
+      account = await Student.findById(decoded.id).select("role accountStatus sessionVersion").lean();
     } catch (error) {
       return next(error);
     }
@@ -44,6 +44,9 @@ const authMiddleware = async (req, res, next) => {
       return res.status(403).json({ success: false, message: "Account unavailable." });
     }
     res.set("Cache-Control", "private, no-store");
+    if ((decoded.sessionVersion || 0) !== (account.sessionVersion || 0)) {
+      return res.status(401).json({success:false,message:"Your password changed. Please sign in again."});
+    }
     req.user = decoded;
 
     next();

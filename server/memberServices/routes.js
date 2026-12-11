@@ -11,6 +11,7 @@ const { allocate } = require("../controllers/seatController");
 const { shifts, available, problem } = Seat.studyShifts;
 const router = express.Router();
 router.use(auth);
+router.get("/admin/monthly-fees", adminOnly, endpoint(require("./monthlyFees")));
 function endpoint(fn) {
   return async (req, res) => {
     try {
