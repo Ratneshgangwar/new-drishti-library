@@ -1,9 +1,11 @@
+import FeeRenewals from "./FeeRenewals";
+import {ReceiptList,ReceiptView} from "./FeeReceipts";
 import MonthlyFeesExport from "./MonthlyFeesExport";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { ExamHub } from "../exams/ExamHub";
 import { AdminUpdates } from "../updates/Updates";
-import { membership } from "./membership";
+import FeeSummary from "./FeeSummary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
@@ -12,201 +14,13 @@ import "./services.css";
 
 const tabs = ["Fees", "Waiting list", "Leave", "Seat issues"];
 const path = "/member-services";
-const money = (paise) =>
-  (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 const person = (s) => (s ? s.studentId + " · " + s.fullName : "Former student");
 const localDate = (stamp) =>
   new Date(new Date(stamp).getTime() + 19800000).toISOString().slice(0, 10);
-function receiptsFor(data, id) {
-  return data.receipts.filter((r) => String(r.student) === id);
-}
 function RemoveRecord({ act, busy, path, label, status }) {
   return <button type="button" disabled={busy} onClick={() => {
     if (window.confirm(label)) act("delete", "/records/" + path, { status });
   }}>Delete entry</button>;
-}
-function ReceiptList({ rows, onOpen, act, busy }) {
-  return rows.length ? (
-    <ul>
-      {rows.map((r) => (
-        <li key={r._id}>
-          <div>
-            <strong>
-              {money(r.amountPaise)} · {r.mode}
-            </strong>
-            <small>
-              {r.name} · {r.from} to {r.through}
-            </small>
-          </div>
-          <button type="button" onClick={() => onOpen(r)}>
-            View receipt
-          </button>
-          {act && <button type="button" disabled={busy} onClick={() => {
-            const reason = window.prompt("Cancel " + r.name + "’s receipt for " + money(r.amountPaise) + " (" + r.from + " to " + r.through + ")? This removes paid coverage for this receipt. Enter a reason.");
-            if (reason?.trim()) act("delete", "/records/fees/" + r._id, { reason: reason.trim() });
-          }}>Cancel receipt</button>}
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p>No receipts recorded.</p>
-  );
-}
-function ReceiptView({ r, close }) {
-  return (
-    <article className="ms-receipt">
-      <h2>New Drishti Library</h2>
-      <h3>Fees receipt</h3>
-      <dl>
-        {Object.entries({
-          "Receipt number": "NDL-" + r._id.toUpperCase(),
-          Student: r.name,
-          "Student ID": r.libraryId,
-          "Received on": localDate(r.createdAt),
-          "Payment mode": r.mode,
-          "Paid period": r.from + " to " + r.through,
-          "Amount received": money(r.amountPaise),
-        }).map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="ms-actions">
-        <button onClick={() => window.print()}>Print / Save PDF</button>
-        <button onClick={close}>Close receipt</button>
-      </div>
-    </article>
-  );
-}
-function PaymentForm({ data, act, onOpen, busy }) {
-  const [id, setId] = useState(""),
-    [filter, setFilter] = useState("All"),
-    [search, setSearch] = useState("");
-  const [requestId, newKey] = useState(() => crypto.randomUUID());
-  const paid = data.students.map((s) => ({
-    s,
-    ...membership(receiptsFor(data, s._id), data.today),
-  }));
-  async function save(e) {
-    e.preventDefault();
-    const form = e.currentTarget,
-      fields = Object.fromEntries(new FormData(form));
-    if (
-      !window.confirm(
-        "Confirm " +
-          fields.mode +
-          " payment of ₹" +
-          fields.amount +
-          " received for " +
-          person(data.students.find((s) => s._id === id)) +
-          "?",
-      )
-    )
-      return;
-    await act("post", "/fees", { ...fields, student: id, requestId }, (r) => {
-      newKey(crypto.randomUUID());
-      onOpen(r);
-    });
-  }
-  return (
-    <>
-      <MonthlyFeesExport today={data.today} />
-      <h3>Membership renewals</h3>
-      <div className="ms-fields">
-        <label>
-          Search students
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Name or student ID"
-          />
-        </label>
-        <label>
-          Renewal status
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            {["All", "Due", "Renewing soon", "Paid"].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <ul className="ms-scroll">
-        {paid
-          .filter(
-            ({ s, group }) =>
-              (filter === "All" || filter === group) &&
-              person(s).toLowerCase().includes(search.toLowerCase()),
-          )
-          .map(({ s, label }) => (
-            <li key={s._id}>
-              <div>
-                <strong>{person(s)}</strong>
-                <small>{label}</small>
-              </div>
-              <button
-                onClick={() => {
-                  setId(s._id);
-                  newKey(crypto.randomUUID());
-                }}
-              >
-                Select
-              </button>
-            </li>
-          ))}
-      </ul>
-      {id && (
-        <>
-          <h3>
-            Record payment · {person(data.students.find((s) => s._id === id))}
-          </h3>
-          <form
-            key={id}
-            onSubmit={save}
-            onChange={() => newKey(crypto.randomUUID())}
-          >
-            <div className="ms-fields">
-              <label>
-                Amount (₹)
-                <input
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  max="9999999.99"
-                  required
-                />
-              </label>
-              <label>
-                Payment received by
-                <select name="mode">
-                  <option>Cash</option>
-                  <option>UPI</option>
-                </select>
-              </label>
-              <label>
-                Fees from
-                <input
-                  name="from"
-                  type="date"
-                  required
-                  defaultValue={data.today}
-                />
-              </label>
-              <label>
-                Paid through (inclusive)
-                <input name="through" type="date" required />
-              </label>
-            </div>
-            <button disabled={busy}>Confirm received payment</button>
-          </form>
-          <h3>Receipts</h3>
-          <ReceiptList rows={receiptsFor(data, id)} onOpen={onOpen} act={act} busy={busy} />
-        </>
-      )}
-    </>
-  );
 }
 function StudentQueue({ data, act, busy, preferred }) {
   const options = data.full.filter((s) => !data.shift || s === data.shift);
@@ -492,6 +306,11 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     const timer = window.setInterval(() => { if (!document.hidden) load(); }, 30000);
     return () => window.clearInterval(timer);
   }, [admin, tab, busy, load]);
+  useEffect(()=>{
+    if (!admin || tab!=="Fees") return;
+    window.addEventListener("library-fees-changed",load);
+    return ()=>window.removeEventListener("library-fees-changed",load);
+  },[load,admin,tab]);
   const [refreshCount, setRefreshCount] = useState(0);
   async function act(method, url, body, after) {
     if (busy) return;
@@ -550,15 +369,13 @@ export default function MemberServices({ admin = false, onViewStudent, section }
           <>
             {tab === "Fees" &&
               (admin ? (
-                <PaymentForm
-                  data={data}
-                  act={act}
-                  busy={busy}
-                  onOpen={setReceipt}
-                />
+                <>
+                  <MonthlyFeesExport today={data.today}/>
+                  <FeeRenewals students={data.students} onViewStudent={onViewStudent}/>
+                </>
               ) : (
                 <>
-                  <h3>{membership(data.receipts, data.today).label}</h3>
+                  <FeeSummary cycle={data.feeCycle} periods={data.periods}/>
                   <p>
                     Pay at the counter by cash or UPI. Your receipt appears
                     after staff confirm the payment.

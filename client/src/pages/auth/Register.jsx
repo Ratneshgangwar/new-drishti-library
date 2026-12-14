@@ -12,6 +12,7 @@ export default function Register() {
     email: "",
     password: "",
     confirmPassword: "",
+    joiningDate: "", parentMobile: "",
     fatherName: "",
     motherName: "",
     address: "",
@@ -125,6 +126,8 @@ export default function Register() {
     for (const [name, label] of Object.entries({ fullName:"full name", mobile:"mobile number", email:"email address", password:"password", confirmPassword:"password confirmation", fatherName:"father’s name", preferredShift:"study timing", address:"address" })) {
       if (!form[name].trim()) problems[name] = "Please enter your " + label + ".";
     }
+    if (!/^\d{10}$/.test(form.parentMobile)) problems.parentMobile = "Enter a 10-digit parent or guardian contact number.";
+    if (!form.joiningDate || !event.currentTarget.elements.joiningDate.validity.valid) problems.joiningDate = "Choose a joining date up to today.";
     if (form.mobile && !/^[0-9]{10}$/.test(form.mobile)) problems.mobile = "Enter a 10-digit mobile number.";
     if (form.email && event.currentTarget.elements.email.validity.typeMismatch) problems.email = "Enter a valid email address.";
     if (form.password && form.password.length < 6) problems.password = "Use at least 6 characters.";
@@ -148,6 +151,8 @@ export default function Register() {
       formData.append("email", form.email.trim());
       formData.append("password", form.password);
 
+      formData.append("joiningDate", form.joiningDate);
+      formData.append("parentMobile", form.parentMobile);
       formData.append("fatherName", form.fatherName.trim());
 
       formData.append("motherName", form.motherName.trim());
@@ -398,6 +403,16 @@ export default function Register() {
                     autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} />
                 </div>
 
+                <div className="form-group">
+                  <label htmlFor="joiningDate">Library joining date *</label>
+                  {hint("joiningDate")}
+                  <input required type="date" id="joiningDate" name="joiningDate" max={new Date(new Date().getTime()+19800000).toISOString().slice(0,10)} value={form.joiningDate} onChange={handleChange}/>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="parentMobile">Parent / guardian contact number *</label>
+                  {hint("parentMobile")}
+                  <input required type="tel" id="parentMobile" name="parentMobile" inputMode="numeric" maxLength={10} value={form.parentMobile} onChange={handleChange}/>
+                </div>
                 {/* FATHER NAME */}
 
                 <div className="form-group">

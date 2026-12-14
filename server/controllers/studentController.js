@@ -138,6 +138,7 @@ async function studentSummary(student) {
     fullName: student.fullName,
     email: student.email,
     mobile: student.mobile,
+    joiningDate:student.joiningDate, parentMobile:student.parentMobile,
     fatherName: student.fatherName,
     motherName: student.motherName,
     address: student.address,
@@ -212,6 +213,12 @@ async function registerStudent(req, res) {
     const mobile = clean(body.mobile);
     const email = clean(body.email).toLowerCase();
     const fatherName = clean(body.fatherName);
+    const joiningDate = clean(body.joiningDate);
+    const parentMobile = clean(body.parentMobile);
+    const {monthDays,dateAt} = require("../attendance/calendar");
+    if (!monthDays(joiningDate.slice(0,7)).includes(joiningDate) || joiningDate > dateAt(Date.now()))
+      return fail(res, 400, "Enter a valid joining date up to today.");
+    if (!/^\d{10}$/.test(parentMobile)) return fail(res, 400, "Enter a 10-digit parent or guardian contact number.");
     const address = clean(body.address);
 
     const photo = req.files?.photo?.[0];
@@ -276,6 +283,7 @@ async function registerStudent(req, res) {
       email,
       password: hashedPassword,
       fatherName,
+      joiningDate, parentMobile,
       motherName: clean(body.motherName),
       address,
       course: clean(body.course),
@@ -416,10 +424,13 @@ async function getStudentProfile(req, res) {
       );
     }
 
+    const feePeriods = await require("../memberServices/ledger").ledger({student:student._id});
+    const feeCycle = require("../memberServices/monthlyCycle").monthlyCycle(student.joiningDate,feePeriods,require("../attendance/calendar").dateAt(Date.now()));
     return res.json({
       success: true,
       student: {
         ...student,
+        feePeriods, feeCycle,
         seat: seat || null,
         photo: await photoResponse(student.photo),
         aadhaarDocument: aadhaarStatus(student.aadhaarDocument),

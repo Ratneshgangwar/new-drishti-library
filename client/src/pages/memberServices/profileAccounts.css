@@ -1,0 +1,114 @@
+.profile-account {min-width:0;grid-column:1/-1;padding:1rem;border:1px solid #ceded7;border-radius:14px;background:white;color:#193e35}
+.profile-account summary {cursor:pointer;font-weight:700}
+.profile-account fieldset {margin:.75rem 0 0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem;align-items:end}
+.profile-account fieldset p {grid-column:1/-1;margin:0}
+.profile-account label {display:grid;gap:.35rem}
+.profile-account :is(input,select,button) {min-width:0;max-width:100%;min-height:42px;padding:.45rem .65rem;border:1px solid #a7beb2;border-radius:8px}
+.profile-account button {background:#14594c;color:white;cursor:pointer}
+.fee-periods {max-height:16rem;overflow:auto;padding:0;list-style:none}
+.fee-periods li {display:flex;gap:.4rem 1rem;flex-wrap:wrap;border-top:1px solid #dde7e0;padding:.55rem 0}
+.fee-periods small {flex-basis:100%}
+
+/* Profile layout v2 */
+body:has(.admin-student-modal-overlay) .nd-welcome {display:none!important}
+#root .admin-student-modal {width:min(56rem,96vw);max-height:92dvh;overflow:auto;background:#f3f7f5;overscroll-behavior:contain}
+#root .admin-student-detail-content {display:grid;gap:14px;padding:clamp(12px,3vw,26px);min-width:0}
+#root .admin-student-detail-profile {display:flex;align-items:center;gap:18px;background:#153e37;color:white;border-radius:16px;padding:18px}
+#root .admin-student-detail-main :is(h3,p) {color:white}
+#root .admin-student-detail-photo {width:64px;height:64px;flex:none;overflow:hidden;border-radius:14px}
+#root .admin-student-detail-photo img {width:100%;height:100%;object-fit:cover}
+#root .admin-student-modal :is(.admin-detail-section,.profile-fee-panel) {min-width:0;margin:0;padding:clamp(14px,2vw,22px);background:white;border:1px solid #d5e3dd;border-radius:16px}
+#root .profile-fee-panel {border-top:4px solid #127762}
+#root .admin-student-modal .profile-account {padding:0;border:0;margin:0;background:transparent}
+#root .admin-student-modal .fee-start :is(h3,p) {margin:0 0 6px;color:#173f35}
+#root .profile-fee-panel details,#root .receipt-empty,#root .admin-document-detail-grid + .profile-account {display:block;margin-top:14px;padding-top:12px;border-top:1px solid #d8e5df}
+#root .admin-student-modal .admin-detail-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px}
+#root .admin-detail-grid > div {min-width:0;overflow-wrap:anywhere}
+#root .profile-seat-controls {display:grid;gap:14px}
+#root .profile-seat-controls > div,#root .admin-student-modal .profile-account fieldset {display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+#root .profile-seat-controls label,#root .admin-student-modal .profile-account fieldset label {display:grid;flex:1 1 10rem;gap:5px;min-width:0;font-size:.88rem;font-weight:650;color:#294a40}
+#root .profile-seat-controls :is(input,select),#root .admin-student-modal .profile-account :is(input,select) {box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #adc3b8;border-radius:8px;background:white;color:#16372d}
+#root .profile-seat-controls button,#root .admin-student-modal .profile-account button {min-height:44px;padding:8px 14px;border:0;border-radius:9px;background:#155d4e;color:white;font-weight:650}
+#root .profile-seat-controls button:disabled {background:#e0e9e4;color:#52665b}
+#root .admin-student-modal :focus-visible {outline:3px solid #276faa;outline-offset:2px}
+@media(max-width:600px){
+ #root .admin-student-modal {width:100%;max-height:94dvh}
+ #root .admin-student-detail-content {padding:10px;gap:10px}
+ #root .admin-document-detail-grid {grid-template-columns:minmax(0,1fr)}
+ #root .admin-student-modal-header {position:sticky;top:0;z-index:2;background:white}
+}
+#root .profile-receipts {list-style:none;padding:0;margin:12px 0}
+#root .profile-receipts li {display:grid;gap:10px;padding:14px;margin:8px 0;border:1px solid #d3e1da;border-radius:12px;background:#f7faf8}
+#root .profile-receipts small {display:block;margin-top:4px}
+#root .receipt-buttons,#root .fee-filters {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#root .receipt-buttons button {flex:none;margin:0;padding:8px 13px;border-radius:8px;min-height:42px}
+#root .receipt-buttons button:nth-child(2) {border:1px solid #bca7a7;background:white;color:#873932}
+#root .fee-filters button[aria-pressed=false] {color:#1a4e42;background:#eef4ef}
+#root .due-share {display:inline-block;color:#155b46;font-weight:650;padding:8px 0}
+
+
+/* Library receipt actions v3 */
+@media screen {
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #root .ms-receipt .ms-actions {
+    margin-top: 18px;
+  }
+
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+    width: auto;
+    min-height: 44px;
+    padding: 9px 17px;
+    margin: 0;
+    border: 1px solid #b8c9c1;
+    border-radius: 10px;
+    background: #fff;
+    color: #27493e;
+    font: 650 0.9375rem/1.25 system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button:first-child {
+    background: #145f50;
+    border-color: #145f50;
+    color: #fff;
+    box-shadow: 0 2px 4px #173d331c;
+  }
+
+  #root .profile-receipts .receipt-buttons > button:nth-child(2) {
+    background: #fff8f6;
+    border-color: #dbb8af;
+    color: #873a2d;
+  }
+
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button:hover:not(:disabled) {
+    filter: brightness(.94);
+  }
+
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button:focus-visible {
+    outline: 3px solid #396dab;
+    outline-offset: 3px;
+  }
+
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button:disabled {
+    opacity: .55;
+    cursor: default;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  #root :is(.profile-receipts .receipt-buttons, .ms-receipt .ms-actions) > button {
+    flex: 1 1 8rem;
+  }
+}

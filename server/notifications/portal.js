@@ -43,7 +43,8 @@ router.post("/enable",async(req,res,next)=>{
       owner:req.user.id,role:req.user.role,keys:{auth:sub.keys.auth,p256dh:sub.keys.p256dh}
     }},{upsert:true,new:true});
     // Existing admin devices reuse their worker. Remove the former seat-only registration.
-    if(req.user.role==="admin") await Device.deleteOne({endpoint:sub.endpoint,student:req.user.id});
+    if(req.user.role==="admin") await Device.deleteOne({endpoint:sub.endpoint});
+    if(req.user.role==="student") await Device.deleteOne({endpoint:sub.endpoint,student:{$ne:req.user.id}});
     if(req.user.role==="student") await Device.updateOne({endpoint:sub.endpoint},{$set:{student:req.user.id,keys:phone.keys}},{upsert:true});
     await send(phone,await keys(),{text:"Your phone alerts are enabled.",tag:"portal-test",url:req.user.role==="admin"?"/admin/dashboard":"/dashboard/updates"});
 await Phones.updateOne({_id:phone._id,owner:req.user.id},{$set:{deliveryReady:true}});

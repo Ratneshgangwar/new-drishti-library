@@ -8,7 +8,8 @@ const admin = require("../middleware/adminMiddleware");
 const Student = require("../models/Student");
 const Seat = require("../models/Seat");
 const SeatRequest = require("../models/SeatRequest");
-const { Receipt, Leave, Issue } = require("../memberServices/models");
+const { coverage } = require("../memberServices/ledger");
+const { Leave, Issue } = require("../memberServices/models");
 const { Notice, Change, Device } = require("./models");
 const { renewal, keys, validSubscription, deliver } = require("./reminders");
 const { dateAt, monthDays } = require("../attendance/calendar");
@@ -85,9 +86,7 @@ router.get(
     const recent = (q) => q.sort({ updatedAt: -1 }).limit(5).lean();
     const [receipts, seat, leave, issues, changes, notices] = await Promise.all(
       [
-        Receipt.find({ ...filter, voidedAt: null, through: { $gte: today() } })
-          .select("from through")
-          .lean(),
+        coverage({ ...filter, through: { $gte: today() } }),
         recent(
           SeatRequest.find(feedFilter)
             .populate("seat", "seatNumber")

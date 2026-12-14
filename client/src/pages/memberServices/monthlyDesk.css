@@ -1,0 +1,27 @@
+#root .admin-student-modal .profile-fee-panel:has(.monthly-desk){padding:0;border:1px solid #b9cec4;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #1a423110}
+#root .monthly-desk {background:#fff;color:#193c33;font-family:inherit}
+#root .monthly-desk .desk-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:clamp(18px,3vw,28px);background:linear-gradient(110deg,#133e35,#215e50);color:#fff}
+#root .monthly-desk .desk-head h3 {margin:0;color:#fff;font-size:clamp(21px,2.6vw,29px);line-height:1.15}
+#root .monthly-desk .desk-head p {margin:7px 0 0;color:#e0eee7;font-size:.94rem}
+#root .monthly-desk .desk-status {border-radius:20px;background:#def0e3;color:#174632;font-size:.82rem;font-weight:700;padding:5px 12px}
+#root .monthly-desk .desk-status:is([data-status=Setup],[data-status=Due]) {background:#fff0c7;color:#6c4804}
+#root .monthly-desk .desk-status[data-status=Unpaid] {background:#ffe0d9;color:#82352a}
+#root .monthly-desk .desk-body {display:grid;gap:16px;padding:clamp(16px,3vw,26px)}
+#root .monthly-desk .desk-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:14px;margin:0;padding:0;border:0;min-width:0}
+#root .monthly-desk .desk-fields label {display:grid;gap:7px;font-size:.91rem;font-weight:650;color:#284a40}
+#root .monthly-desk .desk-fields :is(input,select,button) {box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:9px 12px;border-radius:9px;border:1px solid #a7bdb1;background:#fafcf9;color:#1d3d32;font:inherit}
+#root .monthly-desk .desk-fields button {width:auto;background:#156252;color:white;border-color:#156252;font-weight:700;cursor:pointer}
+#root .monthly-desk .desk-fields button:hover {background:#0d493c}
+#root .monthly-desk .desk-fields :focus-visible {outline:3px solid #407ec0;outline-offset:2px}
+#root .monthly-desk .desk-period {display:flex;align-items:center;flex-wrap:wrap;gap:16px 42px;padding:16px 18px;background:#eff6ef;border-radius:12px;margin-bottom:14px}
+#root .monthly-desk .desk-period :is(small,strong,b) {display:block}
+#root .monthly-desk .desk-period small {margin-bottom:4px;color:#466456}
+#root .monthly-desk .desk-period strong {font-size:1.8rem;line-height:1.2}
+#root .monthly-desk .desk-payment {grid-template-columns:minmax(110px,200px) auto;justify-content:start}
+#root .monthly-desk .desk-body details,#root .monthly-desk .desk-empty {padding:12px 0 0;margin:0;border:0;border-top:1px solid #d8e4dd}
+#root .monthly-desk summary {cursor:pointer;font-weight:650}
+#root .monthly-desk details[open]>summary {margin-bottom:14px}
+#root .monthly-desk .desk-empty {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#root .monthly-desk .desk-empty span {color:#50685b;font-size:.9rem}
+@media(max-width:700px){#root .monthly-desk .desk-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#root .monthly-desk .desk-fields button{grid-column:1/-1}}
+@media(max-width:420px){#root .monthly-desk .desk-fields{grid-template-columns:minmax(0,1fr)}}

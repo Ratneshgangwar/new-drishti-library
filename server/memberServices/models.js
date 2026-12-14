@@ -61,7 +61,10 @@ const issue = new Schema(
 );
 leave.add({hiddenFeedStatus:String});
 issue.add({hiddenFeedStatus:String});
+const charge = new Schema({ student: owner, from: String, through: String, amountPaise: Number }, { timestamps: true });
+charge.index({student:1, from:1, through:1}, {unique:true});
 module.exports = {
+  FeeCharge: mongoose.model("FeeCharge", charge),
   Receipt: mongoose.model("FeeReceipt", receipt),
   Queue: mongoose.model("SeatWaitingEntry", queue),
   Leave: mongoose.model("StudyLeave", leave),

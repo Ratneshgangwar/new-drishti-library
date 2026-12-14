@@ -1,3 +1,4 @@
+import ProfileAccounts from "../memberServices/ProfileAccounts";
 
 import { stopPhoneAlerts } from "../../notifications/phone";
 import { LanguageSwitch } from "../../language/LanguageBar";
@@ -43,6 +44,8 @@ function DailySeatForm({ student, afterSave }) {
   const [shift, setShift] = useState(student.preferredShift || "");
   const [seatId, setSeatId] = useState("");
   const [choices, setChoices] = useState([]);
+  const [query,setQuery] = useState("");
+  const seats = choices.filter(s=>s.seatNumber.toUpperCase().includes(query.trim().toUpperCase()));
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -116,7 +119,7 @@ function DailySeatForm({ student, afterSave }) {
     }
   }
   return (
-    <div className="admin-seat-detail-card">
+    <div className="profile-seat-controls">
       <div>
         <label>
           Daily study timing
@@ -126,6 +129,7 @@ function DailySeatForm({ student, afterSave }) {
             onChange={(event) => {
               setSeatId("");
               setChoices([]);
+              setQuery("");
               setShift(event.target.value);
             }}
           >
@@ -144,6 +148,7 @@ function DailySeatForm({ student, afterSave }) {
         </button>
       </div>
       <div>
+        <label>Find seat number<input type="search" value={query} placeholder="e.g. A025" disabled={!shift || busy} onChange={e=>{setQuery(e.target.value);setSeatId("");}}/></label>
         <label>
           Available seat
           <select
@@ -152,9 +157,9 @@ function DailySeatForm({ student, afterSave }) {
             onChange={(event) => setSeatId(event.target.value)}
           >
             <option value="">
-              {loading ? "Loading seats…" : "Choose a seat"}
+              {loading ? "Loading seats…" : seats.length ? "Choose a seat" : "No matching seats"}
             </option>
-            {choices.map((seat) => (
+            {seats.map((seat) => (
               <option key={seat._id} value={seat._id}>
                 {seat.seatNumber} · {seat.seatType}
               </option>
@@ -2647,7 +2652,7 @@ export default function AdminDashboard() {
           }}
         >
           <div
-            className="admin-student-modal"
+            className="admin-student-modal" role="dialog" aria-modal="true" aria-label="Student details"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="admin-student-modal-header">
@@ -2733,6 +2738,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
+                    <div className="profile-fee-panel"><ProfileAccounts key={student._id} student={student} reload={() => handleViewStudent(student._id)} /></div>
                     {/* =====================================
                         PERSONAL INFORMATION
                     ====================================== */}
@@ -2774,6 +2780,10 @@ export default function AdminDashboard() {
                         </div>
 
                         <div>
+                          <label>Joining date</label><strong>{student.joiningDate || "Not recorded"}</strong>
+                        </div><div>
+                          <label>Parent / guardian contact</label><strong>{student.parentMobile || "Not recorded"}</strong>
+                        </div><div>
                           <label>Father's Name</label>
 
                           <strong>{student?.fatherName || "—"}</strong>
@@ -3046,6 +3056,7 @@ export default function AdminDashboard() {
                           )}
                         </div>
                       </div>
+                      <ProfileAccounts documentsOnly student={student} reload={() => handleViewStudent(student._id)} />
                     </section>
 
                     {/* =====================================

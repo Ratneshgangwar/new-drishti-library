@@ -2,7 +2,7 @@ self.addEventListener("push", (event) => {
   const tag = event.data?.json()?.tag || "library-renewal";
   event.waitUntil(
     self.registration.showNotification("New Drishti Library", {
-      body: "Your membership renewal is due soon. Open Fees to see the date.",
+      body: event.data?.json()?.text || "Your library fees are due. Open Fees for details.",
       icon: "/LibraryLogo.png",
       tag,
     }),

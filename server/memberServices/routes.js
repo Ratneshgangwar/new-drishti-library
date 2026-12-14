@@ -6,7 +6,9 @@ const Student = require("../models/Student");
 const Seat = require("../models/Seat");
 const { Mark, Period } = require("../attendance/store");
 const { dateAt, monthDays, bounds } = require("../attendance/calendar");
-const { Receipt, Queue, Leave, Issue } = require("./models");
+const {monthlyCycle} = require("./monthlyCycle");
+const { coverage, summarize } = require("./ledger");
+const { FeeCharge, Receipt, Queue, Leave, Issue } = require("./models");
 const { allocate } = require("../controllers/seatController");
 const { shifts, available, problem } = Seat.studyShifts;
 const router = express.Router();
@@ -53,7 +55,7 @@ function studentFilter(id) {
 }
 async function student(req, session) {
   const s = await Student.findOne(studentFilter(req.user.id))
-    .select("studentId fullName seat preferredShift")
+    .select("studentId fullName seat preferredShift joiningDate")
     .session(session || null);
   if (!s) throw problem(403, "An eligible student account is required.");
   return s;
@@ -79,9 +81,7 @@ router.get(
   endpoint(async (req) => {
     const s = await student(req);
     return {
-      periods: await Receipt.find({ student: s.id, voidedAt: null })
-        .select("from through -_id")
-        .lean(),
+      periods: await coverage({student:s._id}),
       today: dateAt(Date.now()),
     };
   }),
@@ -99,7 +99,9 @@ router.get(
       s.seat && Seat.findById(s.seat).select("seatNumber").lean(),
     ]);
     const own = queue.find((q) => String(q.student._id) === s.id);
+    const periods = summarize(receipts, await FeeCharge.find({student:s._id}).lean());
     return {
+      feeCycle:monthlyCycle(s.joiningDate,periods,dateAt(Date.now())), periods,
       receipts,
       leaves,
       issues,
@@ -122,7 +124,7 @@ router.get(
     const [students, receipts, leaves, issues, queue, choices] =
       await Promise.all([
         Student.find({ role: "student" })
-          .select("studentId fullName accountStatus")
+          .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
           .sort({ studentId: 1 })
           .lean(),
         Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
@@ -137,7 +139,17 @@ router.get(
         lineup(),
         seatChoices(),
       ]);
+    const periods = summarize(receipts, await FeeCharge.find().lean());
+    const byStudent = new Map();
+    for (const period of periods) {
+      const id = String(period.student);
+      if (!byStudent.has(id)) byStudent.set(id,[]);
+      byStudent.get(id).push(period);
+    }
+    for (const s of students)
+      s.feeCycle = monthlyCycle(s.joiningDate,byStudent.get(String(s._id)) || [],dateAt(Date.now()));
     return {
+      periods,
       students,
       receipts,
       leaves,
@@ -149,6 +161,18 @@ router.get(
     };
   }),
 );
+router.put("/admin/students/:id/fee-settings", adminOnly, endpoint(async req => {
+  const joiningDate = day(req.body.joiningDate);
+  if (joiningDate > dateAt(Date.now())) throw problem(400,"Choose a joining date up to today.");
+  const rate=String(req.body.amount);
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(rate) || Number(rate)<=0)
+    throw problem(400,"Enter the full monthly fee in rupees.");
+  const result = await Student.updateOne({_id:req.params.id,role:"student",
+    joiningDate:req.body.previousDate || null,monthlyFeePaise:req.body.previousRate ?? null},
+    {$set:{joiningDate, monthlyFeePaise:Math.round(Number(rate)*100)}});
+  if (!result.matchedCount) throw problem(409,"Fee settings changed. Reopen this profile.");
+  return {success:true};
+}));
 router.post(
   "/fees",
   adminOnly,
@@ -170,7 +194,7 @@ router.post(
         { _id: id, role: "student" },
         { $inc: { __v: 1 } },
         { session },
-      ).select("fullName studentId");
+      ).select("fullName studentId joiningDate monthlyFeePaise");
       if (!s) throw problem(404, "Student not found.");
       const prior = await Receipt.findOne({ requestId }).session(session);
       if (prior) {
@@ -188,15 +212,13 @@ router.post(
           );
         return prior;
       }
-      if (
-        await Receipt.exists({
-          voidedAt: null,
-          student: id,
-          from: { $lte: through },
-          through: { $gte: from },
-        }).session(session)
-      )
-        throw problem(409, "A receipt already covers part of this period.");
+      const receipts = await Receipt.find({student:id,voidedAt:null}).session(session).lean();
+      const charges = await FeeCharge.find({student:id}).session(session).lean();
+      const cycle = monthlyCycle(s.joiningDate,summarize(receipts,charges),dateAt(Date.now()));
+      if (!["Paid","Due","Unpaid"].includes(cycle.status) || cycle.from !== from || cycle.through !== through)
+        throw problem(409,"This month is already paid or the due period changed. Refresh the profile.");
+      if ((cycle.remaining || s.monthlyFeePaise) !== amountPaise)
+        throw problem(400,"Check the monthly amount in fee settings and refresh the profile.");
       const [saved] = await Receipt.create(
         [
           {

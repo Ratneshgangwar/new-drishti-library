@@ -1,3 +1,4 @@
+import FeeSummary from "../memberServices/FeeSummary";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useRef, useState } from "react";
@@ -249,7 +250,7 @@ export default function Profile() {
       const updatedStudent = response.data.student || response.data.profile;
 
       if (updatedStudent) {
-        setProfile(updatedStudent);
+        setProfile(previous => ({...previous, ...updatedStudent}));
 
         /*
          * IMPORTANT:
@@ -635,6 +636,9 @@ export default function Profile() {
 
             <ProfileField label="Email Address" value={profile?.email} />
 
+            <FeeSummary cycle={profile?.feeCycle} periods={profile?.feePeriods} />
+            <ProfileField label="Joining date" value={profile?.joiningDate} />
+            <ProfileField label="Parent / guardian contact" value={profile?.parentMobile} />
             <ProfileField label="Father's Name" value={profile?.fatherName} />
 
             <ProfileField label="Mother's Name" value={profile?.motherName} />

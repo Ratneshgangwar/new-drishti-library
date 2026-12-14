@@ -1,6 +1,7 @@
 const webpush = require("web-push");
 const { Device, Settings } = require("./models");
-const { Receipt } = require("../memberServices/models");
+const { monthlyCycle, reminder } = require("../memberServices/monthlyCycle");
+const { ledger } = require("../memberServices/ledger");
 const { dateAt } = require("../attendance/calendar");
 
 function renewal(periods, today) {
@@ -62,20 +63,17 @@ async function deliver() {
   const today = dateAt(Date.now()),
     vapid = await keys();
   const devices = await Device.find()
-    .populate("student", "accountStatus role")
+    .populate("student", "accountStatus role joiningDate fullName monthlyFeePaise")
     .lean();
   const eligible = devices.filter(
     (d) =>
       d.student?.role === "student" &&
       !["inactive", "blocked"].includes(d.student.accountStatus),
   );
-  const receipts = await Receipt.find({
-    voidedAt: null,
+  const receipts = await ledger({
     student: { $in: eligible.map((d) => d.student._id) },
-    through: { $gte: today },
-  })
-    .select("student from through")
-    .lean();
+
+  });
   const periods = new Map();
   for (const r of receipts) {
     const id = String(r.student);
@@ -85,12 +83,13 @@ async function deliver() {
   let sent = 0,
     failed = 0;
   async function send(device) {
-    const due = renewal(periods.get(String(device.student._id)) || [], today);
-    if (!due || device.sentFor === due.end) return;
+    const due = monthlyCycle(device.student.joiningDate,periods.get(String(device.student._id)) || [],today);
+    const message = reminder(due,device.student);
+    if (!message || device.sentFor === message.tag) return;
     const claim = {
       _id: device._id,
       student: device.student._id,
-      sentFor: { $ne: due.end },
+      sentFor: { $ne: message.tag },
       $or: [{ lease: null }, { lease: { $lt: new Date() } }],
     };
     const lease = new Date(Date.now() + 120000);
@@ -100,7 +99,7 @@ async function deliver() {
     try {
       await webpush.sendNotification(
         { endpoint: device.endpoint, keys: device.keys },
-        JSON.stringify({ tag: "membership-" + due.end }),
+        JSON.stringify(message),
         {
           TTL: 3600,
           timeout: 10000,
@@ -113,7 +112,7 @@ async function deliver() {
         },
       );
       await Device.updateOne(owned, {
-        $set: { sentFor: due.end },
+        $set: { sentFor: message.tag },
         $unset: { lease: 1 },
       });
       sent++;
