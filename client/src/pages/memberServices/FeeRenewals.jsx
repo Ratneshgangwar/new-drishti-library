@@ -1,26 +1,43 @@
 import {useState} from "react";
 
 export function DueSlip({student}) {
+  const [deadline, setDeadline] = useState("");
   const cycle = student.feeCycle;
-  if (!["Due","Unpaid"].includes(cycle?.status)) return null;
+  if (!["Due", "Unpaid"].includes(cycle?.status)) return null;
+
   const amount = cycle.remaining || student.monthlyFeePaise;
-  if (!amount) return <small>Set the monthly fee in the profile to share a due slip.</small>;
-  const dates = new Intl.DateTimeFormat("en-IN", {
+  if (!amount) return <small>पहले विद्यार्थी की मासिक फीस दर्ज करें।</small>;
+  if (!/^\d{10}$/.test(student.mobile)) return <small>विद्यार्थी का मोबाइल नंबर जाँचें।</small>;
+
+  const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  const earliest = cycle.from > today ? cycle.from : today;
+  const last = deadline || (cycle.from >= today ? cycle.from : "");
+  const format = day => new Intl.DateTimeFormat("hi-IN", {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
-  });
-  const period = dates.formatRange(new Date(cycle.from), new Date(cycle.through));
-  const fee = "\u20b9" + (amount / 100).toLocaleString("en-IN");
-  const firstName = student.fullName.trim().split(/\s+/)[0];
-  const text = [
-    "*New Drishti Library | Fee Reminder*",
-    "Dear " + firstName + ",",
-    "Your library fee of *" + fee + "* for *" + period + "* is due. Please pay at the library reception by cash or UPI.",
-    "If you do not receive your receipt after payment, please contact the library reception.",
-    "Best wishes for your studies,\n*New Drishti Library*"
-  ].join("\n\n");
-  const phone = /^\d{10}$/.test(student.mobile) ? "91"+student.mobile : "";
-  if (!phone) return <small>Check the student’s registered mobile number before sharing.</small>;
-  return <div><a className="due-share" href={"https://wa.me/"+phone+"?text="+encodeURIComponent(text)} target="_blank" rel="noreferrer">Open student chat on WhatsApp</a><small>Send from the library account: +91 6394468584.</small></div>;
+  }).format(new Date(day + "T00:00:00Z"));
+
+  const fee = "₹" + (amount / 100).toLocaleString("en-IN");
+  const text = last && last >= earliest ? [
+    "प्रिय छात्र " + student.fullName.trim() + ",",
+    "आपको सूचित किया जाता है कि New Drishti Library की आपकी मासिक फीस (" + fee + ") " + format(cycle.from) + " से बकाया है।",
+    "असुविधा से बचने और अपनी सीट सुनिश्चित रखने के लिए कृपया " + format(last) + " तक अपनी बकाया राशि जमा करा दें।",
+    "भुगतान के बाद रसीद अवश्य प्राप्त करें या स्क्रीनशॉट भेजें।",
+    "सादर,\nप्रबंधन टीम, New Drishti Library\n6394468584"
+  ].join("\n\n") : "";
+
+  return <div>
+    <label>भुगतान की अंतिम तारीख
+      <input type="date" min={earliest} value={last}
+        onChange={e => setDeadline(e.target.value)} />
+    </label>
+    {text ? (
+      <a className="due-share"
+        href={"https://wa.me/91" + student.mobile + "?text=" + encodeURIComponent(text)}
+        target="_blank" rel="noreferrer">WhatsApp पर रिमाइंडर भेजें</a>
+    ) : (
+      <small>कृपया {format(earliest)} या उसके बाद की अंतिम तारीख चुनें।</small>
+    )}
+  </div>;
 }
 
 export default function FeeRenewals({students,onViewStudent}) {
