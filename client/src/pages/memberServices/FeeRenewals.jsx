@@ -65,6 +65,7 @@ export default function FeeRenewals({students,onViewStudent}) {
     <ul className="ms-scroll">{rows.map(s=><li key={s._id}><div><strong>{s.fullName}</strong>
       <small>{s.studentId} · {s.feeCycle?.status}</small>
       {s.feeCycle?.from && <small>Due date · {s.feeCycle.from}</small>}
+      {s.feeCycle?.monthsDue > 0 && <small>{s.feeCycle.monthsDue} pending period(s) · ₹{(s.feeCycle.totalDue/100).toLocaleString("en-IN")} outstanding</small>}
       <DueSlip student={s}/></div>
       <button onClick={()=>onViewStudent(s._id)}>Open profile</button></li>)}</ul>
     {!rows.length && <p role="status">{term ? "No matching students in this filter." : "No students in this filter."}</p>}

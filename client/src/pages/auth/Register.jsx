@@ -117,18 +117,22 @@ export default function Register() {
     }
   };
 
+  const phoneDigits = value => value.trim().replace(/[ ()-]/g, "").replace(/^(?:\+91|91)(?=\d{10}$)/, "");
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     setError("");
 
+    const mobile = phoneDigits(form.mobile);
+    const parentMobile = phoneDigits(form.parentMobile);
     const problems = {};
-    for (const [name, label] of Object.entries({ fullName:"full name", mobile:"mobile number", email:"email address", password:"password", confirmPassword:"password confirmation", fatherName:"father’s name", preferredShift:"study timing", address:"address" })) {
+    for (const [name, label] of Object.entries({ fullName:"full name", mobile:"mobile number", email:"email address", password:"password", confirmPassword:"password confirmation", motherName:"mother’s name", course:"course", fatherName:"father’s name", preferredShift:"study timing", address:"address" })) {
       if (!form[name].trim()) problems[name] = "Please enter your " + label + ".";
     }
-    if (!/^\d{10}$/.test(form.parentMobile)) problems.parentMobile = "Enter a 10-digit parent or guardian contact number.";
+    if (!/^\d{10}$/.test(parentMobile)) problems.parentMobile = "Enter a 10-digit parent or guardian contact number.";
+    if (mobile && mobile === parentMobile) problems.parentMobile = "Use a different phone number for your parent or guardian.";
     if (!form.joiningDate || !event.currentTarget.elements.joiningDate.validity.valid) problems.joiningDate = "Choose a joining date up to today.";
-    if (form.mobile && !/^[0-9]{10}$/.test(form.mobile)) problems.mobile = "Enter a 10-digit mobile number.";
+    if (form.mobile && !/^[0-9]{10}$/.test(mobile)) problems.mobile = "Enter a 10-digit mobile number.";
     if (form.email && event.currentTarget.elements.email.validity.typeMismatch) problems.email = "Enter a valid email address.";
     if (form.password && form.password.length < 6) problems.password = "Use at least 6 characters.";
     if (form.confirmPassword && form.password !== form.confirmPassword) problems.confirmPassword = "Both passwords must match.";
@@ -147,12 +151,12 @@ export default function Register() {
       const formData = new FormData();
 
       formData.append("fullName", form.fullName.trim());
-      formData.append("mobile", form.mobile.trim());
+      formData.append("mobile", mobile);
       formData.append("email", form.email.trim());
       formData.append("password", form.password);
 
       formData.append("joiningDate", form.joiningDate);
-      formData.append("parentMobile", form.parentMobile);
+      formData.append("parentMobile", parentMobile);
       formData.append("fatherName", form.fatherName.trim());
 
       formData.append("motherName", form.motherName.trim());
@@ -353,7 +357,7 @@ export default function Register() {
                     placeholder="10-digit mobile number"
                     value={form.mobile}
                     onChange={handleChange}
-                    maxLength={10}
+                    maxLength={20}
                     inputMode="numeric"
                     autoComplete="tel"
                   />
@@ -411,7 +415,7 @@ export default function Register() {
                 <div className="form-group">
                   <label htmlFor="parentMobile">Parent / guardian contact number *</label>
                   {hint("parentMobile")}
-                  <input required type="tel" id="parentMobile" name="parentMobile" inputMode="numeric" maxLength={10} value={form.parentMobile} onChange={handleChange}/>
+                  <input required type="tel" id="parentMobile" name="parentMobile" inputMode="numeric" maxLength={20} value={form.parentMobile} onChange={handleChange}/>
                 </div>
                 {/* FATHER NAME */}
 
@@ -433,11 +437,12 @@ export default function Register() {
                 {/* MOTHER NAME */}
 
                 <div className="form-group">
-                  <label>Mother's Name</label>
+                  <label htmlFor="motherName">Mother's Name *</label>
+                  {hint("motherName")}
 
                   <input
                     type="text"
-                    name="motherName"
+                    id="motherName" name="motherName" required aria-invalid={Boolean(errors.motherName)} aria-describedby={errors.motherName ? "error-motherName" : undefined}
                     placeholder="Enter mother's name"
                     value={form.motherName}
                     onChange={handleChange}
@@ -469,11 +474,12 @@ export default function Register() {
                 {/* COURSE */}
 
                 <div className="form-group">
-                  <label>Course</label>
+                  <label htmlFor="course">Course *</label>
+                  {hint("course")}
 
                   <input
                     type="text"
-                    name="course"
+                    id="course" name="course" required aria-invalid={Boolean(errors.course)} aria-describedby={errors.course ? "error-course" : undefined}
                     placeholder="e.g. B.Tech CSE"
                     value={form.course}
                     onChange={handleChange}

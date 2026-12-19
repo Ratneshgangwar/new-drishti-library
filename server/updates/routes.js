@@ -168,6 +168,7 @@ router.post(
         (!movingSeat && target === s.preferredShift)
       )
         throw problem(400, "Choose a different shift for your assigned seat.");
+      await require("../memberServices/payments").requireSeatPayment(s._id, session);
       const seat = await Seat.findById(s.seat).session(session);
       if (!seat) throw problem(409, "Seat allocation has changed.");
       let destination;

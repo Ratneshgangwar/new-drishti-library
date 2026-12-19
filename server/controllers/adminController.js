@@ -267,7 +267,9 @@ async function getStudentById(req, res) {
     view.aadhaarDocument.backUrl = student.aadhaarBackKey ? await getR2SignedUrl(student.aadhaarBackKey) : "";
     view.aadhaarDocument.url = aadhaarUrl;
     view.feePeriods = await require("../memberServices/ledger").ledger({student:student._id});
-    view.feeCycle = require("../memberServices/monthlyCycle").monthlyCycle(student.joiningDate,view.feePeriods,require("../attendance/calendar").dateAt(Date.now()));
+    const fees = require("../memberServices/billing").feeAccount(student, view.feePeriods, require("../attendance/calendar").dateAt(Date.now()));
+    view.feeCycle = fees.cycle;
+    view.feePeriods = fees.periods;
     view.feeReceipts = await require("../memberServices/models").Receipt.find({student:student._id,voidedAt:null}).sort({createdAt:-1}).lean();
     view.seat = student.seat || null;
 

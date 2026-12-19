@@ -1,3 +1,4 @@
+import OnlineFeePayment from "./OnlineFeePayment";
 import FeeRenewals from "./FeeRenewals";
 import {ReceiptList,ReceiptView} from "./FeeReceipts";
 import MonthlyFeesExport from "./MonthlyFeesExport";
@@ -376,6 +377,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
               ) : (
                 <>
                   <FeeSummary cycle={data.feeCycle} periods={data.periods}/>
+                  {data.onlinePayment && <OnlineFeePayment key={[data.feeCycle.from,data.feeCycle.maxPayment].join("-")} cycle={data.feeCycle} onReceipt={setReceipt} reload={load}/>}
                   <p>
                     Pay at the counter by cash or UPI. Your receipt appears
                     after staff confirm the payment.

@@ -5,8 +5,11 @@ function boundary(joined, offset) {
   return new Date(Date.UTC(year, month - 1 + offset, Math.min(day, last))).toISOString().slice(0,10);
 }
 const shiftDay = (date,days) => new Date(Date.parse(date)+days*DAY).toISOString().slice(0,10);
-function monthlyCycle(joined, periods, today) {
-  if (!joined) return {status:"Joining date needed"};
+function* monthlyCycles(joined, periods, today) {
+  if (!joined) {
+    yield {status:"Joining date needed"};
+    return;
+  }
   const sorted = [...periods].sort((a,b)=>a.from.localeCompare(b.from));
   let i = 0;
   for (let month=0; ; month++) {
@@ -17,8 +20,10 @@ function monthlyCycle(joined, periods, today) {
       const p = sorted[i];
       if (p.through < from) { i++; continue; }
       if (p.from > through) break;
-      if (p.from > from || (p.due && (p.from !== from || p.through !== through)))
-        return {status:"Review existing coverage",from,through,next};
+      if (p.from > from || (p.due && (p.from !== from || p.through !== through))) {
+        yield {status:"Review existing coverage",from,through,next};
+        return;
+      }
       if (p.due) break;
       from = shiftDay(p.through,1);
       if (p.through <= through) i++;
@@ -26,8 +31,11 @@ function monthlyCycle(joined, periods, today) {
     if (from > through) continue;
     const days = (Date.parse(from)-Date.parse(today))/DAY;
     const status = days < 0 ? "Unpaid" : days <= 3 ? "Due" : "Paid";
-    return {status,from,through,next,days,remaining:sorted[i]?.from===from ? sorted[i].due || null : null};
+    yield {status,from,through,next,days,remaining:sorted[i]?.from===from ? sorted[i].due || null : null};
   }
+}
+function monthlyCycle(joined, periods, today) {
+  return monthlyCycles(joined, periods, today).next().value;
 }
 function reminder(cycle, student) {
   const d = cycle.days;
@@ -38,4 +46,4 @@ function reminder(cycle, student) {
   return {tag:"fees-"+cycle.from+"-"+stage, url:"/member-services",
     text:"Dear "+student.fullName+", your New Drishti Library fees"+(amount ? " (₹"+(amount/100).toLocaleString("en-IN")+")" : "")+" "+when+" for "+cycle.from+" to "+cycle.through+". Please pay at library reception."};
 }
-module.exports = {monthlyCycle,reminder};
+module.exports = {monthlyCycle,monthlyCycles,reminder};

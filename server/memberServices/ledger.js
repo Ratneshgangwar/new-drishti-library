@@ -9,21 +9,21 @@ function summarize(receipts, charges) {
   }
   for (const r of receipts) {
     if (r.voidedAt) continue;
-    const k = key(r);
-    const p = periods.get(k) || { student: r.student, from: r.from, through: r.through, billed: null, paid: 0 };
-    p.paid += r.amountPaise;
-    periods.set(k, p);
+    for (const part of r.allocations ?? [r]) {
+      const k = key({...part, student:r.student});
+      const p = periods.get(k) || {student:r.student, from:part.from, through:part.through, billed:null, paid:0};
+      p.paid += part.amountPaise;
+      periods.set(k,p);
+    }
   }
   return [...periods.values()].map(p => ({
     ...p, billed: p.billed ?? p.paid, due: Math.max(0, (p.billed ?? p.paid) - p.paid),
   })).sort((a,b) => b.from.localeCompare(a.from));
 }
 
-async function ledger(filter) {
-  const [payments, charges] = await Promise.all([
-    Receipt.find({ ...filter, voidedAt: null }).select("student from through amountPaise").lean(),
-    FeeCharge.find(filter).lean(),
-  ]);
+async function ledger(filter, session = null) {
+  const payments = await Receipt.find({...filter, voidedAt:null}).select("student from through amountPaise allocations").session(session).lean();
+  const charges = await FeeCharge.find(filter).session(session).lean();
   return summarize(payments, charges);
 }
 
