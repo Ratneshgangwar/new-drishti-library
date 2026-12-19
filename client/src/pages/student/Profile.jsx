@@ -1,4 +1,4 @@
-import FeeSummary from "../memberServices/FeeSummary";
+import MemberServices from "../memberServices/MemberServices";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useRef, useState } from "react";
@@ -405,6 +405,12 @@ export default function Profile() {
   // LOADING
   // =====================================================
 
+  useEffect(() => {
+    if (!loading && window.location.hash === "#my-fees") {
+      document.getElementById("my-fees")?.scrollIntoView({block:"start"});
+    }
+  }, [loading]);
+
   if (loading) {
     return (
       <div className="profile-page">
@@ -484,6 +490,8 @@ export default function Profile() {
             {profile?.accountStatus || "pending"}
           </div>
         </div>
+
+        <MemberServices section="Fees" />
 
         {/* SUCCESS */}
 
@@ -622,7 +630,6 @@ export default function Profile() {
 
             <ProfileField label="Email Address" value={profile?.email} />
 
-            <FeeSummary cycle={profile?.feeCycle} periods={profile?.feePeriods} />
             <ProfileField label="Joining date" value={profile?.joiningDate} />
             <ProfileField label="Parent / guardian contact" value={profile?.parentMobile} />
             <ProfileField label="Father's Name" value={profile?.fatherName} />

@@ -260,6 +260,7 @@ function IssuesTab({ data, admin, act, busy }) {
   );
 }
 export default function MemberServices({ admin = false, onViewStudent, section }) {
+  const profileFees = !admin && section === "Fees";
   const [params] = useSearchParams();
   const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
     [data, setData] = useState(null),
@@ -290,14 +291,14 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     const id = ++sequence.current;
     setRefreshing(true);
     try {
-      const response = await request("get", admin ? "/admin" : "/mine");
+      const response = await request("get", admin ? "/admin" : profileFees ? "/mine?section=fees" : "/mine");
       if (id === sequence.current) { setData(response.data); setError(""); }
     } catch (e) {
       if (id === sequence.current) setError(message(e));
     } finally {
       if (id === sequence.current) setRefreshing(false);
     }
-  }, [request, admin]);
+  }, [request, admin, profileFees]);
   useEffect(() => {
     load();
     return () => { sequence.current++; };
@@ -335,10 +336,10 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     }
   }
   return (
-    <section className="ms">
-      {!admin && <DashboardLink />}
+    <section className="ms" id={profileFees ? "my-fees" : undefined} aria-label={profileFees ? "My fees" : undefined}>
+      {!admin && !profileFees && <DashboardLink />}
       <header>
-        <h2>{section || "Fees & student services"}</h2>
+        <h2>{profileFees ? "My fees" : section || "Fees & student services"}</h2>
         <button
           disabled={busy || refreshing}
           onClick={() => {
@@ -350,7 +351,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
           {refreshing ? "Refreshing…" : "Refresh"}
         </button>
       </header>
-      {!admin && <LanguageSwitch />}
+      {!admin && !profileFees && <LanguageSwitch />}
       {!section && <nav aria-label="Student services">
         {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
           <button
@@ -384,12 +385,9 @@ export default function MemberServices({ admin = false, onViewStudent, section }
                 </>
               ) : (
                 <>
-                  <FeeSummary cycle={data.feeCycle} periods={data.periods}/>
+                  <FeeSummary cycle={data.feeCycle} periods={data.periods} monthlyFeePaise={data.monthlyFeePaise}/>
                   <StudentUpi data={data.upi} cycle={data.feeCycle} {...{act,busy}}/>
-                  <p>
-                    Pay at the counter by cash or UPI. Your receipt appears
-                    after staff confirm the payment.
-                  </p>
+                  {data.upi?.enabled === false && !data.upi.active && <p>Online payments are not enabled yet. You can pay at reception by cash or UPI.</p>}
                   <h3>My receipts</h3>
                   <ReceiptList rows={data.receipts} onOpen={setReceipt} />
                 </>

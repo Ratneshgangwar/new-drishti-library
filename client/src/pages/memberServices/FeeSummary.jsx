@@ -2,17 +2,28 @@ import "./profileAccounts.css";
 
 const rupees = paise => (paise / 100).toLocaleString("en-IN", {style:"currency",currency:"INR"});
 
-export default function FeeSummary({periods,cycle}) {
-  return <section className="profile-account"><h3>Fees &amp; paid periods</h3>
-    <p><strong>{cycle?.status==="Unpaid" ? "Unpaid since "+cycle.from : cycle?.status==="Due" ? "Fees due on "+cycle.from : cycle?.status==="Paid" ? "Next fee due on "+cycle.from : cycle?.status || "Loading fee details"}</strong></p>
-    {cycle?.monthsDue > 0 && <p><strong>Outstanding: {rupees(cycle.totalDue)}</strong> · {cycle.monthsDue} fee period(s)</p>}
-    {!periods?.length ? <p>No fee periods recorded.</p> : <>
-      <p>Received <strong>{rupees(periods.reduce((n,p)=>n+p.paid,0))}</strong></p>
+export default function FeeSummary({periods = [], cycle, monthlyFeePaise}) {
+  const needsSetup = !cycle || cycle.status === "Joining date needed" || (monthlyFeePaise === null && !cycle.maxPayment);
+  const needsReview = cycle?.status === "Review existing coverage";
+  const paid = periods.reduce((sum, period) => sum + period.paid, 0);
+  const showBalance = Number.isFinite(cycle?.totalDue) && ((!needsSetup && !needsReview) || cycle.totalDue > 0);
+  return <section className="profile-account fee-summary">
+    <h3>Fee balance</h3>
+    <dl>
+      {monthlyFeePaise > 0 && <div><dt>Monthly fee</dt><dd>{rupees(monthlyFeePaise)}</dd></div>}
+      {periods.length > 0 && <div><dt>Total paid</dt><dd>{rupees(paid)}</dd></div>}
+      {showBalance && <div><dt>Outstanding balance</dt><dd>{rupees(cycle.totalDue)}</dd></div>}
+      {cycle?.from && !needsSetup && !needsReview && <div><dt>{cycle.status === "Unpaid" ? "Unpaid since" : "Due date"}</dt><dd><time dateTime={cycle.from}>{cycle.from}</time></dd></div>}
+    </dl>
+    {needsSetup && <p>Reception needs to set your joining date and monthly fee.</p>}
+    {needsReview && <p>Reception is reviewing the dates on your fee records.</p>}
+    {cycle?.monthsDue > 0 && <p><span>Unpaid or partly paid periods</span> · {cycle.monthsDue}</p>}
+    {periods.length > 0 && <details><summary><span>Fee periods</span> ({periods.length})</summary>
       <ul className="fee-periods">{periods.map(p => <li key={p.from}>
         <strong>{p.from} to {p.through}</strong>
         <span>{p.due ? (p.paid ? "Partly paid" : "Unpaid") : "Fully paid"}</span>
-        <small>Received {rupees(p.paid)}{p.due > 0 ? " · Remaining balance "+rupees(p.due) : ""}</small>
+        <small>Received {rupees(p.paid)} · <span>Remaining balance</span> {rupees(p.due)}</small>
       </li>)}</ul>
-    </>}
+    </details>}
   </section>;
 }

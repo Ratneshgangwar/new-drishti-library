@@ -113,3 +113,12 @@ body:has(.admin-student-modal-overlay) .nd-welcome {display:none!important}
     flex: 1 1 8rem;
   }
 }
+
+#root #my-fees {width:100%;max-width:100%;box-sizing:border-box;margin:0 0 1rem;scroll-margin-top:5rem}
+#root #my-fees > header {margin-top:0}
+#root .fee-summary h3 {margin-top:0}
+#root .fee-summary dl {display:flex;gap:.8rem 2rem;flex-wrap:wrap;margin:0 0 .8rem}
+#root .fee-summary dt {font-size:.9rem;color:#39584c}
+#root .fee-summary dd {margin:.2rem 0 0;font-weight:700;color:#183e32;font-variant-numeric:tabular-nums}
+#root .dashboard-account-links {display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#root .dashboard-account-links .profile-view-button {width:auto;margin:0}

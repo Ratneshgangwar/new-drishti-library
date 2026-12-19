@@ -451,14 +451,17 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="profile-view-button"
-            onClick={() => navigate("/profile")}
-          >
-            View Profile
-            <span>→</span>
-          </button>
+          <div className="dashboard-account-links">
+            <Link className="profile-view-button" to="/profile#my-fees">My fees</Link>
+            <button
+              type="button"
+              className="profile-view-button"
+              onClick={() => navigate("/profile")}
+            >
+              View Profile
+              <span>→</span>
+            </button>
+          </div>
         </section>
 
         {/* =================================================

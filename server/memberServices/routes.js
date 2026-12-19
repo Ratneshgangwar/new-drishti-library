@@ -93,27 +93,30 @@ router.get(
   "/mine",
   endpoint(async (req) => {
     const s = await student(req);
-    const [receipts, leaves, issues, queue, choices, seat, upi] = await Promise.all([
+    const today = dateAt(Date.now());
+    const [receipts, charges, upi] = await Promise.all([
       Receipt.find({ student: s.id, voidedAt: null }).sort({ createdAt: -1 }).lean(),
+      FeeCharge.find({student:s._id}).lean(),
+      directUpi.studentPanel(s._id),
+    ]);
+    const account = feeAccount(s, summarize(receipts, charges), today);
+    const fees = {feeCycle:account.cycle, periods:account.periods, monthlyFeePaise:s.monthlyFeePaise ?? null, receipts, upi, today};
+    if (req.query.section === "fees") return fees;
+    const [leaves, issues, queue, choices, seat] = await Promise.all([
       Leave.find({ student: s.id }).sort({ day: -1 }).lean(),
       Issue.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
       lineup(),
       seatChoices(),
       s.seat && Seat.findById(s.seat).select("seatNumber").lean(),
-      directUpi.studentPanel(s._id),
     ]);
     const own = queue.find((q) => String(q.student._id) === s.id);
-    const periods = summarize(receipts, await FeeCharge.find({student:s._id}).lean());
-    const account = feeAccount(s, periods, dateAt(Date.now()));
     return {
-      feeCycle:account.cycle, periods:account.periods, upi,
-      receipts,
+      ...fees,
       leaves,
       issues,
       seat: seat?.seatNumber,
       shift: s.preferredShift,
       shifts,
-      today: dateAt(Date.now()),
       full: shifts.filter((shift) => !choices[shift].length),
       waiting: own && {
         shift: own.shift,
