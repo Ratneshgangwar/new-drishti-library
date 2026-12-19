@@ -82,7 +82,7 @@ async function studentPanel(id) {
 }
 async function adminPanel() {
   const [settings,pending] = await Promise.all([
-    Settings.findById("fees").select("vpa name").lean(),
+    Settings.findById("fees").select("vpa name imageId").lean(),
     Claim.find({status:"Pending"}).select(fields).sort({submittedAt:1}).limit(50).lean()
   ]);
   return {settings,pending};
@@ -169,6 +169,15 @@ function mount(router,adminOnly,endpoint) {
     });
     return {vpa:info.vpa,name:info.name};
   }));
+  router.get("/upi/settings/qr-image",adminOnly,async (req,res,next)=>{
+    try {
+      const settings = await Settings.findById("fees").select("imageId").lean();
+      const image = settings?.imageId && await QrImage.findById(settings.imageId);
+      res.set("Cache-Control","private, no-store");
+      if (!image) return res.sendStatus(404);
+      return res.type("png").send(image.png);
+    } catch (err) { next(err); }
+  });
   router.get("/upi/:id/qr-image",async (req,res,next)=>{
     try {
       const claim = await Claim.findOne({_id:req.params.id,student:req.user.id,status:"Draft"}).select("payee.imageId").lean();

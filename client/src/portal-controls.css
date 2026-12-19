@@ -1,0 +1,48 @@
+/* Shared controls for the public boards and the two dashboard workspaces. */
+@media screen {
+  #root :where(.nd-library-page,.profile-page,.att,.eh,.du,.feedback-card,.admin-student-modal,.register-page,.ms)
+    :is(a,button,input,select,textarea,summary):focus-visible {
+    outline:3px solid #287198;outline-offset:3px
+  }
+  #root :is(.community-form,.admin-aadhaar-management) input[type=file]::file-selector-button {
+    font:inherit;font-weight:650;margin-inline-end:10px;border:0;border-radius:7px;
+    padding:8px 12px;background:#e3eee7;color:#204b38;cursor:pointer
+  }
+  #root :is(.community-form,.admin-aadhaar-management,.qr-file-label) input[type=file] {
+    min-width:0;max-width:100%;box-sizing:border-box;text-overflow:ellipsis
+  }
+  #root .board-directory > a,#root .seat-overview > div > a {display:inline-flex;align-items:center;min-height:40px;color:#1d5944;text-underline-offset:3px}
+  #root .community-board .board-directory-link {align-self:stretch;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--rim);padding-block:.6rem;color:var(--ink)}
+  #root .feedback-card .review-rating span {display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:42px;box-sizing:border-box}
+  #root .eh-roster > article {padding:14px 16px;margin-top:12px;border:1px solid #d2e1d7;border-radius:12px;background:#fafcf9}
+  #root .eh-roster > article h4 {margin:0;font-size:1.08rem}
+  #root .eh-roster .eh-roster-list li {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  #root .eh-roster-list li button:last-child {background:#fff9f6;color:#813c2b;border:1px solid #d8bfb4}
+  #root .att td,#root .att th {font-variant-numeric:tabular-nums}
+  #root .att tbody tr:nth-child(even) {background:#f5f9f5}
+  #root .att-state {display:inline-block;padding:3px 9px;border-radius:12px;background:#edf1eb;color:#3f5143;font-weight:650}
+  #root .att-state[data-value=Present] {background:#e0f0e6;color:#21563a}
+  #root .att-state[data-value=Absent] {background:#f7e8e3;color:#783729}
+  #root .att-state[data-value=Leave] {background:#eeeaf6;color:#554573}
+  #root .dr-card-page > [role=alert],#root .du [role=alert]:not(:empty),#root .eh [role=alert]:not(:empty) {padding:10px 14px;border-inline-start:3px solid #ae573c;border-radius:5px;background:#faf0e9;color:#6a3225}
+  #root .admin-modal-loading {display:grid;justify-items:center;align-content:center;min-height:12rem;gap:.5rem}
+  #root .ms-receipt {box-sizing:border-box;border:1px solid #cbd9cd;border-top:4px solid #206247;background:#fff;border-radius:12px;padding:clamp(16px,3vw,28px);color:#203d30}
+  #root .ms-receipt h2 {margin:0;color:#174532}
+  #root .ms-receipt h3 {margin:.3rem 0 1rem;font-weight:600;color:#526f60}
+  #root .ms-receipt dl {margin:0}
+  #root .ms-receipt dl > div {display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:10px;padding:10px 0;border-bottom:1px solid #e2e9e2}
+  #root .ms-receipt dd {margin:0;text-align:end;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #root .ms-receipt dl > div:last-child {font-weight:700;color:#174532}
+  #root .ms-receipt .ms-actions {display:flex;gap:.6rem;flex-wrap:wrap}
+}
+@media screen and (max-width:600px) {
+  #root .eh-roster .eh-roster-list li {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #root .eh-roster .eh-roster-list li > div {grid-column:1/-1}
+  #root :is(.qr-settings,.fee-report,.fee-directory,.att-tools) :is(input,select) {font-size:16px}
+  #root :is(.an-row,.du-notice,.community-card,.review-tile) {overflow-wrap:anywhere}
+}
+#root .portal-session-note {
+  box-sizing:border-box;width:min(calc(100% - 2rem),30rem);margin:clamp(3rem,18vh,12rem) auto;
+  padding:1.5rem;border:1px solid #c9d9d0;border-radius:14px;background:#f6faf5;text-align:center;color:#254a38
+}
+#root .portal-session-note button {display:block;padding:.65rem 1.2rem;margin:.8rem auto 0;border:0;border-radius:8px;color:white;background:#185844;font:inherit;cursor:pointer}

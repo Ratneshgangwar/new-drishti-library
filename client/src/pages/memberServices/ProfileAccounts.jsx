@@ -37,13 +37,14 @@ export default function ProfileAccounts({student,reload}) {
         setRequestId(crypto.randomUUID());
       }
       window.dispatchEvent(new Event("library-fees-changed"));
-      await reload();
+      await reload(student._id);
     } catch (err) {
       setError(err.response?.data?.message || "Could not confirm the update. Check the profile before retrying.");
     } finally {setBusy(false);}
   }
   const setup = !student.joiningDate || !rate;
   const count = student.feeReceipts?.length || 0;
+  const received = periods.reduce((total, p) => total + p.paid, 0);
   const canCollect = !setup && amount > 0 && ["Paid","Due","Unpaid"].includes(cycle?.status);
   const date = value => new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
   const money = value => "₹"+value.toLocaleString("en-IN");
@@ -58,18 +59,21 @@ export default function ProfileAccounts({student,reload}) {
       <span className="desk-status" data-status={setup?"Setup":cycle?.status}>{setup ? "Setup needed" : cycle?.status}</span>
     </header>
     <div className="desk-body">
+      {(!setup || count > 0) && <dl className="desk-totals">
+        <div><dt>Total paid</dt><dd>{money(received/100)}</dd></div>
+        {Number.isFinite(cycle?.totalDue) && (!setup || cycle.totalDue > 0) && <div><dt>Outstanding balance</dt><dd>{money(cycle.totalDue/100)}</dd></div>}
+      </dl>}
       {setup ? settingsForm : <>
         {canCollect && <form key={cycle.from+"/"+amount} onSubmit={submit} onChange={()=>setRequestId(crypto.randomUUID())}>
-          <div className="desk-period"><div><small>Collectible balance</small><strong>{money(amount)}</strong></div>
+          <div className="desk-period"><div><small>{cycle.days>0 ? "Available for advance payment" : "Available to collect"}</small><strong>{money(amount)}</strong></div>
           <div><small>{cycle.days>0 ? "Upcoming fee period" : "Fee period"}</small><b>{date(cycle.from)} – {date(cycle.through)}</b></div></div>
 
           <fieldset disabled={busy} className="desk-fields desk-payment">
             <label>Amount received (₹)<input name="amount" type="number" min=".01" step=".01" max={amount} defaultValue={amount} required/></label>
-            <small>Applied to the oldest outstanding period first.</small>
             <label>Payment mode<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}><option>Cash</option><option>UPI</option></select></label>
             {mode === "UPI" && <label>Bank UTR (optional)<input name="upiReference" inputMode="numeric" pattern="[0-9]{12}" maxLength={12}/></label>}
             <button type="submit">{cycle.days>0 ? "Record advance payment" : "Record payment"}</button>
-          </fieldset></form>}
+          </fieldset><small className="desk-hint">Applied to the oldest outstanding period first.</small></form>}
         {cycle?.status==="Review existing coverage" && <p role="status">Review the overlapping receipt dates before recording a payment.</p>}
         <DueSlip student={student}/>
         <details><summary>Edit fee settings</summary>{settingsForm}</details>
@@ -79,7 +83,7 @@ export default function ProfileAccounts({student,reload}) {
       {count ? <details><summary>Receipts <span>({count})</span></summary>
         <ReceiptList rows={student.feeReceipts || []} onOpen={setReceipt} busy={busy} act={async (method,url,body)=>{
           setBusy(true); setError("");
-          try { await adminApi.request({method,url:"/member-services"+url,data:body,headers:auth()});window.dispatchEvent(new Event("library-fees-changed"));await reload(); }
+          try { await adminApi.request({method,url:"/member-services"+url,data:body,headers:auth()});window.dispatchEvent(new Event("library-fees-changed"));await reload(student._id); }
           catch(err){setError(err.response?.data?.message || "Could not cancel receipt.");} finally{setBusy(false);}
         }}/>
 

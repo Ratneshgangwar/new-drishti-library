@@ -19,7 +19,7 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (session.error) return <p role="alert">{session.error} <button onClick={session.retry}>Retry</button></p>;
+  if (session.error) return <p className="portal-session-note" role="alert">{session.error} <button onClick={session.retry}>Retry</button></p>;
 
   if (!isAuthenticated || !student) {
     return <Navigate to="/login" state={{ returnTo: location.pathname + location.search + location.hash }} replace />;

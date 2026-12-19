@@ -1,7 +1,6 @@
-import {StudentUpi,AdminUpi} from "./DirectUpi";
-import FeeRenewals from "./FeeRenewals";
+import {StudentUpi} from "./DirectUpi";
+import AdminFees from "./AdminFees";
 import {ReceiptList,ReceiptView} from "./FeeReceipts";
-import MonthlyFeesExport from "./MonthlyFeesExport";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { ExamHub } from "../exams/ExamHub";
@@ -260,6 +259,7 @@ function IssuesTab({ data, admin, act, busy }) {
   );
 }
 export default function MemberServices({ admin = false, onViewStudent, section }) {
+  const adminFees = admin && section === "Fees";
   const profileFees = !admin && section === "Fees";
   const [params] = useSearchParams();
   const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
@@ -291,17 +291,19 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     const id = ++sequence.current;
     setRefreshing(true);
     try {
-      const response = await request("get", admin ? "/admin" : profileFees ? "/mine?section=fees" : "/mine");
+      const resource = admin ? "/admin" : "/mine";
+      const response = await request("get", (adminFees || profileFees) ? resource+"?section=fees" : resource);
       if (id === sequence.current) { setData(response.data); setError(""); }
     } catch (e) {
       if (id === sequence.current) setError(message(e));
     } finally {
       if (id === sequence.current) setRefreshing(false);
     }
-  }, [request, admin, profileFees]);
+  }, [request, admin, adminFees, profileFees]);
   useEffect(() => {
-    load();
-    return () => { sequence.current++; };
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) load(); });
+    return () => { mounted = false; sequence.current += 1; };
   }, [load]);
   useEffect(() => {
     if (!admin || tab !== "Waiting list" || busy) return;
@@ -339,7 +341,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     <section className="ms" id={profileFees ? "my-fees" : undefined} aria-label={profileFees ? "My fees" : undefined}>
       {!admin && !profileFees && <DashboardLink />}
       <header>
-        <h2>{profileFees ? "My fees" : section || "Fees & student services"}</h2>
+        <h2>{profileFees ? "My fees" : adminFees ? "Fees & renewals" : section || "Fees & student services"}</h2>
         <button
           disabled={busy || refreshing}
           onClick={() => {
@@ -378,11 +380,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
           <>
             {tab === "Fees" &&
               (admin ? (
-                <>
-                  <AdminUpi data={data.upi} {...{act,busy,request}} reload={load}/>
-                  <MonthlyFeesExport today={data.today}/>
-                  <FeeRenewals students={data.students} onViewStudent={onViewStudent}/>
-                </>
+                <AdminFees data={data} {...{act,busy,request,onViewStudent}} reload={load}/>
               ) : (
                 <>
                   <FeeSummary cycle={data.feeCycle} periods={data.periods} monthlyFeePaise={data.monthlyFeePaise}/>

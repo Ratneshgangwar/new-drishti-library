@@ -147,7 +147,7 @@ function StudentAttendance({ token }) {
                         <td>{day}</td>
                         <td>{cells[i].shift}</td>
                         <td>
-                          {cells[i].status}
+                          <span className="att-state" data-value={cells[i].status}>{cells[i].status}</span>
                           {cells[i].at &&
                             (cells[i].manual
                               ? " · staff entry"

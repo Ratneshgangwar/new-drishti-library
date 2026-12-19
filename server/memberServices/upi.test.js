@@ -42,7 +42,11 @@ test("UPI reporting alerts the admin and creates a receipt only on verified appr
   t.mock.method(upi.Settings,"findById",()=>query(settings));
   t.mock.method(upi.Settings,"updateOne",async (filter,update)=>{settings=update.$set;});
   const QrImage = mongoose.model("LibraryUpiImage");
-  t.mock.method(QrImage,"create",async ([row])=>{images.push({...row,_id:"image1"});return images;});
+  t.mock.method(QrImage,"create",async ([row])=>{
+    const image={...row,_id:"image"+images.length};
+    images.push(image);
+    return [image];
+  });
   t.mock.method(QrImage,"findById",id=>query(images.find(d=>d._id===id)));
   t.mock.method(upi.Claim,"findOne",filter=>query(claims.find(c=>same(c,filter))));
   t.mock.method(upi.Claim,"findById",id=>query(claims.find(c=>c._id===id)));
@@ -81,10 +85,15 @@ test("UPI reporting alerts the admin and creates a receipt only on verified appr
     method,headers:{"Content-Type":"application/json","test-owner":owner,"test-role":role},body:body && JSON.stringify(body)});
 
   assert.equal((await request("PUT","settings",{image:sample})).status,403);
+  assert.equal((await request("GET","settings/qr-image")).status,403);
+  assert.equal((await request("GET","settings/qr-image",null,"admin")).status,404);
   const preview = await request("POST","preview",{image:sample},"admin");
   assert.equal((await preview.json()).vpa,"demo@example");
   const saved=await request("PUT","settings",{image:sample,expectedVpa:"demo@example"},"admin");
   assert.equal(saved.status,200);
+  const savedImage = await request("GET","settings/qr-image",null,"admin");
+  assert.equal(savedImage.status,200);
+  assert.equal("data:image/png;base64,"+Buffer.from(await savedImage.arrayBuffer()).toString("base64"),sample);
   const start = async amount=>{
     const {cycle}=await quote(s);
     const res=await request("POST","start",{amount,from:cycle.from,expectedBalance:cycle.maxPayment});
@@ -94,6 +103,13 @@ test("UPI reporting alerts the admin and creates a receipt only on verified appr
   const draft=await start(500);
   assert.equal(draft.link,payload);
   assert.equal((await start(500))._id,draft._id);
+  const {PNG}=require("pngjs");
+  const pixels=PNG.sync.read(Buffer.from(sample.split(",")[1],"base64"));
+  const replacement="data:image/png;base64,"+PNG.sync.write(pixels,{deflateLevel:1}).toString("base64");
+  assert.notEqual(replacement,sample);
+  assert.equal((await request("PUT","settings",{image:replacement,expectedVpa:"demo@example"},"admin")).status,200);
+  const current=await request("GET","settings/qr-image",null,"admin");
+  assert.equal("data:image/png;base64,"+Buffer.from(await current.arrayBuffer()).toString("base64"),replacement);
   const image=await request("GET",draft._id+"/qr-image");
   assert.match(image.headers.get("content-type"),/image\/png/);
   assert.equal("data:image/png;base64,"+Buffer.from(await image.arrayBuffer()).toString("base64"),sample);

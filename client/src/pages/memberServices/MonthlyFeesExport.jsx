@@ -16,12 +16,14 @@ export default function MonthlyFeesExport({today}) {
     }catch(e){setStatus(e.response?.data?.message || e.message || "Could not download report. Try again.");}
     finally{setBusy(false);}
   }
-  return <section className="ms-fields" aria-label="Monthly fee report">
-    <label>Payment month (IST)<input type="month" value={month} max={today.slice(0,7)} disabled={busy}
+  return <section className="fee-paper fee-report" aria-label="Monthly fee report">
+    <h3>Monthly fee report</h3>
+    <p>Download the student totals and receipts for the selected month.</p>
+    <div className="fee-report-controls"><label>Payment month (IST)<input type="month" value={month} max={today.slice(0,7)} disabled={busy}
       onChange={e=>{setMonth(e.target.value);setStatus("");}} /></label>
     <button type="button" disabled={busy || !month || month>today.slice(0,7)} onClick={download}>
       {busy?"Preparing report…":"Download Excel"}
-    </button>
+    </button></div>
     {status && <small role="status">{status}</small>}
   </section>;
 }

@@ -37,7 +37,7 @@ function StudentLoginRoute() {
   const { loading, isAuthenticated, student } = useAuth();
 
   if (loading) {
-    return <p role="status">Checking your session...</p>;
+    return <p className="portal-session-note" role="status">Checking your session...</p>;
   }
 
   if (isAuthenticated && student?.role === "student") {
@@ -48,12 +48,15 @@ function StudentLoginRoute() {
 }
 
 function AdminSessionRoute({ login = false }) {
+  const {search,state} = useLocation();
+  const returnSearch = typeof state?.adminSearch === "string" && state.adminSearch.startsWith("?") ? state.adminSearch : "";
+  const afterLogin = "/admin/dashboard" + returnSearch;
   const { adminSession } = useAuth();
   if (adminSession.loading) return <p className="admin-route-loading" role="status">Checking admin session…</p>;
-  if (adminSession.error) return <p role="alert">{adminSession.error} <button onClick={adminSession.retry}>Retry</button></p>;
+  if (adminSession.error) return <p className="portal-session-note" role="alert">{adminSession.error} <button onClick={adminSession.retry}>Retry</button></p>;
   const active = Boolean(adminSession.profile);
-  if (login) return active ? <Navigate to="/admin/dashboard" replace /> : <AdminLogin />;
-  return active ? <Suspense fallback={<p className="admin-route-loading" role="status">Loading admin dashboard...</p>}><AdminDashboard /></Suspense> : <Navigate to="/admin/login" replace />;
+  if (login) return active ? <Navigate to={afterLogin} replace /> : <AdminLogin afterLogin={afterLogin} />;
+  return active ? <Suspense fallback={<p className="admin-route-loading" role="status">Loading admin dashboard...</p>}><AdminDashboard /></Suspense> : <Navigate to="/admin/login" replace state={{adminSearch:search}} />;
 }
 
 export default function App() {
@@ -62,7 +65,7 @@ export default function App() {
       <LanguageBar>
       <AuthProvider>
         <AuthLanguage />
-        <Suspense fallback={<p role="status">Loading page…</p>}>
+        <Suspense fallback={<p className="portal-session-note" role="status">Loading page…</p>}>
         <Routes>
           <Route path="/forgot-password" element={<PasswordRecovery key="request" />} />
           <Route path="/reset-password" element={<PasswordRecovery key="reset" reset />} />

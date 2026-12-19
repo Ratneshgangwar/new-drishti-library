@@ -128,47 +128,32 @@ router.get(
 router.get(
   "/admin",
   adminOnly,
-  endpoint(async () => {
-    const [students, receipts, leaves, issues, queue, choices, upi] =
-      await Promise.all([
-        Student.find({ role: "student" })
-          .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
-          .sort({ studentId: 1 })
-          .lean(),
-        Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
-        Leave.find()
-          .populate("student", "studentId fullName")
-          .sort({ day: -1 })
-          .lean(),
-        Issue.find()
-          .populate("student", "studentId fullName")
-          .sort({ createdAt: -1 })
-          .lean(),
-        lineup(),
-        seatChoices(),
-        directUpi.adminPanel(),
-      ]);
-    const periods = summarize(receipts, await FeeCharge.find().lean());
+  endpoint(async (req) => {
+    const today = dateAt(Date.now());
+    const [students, receipts, charges, upi] = await Promise.all([
+      Student.find({ role: "student" })
+        .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
+        .sort({ studentId: 1 }).lean(),
+      Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
+      FeeCharge.find().lean(),
+      directUpi.adminPanel(),
+    ]);
+    const periods = summarize(receipts, charges);
     const byStudent = new Map();
     for (const period of periods) {
       const id = String(period.student);
-      if (!byStudent.has(id)) byStudent.set(id,[]);
+      if (!byStudent.has(id)) byStudent.set(id, []);
       byStudent.get(id).push(period);
     }
     for (const s of students)
-      s.feeCycle = feeAccount(s,byStudent.get(String(s._id)) || [],dateAt(Date.now())).cycle;
-    return {
-      periods,
-      upi,
-      students,
-      receipts,
-      leaves,
-      issues,
-      queue,
-      choices,
-      shifts,
-      today: dateAt(Date.now()),
-    };
+      s.feeCycle = feeAccount(s, byStudent.get(String(s._id)) || [], today).cycle;
+    if (req.query.section === "fees") return {students, today, upi};
+    const [leaves, issues, queue, choices] = await Promise.all([
+      Leave.find().populate("student", "studentId fullName").sort({ day: -1 }).lean(),
+      Issue.find().populate("student", "studentId fullName").sort({ day: -1 }).lean(),
+      lineup(), seatChoices(),
+    ]);
+    return {students, today, upi, periods, receipts, leaves, issues, queue, choices, shifts};
   }),
 );
 router.put("/admin/students/:id/fee-settings", adminOnly, endpoint(async req => {
