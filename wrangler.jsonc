@@ -1,6 +1,7 @@
 {
   "name": "new-drishti-library",
   "compatibility_date": "2026-12-08",
+  "previews": {},
   "observability": {
     "enabled": true
   },
