@@ -107,52 +107,38 @@ export default function Profile() {
 
   useEffect(() => {
     let mounted = true;
+    let generation = 0;
+    let initialized = false;
 
     const loadProfile = async () => {
+      const current = ++generation;
       try {
-        setLoading(true);
-
-        setError("");
-
-        const response = await api.get("/students/profile");
-
-        if (!mounted) {
-          return;
-        }
-
-        if (response.data?.success && response.data?.student) {
-          const latestStudent = response.data.student;
-
-          setProfile(latestStudent);
-
-          const latestPhotoUrl = resolveFileUrl(latestStudent?.photo);
-
-          setPreview(latestPhotoUrl);
-
+        const {data} = await api.get("/students/profile");
+        if (!mounted || current !== generation) return;
+        if (!data.success || !data.student) throw Error("Unable to load profile.");
+        if (initialized) {
+          // Keep any unsaved photo selection while refreshing document status.
+          setProfile(previous=>({...previous,aadhaarDocument:data.student.aadhaarDocument}));
+        } else {
+          setProfile(data.student);
+          setPreview(resolveFileUrl(data.student.photo));
           setFailedPhotoUrl("");
+          setError("");
+          initialized = true;
         }
-      } catch (profileError) {
-        console.error(
-          "Profile loading error:",
-          profileError.response?.data?.message || profileError.message,
-        );
-
-        if (mounted) {
-          setError(
-            profileError.response?.data?.message || "Unable to load profile.",
-          );
-        }
+      } catch (err) {
+        if (mounted && current===generation && !initialized)
+          setError(err.response?.data?.message || "Unable to load profile.");
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted && current===generation) setLoading(false);
       }
     };
 
     loadProfile();
-
+    window.addEventListener("focus",loadProfile);
     return () => {
       mounted = false;
+      window.removeEventListener("focus",loadProfile);
     };
   }, []);
 
@@ -395,14 +381,14 @@ export default function Profile() {
   // =====================================================
 
   const aadhaar = profile?.aadhaarDocument;
-  const [openingAadhaar, setOpeningAadhaar] = useState(false);
+  const [openingAadhaar, setOpeningAadhaar] = useState("");
   const [documentError, setDocumentError] = useState("");
 
-  async function openMyAadhaar() {
-    setOpeningAadhaar(true);
+  async function openMyAadhaar(side) {
+    setOpeningAadhaar(side);
     setDocumentError("");
     try {
-      const { data } = await api.get("/students/profile/aadhaar");
+      const { data } = await api.get("/students/profile/aadhaar",{params:{side}});
       const base = new URL(api.defaults.baseURL, window.location.origin);
       if (!data.url) throw new Error("Document unavailable.");
       const target = new URL(data.url, base.origin);
@@ -411,7 +397,7 @@ export default function Profile() {
     } catch (err) {
       setDocumentError(err.response?.data?.message || "Unable to open your document. Please retry.");
     } finally {
-      setOpeningAadhaar(false);
+      setOpeningAadhaar("");
     }
   }
 
@@ -707,12 +693,16 @@ export default function Profile() {
                 </div>
               </div>
 
-              {aadhaar?.verified && aadhaar?.uploaded !== false && (
-                <button type="button" className="profile-view-button"
-                  onClick={openMyAadhaar} disabled={openingAadhaar}>
-                  {openingAadhaar ? "Opening…" : "View my Aadhaar"}
-                </button>
-              )}
+              {[
+                {side:"front",label:"Front / original",uploaded:aadhaar?.frontUploaded ?? aadhaar?.uploaded},
+                {side:"back",label:"Back",uploaded:aadhaar?.backUploaded}
+              ].map(({side,label,uploaded})=><div key={side}>
+                <span>{label} · {uploaded ? "Uploaded" : "Not uploaded"}</span>
+                {uploaded && aadhaar?.verified && <button type="button" className="profile-view-button"
+                  disabled={Boolean(openingAadhaar)} onClick={()=>openMyAadhaar(side)}>
+                  {openingAadhaar===side ? "Opening…" : "Open "+label.toLowerCase()}
+                </button>}
+              </div>)}
               {documentError && <p role="alert">{documentError}</p>}
             </div>
 

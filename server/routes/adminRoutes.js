@@ -66,10 +66,12 @@ router.patch(
   verifyStudentAadhaar,
 );
 
+const {replaceAadhaar,readAadhaarSide} = require("../controllers/adminAadhaar");
+router.get("/students/:id/aadhaar/:side", authMiddleware, adminMiddleware, readAadhaarSide);
 router.put("/students/:id/aadhaar/:side", authMiddleware, adminMiddleware,
   (req,res,next) => require("../middleware/uploadMiddleware").single("aadhaarDocument")(req,res,error => {
     if (error) return res.status(400).json({message:"Choose a JPG, PNG, WEBP or PDF up to 5 MB."});
     next();
-  }), require("../controllers/adminAadhaar"));
+  }), replaceAadhaar);
 
 module.exports = router;

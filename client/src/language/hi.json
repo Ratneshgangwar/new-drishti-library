@@ -1028,5 +1028,21 @@
   "Your review is published.": "आपकी समीक्षा प्रकाशित हो गई है।",
   "Your name, rating and review will appear publicly on the website.": "आपका नाम, रेटिंग और समीक्षा वेबसाइट पर सभी को दिखेंगे।",
   "Account details for the library admin": "लाइब्रेरी प्रशासक के लिए खाता विवरण",
-  "Library review": "लाइब्रेरी की समीक्षा"
+  "Library review": "लाइब्रेरी की समीक्षा",
+  "Aadhaar front / original": "आधार का अगला भाग / मूल दस्तावेज़",
+  "Aadhaar back": "आधार का पिछला भाग",
+  "Front / original": "अगला भाग / मूल दस्तावेज़",
+  "Open back": "पिछला भाग खोलें",
+  "Open front / original": "अगला भाग / मूल दस्तावेज़ खोलें",
+  "Use the open button to view this PDF.": "पीडीएफ देखने के लिए खोलें बटन दबाएँ।",
+  "No file uploaded for this side.": "इस भाग की फ़ाइल अपलोड नहीं हुई है।",
+  "Front / original document saved.": "अगला भाग / मूल दस्तावेज़ सहेजा गया।",
+  "Back document saved.": "पिछला भाग सहेजा गया।",
+  "Verify Aadhaar": "आधार सत्यापित करें",
+  "Saving…": "सहेजा जा रहा है…",
+  "Manage Aadhaar documents": "आधार दस्तावेज़ प्रबंधित करें",
+  "Document side": "दस्तावेज़ का भाग",
+  "Front / original document": "अगला भाग / मूल दस्तावेज़",
+  "New document (up to 5 MB)": "नया दस्तावेज़ (5 MB तक)",
+  "Save selected side": "चुना हुआ भाग सहेजें"
 }

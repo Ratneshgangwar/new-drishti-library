@@ -1,3 +1,4 @@
+import AadhaarDocuments from "./AadhaarDocuments";
 import ProfileAccounts from "../memberServices/ProfileAccounts";
 
 import { stopPhoneAlerts } from "../../notifications/phone";
@@ -2694,15 +2695,6 @@ export default function AdminDashboard() {
                   student?.photo?.url || student?.photo?.secure_url || "",
                 );
 
-                const aadhaarUrl = resolveFileUrl(
-                  student?.aadhaarDocument?.url || "",
-                );
-
-                const isPdf = aadhaarUrl
-                  .toLowerCase()
-                  .split("?")[0]
-                  .endsWith(".pdf");
-
                 return (
                   <div className="admin-student-detail-content">
                     {/* =====================================
@@ -2929,134 +2921,15 @@ export default function AdminDashboard() {
                           )}
                         </div>
 
-                        {/* AADHAAR */}
-
-                        <div className="admin-document-detail-card">
-                          <div className="admin-document-detail-heading">
-                            <strong>Aadhaar Card</strong>
-
-                            <span
-                              className={
-                                student?.aadhaarDocument?.verified
-                                  ? "document-verified"
-                                  : "document-pending"
-                              }
-                            >
-                              {student?.aadhaarDocument?.verified
-                                ? "✓ Verified"
-                                : "Pending Verification"}
-                            </span>
-                          </div>
-
-                          {aadhaarUrl ? (
-                            <>
-                              {isPdf ? (
-                                <div className="admin-pdf-box">
-                                  <span>📄</span>
-
-                                  <strong>Aadhaar PDF</strong>
-                                </div>
-                              ) : (
-                                <img
-                                  src={aadhaarUrl}
-                                  alt="Aadhaar document"
-                                  className="admin-detail-aadhaar-image"
-                                />
-                              )}
-
-                              <a
-                                href={aadhaarUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="admin-document-open-button"
-                              >
-                                Open Aadhaar ↗
-                              </a>
-
-                              <button
-                                type="button"
-                                className={
-                                  student?.aadhaarDocument?.verified
-                                    ? "admin-unverify-button"
-                                    : "admin-verify-button"
-                                }
-                                onClick={async () => {
-                                  try {
-                                    const token = getAdminToken();
-
-                                    if (!token) {
-                                      navigate("/admin/login", {
-                                        replace: true,
-                                      });
-                                      return;
-                                    }
-
-                                    const nextValue =
-                                      !student.aadhaarDocument.verified;
-
-                                    const response = await adminApi.patch(
-                                      `/admin/students/${student._id}/aadhaar`,
-                                      {
-                                        verified: nextValue,
-                                      },
-                                      {
-                                        headers: {
-                                          Authorization: `Bearer ${token}`,
-                                        },
-                                      },
-                                    );
-
-                                    if (!response.data?.success) {
-                                      throw new Error(
-                                        response.data?.message ||
-                                          "Unable to update Aadhaar verification.",
-                                      );
-                                    }
-
-                                    setSelectedStudent((previous) => ({
-                                      ...previous,
-
-                                      student: {
-                                        ...previous.student,
-
-                                        aadhaarDocument: {
-                                          ...previous.student.aadhaarDocument,
-
-                                          verified: nextValue,
-                                        },
-                                      },
-                                    }));
-
-                                    await loadStudents(search, statusFilter);
-                                  } catch (err) {
-                                    console.error(
-                                      "Aadhaar verification error:",
-                                      err,
-                                    );
-
-                                    if (!handleAuthError(err)) {
-                                      setStudentDetailError(
-                                        err.response?.data?.message ||
-                                          err.message ||
-                                          "Unable to update Aadhaar verification.",
-                                      );
-                                    }
-                                  }
-                                }}
-                              >
-                                {student?.aadhaarDocument?.verified
-                                  ? "Remove Verification"
-                                  : "✓ Verify Aadhaar"}
-                              </button>
-                            </>
-                          ) : (
-                            <div className="admin-document-empty">
-                              Aadhaar document not uploaded.
-                            </div>
-                          )}
-                        </div>
+                        <AadhaarDocuments key={student._id} student={student}
+                          onChange={patch=>setSelectedStudent(current=>{
+                            if (current?.student?._id !== student._id) return current;
+                            return {...current, student:{...current.student,
+                              aadhaarDocument:{...current.student.aadhaarDocument,...patch}}};
+                          })}
+                          onVerify={()=>loadStudents(search,statusFilter)}
+                        />
                       </div>
-                      <ProfileAccounts documentsOnly student={student} reload={() => handleViewStudent(student._id)} />
                     </section>
 
                     {/* =====================================

@@ -7,7 +7,7 @@ import "./profileAccounts.css";
 
 const auth = () => ({Authorization:"Bearer "+localStorage.getItem("library_admin_token")});
 
-export default function ProfileAccounts({student,reload,documentsOnly=false}) {
+export default function ProfileAccounts({student,reload}) {
   const [receipt,setReceipt] = useState(null);
   const [error,setError] = useState("");
   const [busy,setBusy] = useState(false);
@@ -19,20 +19,14 @@ export default function ProfileAccounts({student,reload,documentsOnly=false}) {
   const amount = (cycle?.maxPayment || 0)/100;
   const periods = student.feePeriods || [];
   const path = "/member-services/admin/students/"+student._id;
-  async function submit(e,upload=false) {
+  async function submit(e) {
     e.preventDefault();
     if (busy) return;
     const data = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
     try {
-      if (upload) {
-        const side = data.get("side");
-        data.delete("side");
-        await adminApi.put("/admin/students/"+student._id+"/aadhaar/"+side,data,{
-          headers:{...auth(),"Content-Type":"multipart/form-data"},timeout:90000
-        });
-      } else if (data.has("joiningDate")) {
+      if (data.has("joiningDate")) {
         if (student.joiningDate && student.joiningDate !== data.get("joiningDate") && !window.confirm("Recalculate future fee periods using this joining date? Existing receipts keep their original dates.")) return;
         await adminApi.put(path+"/fee-settings",{joiningDate:data.get("joiningDate"),amount:data.get("rate"),previousDate:student.joiningDate,previousRate:rate},{headers:auth()});
       } else {
@@ -48,13 +42,6 @@ export default function ProfileAccounts({student,reload,documentsOnly=false}) {
       setError(err.response?.data?.message || "Could not confirm the update. Check the profile before retrying.");
     } finally {setBusy(false);}
   }
-  if (documentsOnly) return <><section className="profile-account"><details><summary>Manage Aadhaar documents</summary>
-      {student.aadhaarDocument?.backUrl && <a href={student.aadhaarDocument.backUrl} target="_blank" rel="noreferrer">View back document</a>}
-      <form onSubmit={e=>submit(e,true)}><fieldset disabled={busy}>
-        <label>Document side<select name="side" defaultValue="back"><option value="back">Back</option><option value="front">Front / original document</option></select></label>
-        <label>New document (up to 5 MB)<input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" name="aadhaarDocument"/></label>
-        <button>Save selected side</button>
-      </fieldset></form></details></section>{error && <p role="alert">{error}</p>}</>;
   const setup = !student.joiningDate || !rate;
   const count = student.feeReceipts?.length || 0;
   const canCollect = !setup && amount > 0 && ["Paid","Due","Unpaid"].includes(cycle?.status);
