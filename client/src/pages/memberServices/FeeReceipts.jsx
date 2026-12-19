@@ -19,7 +19,7 @@ export function ReceiptList({ rows, onOpen, act, busy }) {
           <div className="receipt-buttons"><button type="button" onClick={() => onOpen(r)}>
             View receipt
           </button>
-          {act && <button type="button" disabled={busy} onClick={() => {
+          {act && r.mode !== "Razorpay" && <button type="button" disabled={busy} onClick={() => {
             const reason = window.prompt("Cancel " + r.name + "’s receipt for " + money(r.amountPaise) + " (" + r.from + " to " + r.through + ")? This removes paid coverage for this receipt. Enter a reason.");
             if (reason?.trim()) act("delete", "/records/fees/" + r._id, { reason: reason.trim() });
           }}>Cancel receipt</button>}</div>
@@ -51,6 +51,10 @@ export function ReceiptView({ r, close }) {
           </div>
         ))}
       </dl>
+      {r.allocations?.length > 0 && <ul aria-label="Payment by fee period">{r.allocations.map(p =>
+        <li key={p.from}>{p.from} to {p.through} · {money(p.amountPaise)}</li>)}</ul>}
+      {r.providerPaymentId && <p>Razorpay reference: {r.providerPaymentId}</p>}
+      {r.unappliedPaise > 0 && <p>Unallocated payment: {money(r.unappliedPaise)}. Contact reception with this receipt.</p>}
       <div className="ms-actions">
         <button onClick={() => window.print()}>Print / Save PDF</button>
         <button onClick={close}>Close receipt</button>

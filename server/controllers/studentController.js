@@ -210,11 +210,13 @@ async function registerStudent(req, res) {
     }
 
     const fullName = clean(body.fullName);
-    const mobile = clean(body.mobile);
+    const phoneDigits = value => clean(value).replace(/[ ()-]/g, "").replace(/^(?:\+91|91)(?=\d{10}$)/, "");
+    const mobile = phoneDigits(body.mobile);
     const email = clean(body.email).toLowerCase();
     const fatherName = clean(body.fatherName);
     const joiningDate = clean(body.joiningDate);
-    const parentMobile = clean(body.parentMobile);
+    const parentMobile = phoneDigits(body.parentMobile);
+    if (mobile && mobile === parentMobile) return fail(res, 400, "Use a different phone number for your parent or guardian.");
     const {monthDays,dateAt} = require("../attendance/calendar");
     if (!monthDays(joiningDate.slice(0,7)).includes(joiningDate) || joiningDate > dateAt(Date.now()))
       return fail(res, 400, "Enter a valid joining date up to today.");
@@ -230,7 +232,7 @@ async function registerStudent(req, res) {
       !email ||
       typeof password !== "string" ||
       !password ||
-      !fatherName ||
+      !fatherName || !clean(body.motherName) || !clean(body.course) ||
       !address
     ) {
       return fail(res, 400, "Please fill all required fields.");
@@ -425,12 +427,12 @@ async function getStudentProfile(req, res) {
     }
 
     const feePeriods = await require("../memberServices/ledger").ledger({student:student._id});
-    const feeCycle = require("../memberServices/monthlyCycle").monthlyCycle(student.joiningDate,feePeriods,require("../attendance/calendar").dateAt(Date.now()));
+    const account = require("../memberServices/billing").feeAccount(student, feePeriods, require("../attendance/calendar").dateAt(Date.now()));
     return res.json({
       success: true,
       student: {
         ...student,
-        feePeriods, feeCycle,
+        feePeriods:account.periods, feeCycle:account.cycle,
         seat: seat || null,
         photo: await photoResponse(student.photo),
         aadhaarDocument: aadhaarStatus(student.aadhaarDocument),

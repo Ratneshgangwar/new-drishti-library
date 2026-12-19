@@ -51,6 +51,9 @@ app.use(
   }),
 );
 
+const onlineFees = require("./memberServices/razorpay");
+app.post("/api/payments/razorpay/webhook",express.raw({type:"application/json",limit:"256kb"}),onlineFees.webhook);
+
 // Body parsers
 app.use(express.json({ limit: "10mb" }));
 app.use(
@@ -88,6 +91,7 @@ console.log("R2 CONFIG CHECK:", {
 const portalAlerts = require("./notifications/portal");
 app.use("/api/portal-alerts", portalAlerts.router);
 app.use("/api", portalAlerts.observe);
+app.use("/api/payments/razorpay", onlineFees.router);
 app.use("/api/students", studentRoutes);
 app.use("/api/seats", seatRoutes);
 app.use("/api/seat-requests", seatRequestRoutes);
