@@ -32,3 +32,15 @@
 #root .desk-totals dd {margin:.3rem 0 0;font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
 #root .monthly-desk .desk-payment {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:end}
 #root .monthly-desk .desk-hint {display:block;margin:.6rem 0 0}
+
+#root .fee-reminder-fields {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  align-items:end; gap:.75rem 1.25rem; padding:1rem; background:#eef6f2;
+  border:1px solid #cbded4; border-radius:12px; color:#244a3b;
+}
+#root .fee-reminder-fields label {display:grid;gap:.45rem;font-weight:650}
+#root .fee-reminder-fields input {box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.55rem .75rem;border:1px solid #97b4a4;border-radius:8px;background:white;color:#183c30;font:inherit}
+#root .fee-reminder-fields small {align-self:center;line-height:1.5;color:#405b50}
+#root .fee-reminder-fields .due-share {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 .9rem;background:#155d49;color:white;border-radius:8px;text-decoration:none;font-weight:650;text-align:center}
+#root .monthly-desk .desk-body > details {padding:.85rem 1rem;border:1px solid #d5e2da;border-radius:10px;background:white}
+#root .student-fees-page {box-sizing:border-box;width:min(100%,64rem);margin-inline:auto;padding:clamp(.85rem,3vw,2rem)}

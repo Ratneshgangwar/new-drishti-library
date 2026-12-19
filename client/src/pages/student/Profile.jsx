@@ -1,4 +1,3 @@
-import MemberServices from "../memberServices/MemberServices";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useRef, useState } from "react";
@@ -405,12 +404,6 @@ export default function Profile() {
   // LOADING
   // =====================================================
 
-  useEffect(() => {
-    if (!loading && window.location.hash === "#my-fees") {
-      document.getElementById("my-fees")?.scrollIntoView({block:"start"});
-    }
-  }, [loading]);
-
   if (loading) {
     return (
       <div className="profile-page">
@@ -491,7 +484,6 @@ export default function Profile() {
           </div>
         </div>
 
-        <MemberServices section="Fees" />
 
         {/* SUCCESS */}
 
