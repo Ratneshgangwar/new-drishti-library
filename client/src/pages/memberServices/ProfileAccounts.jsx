@@ -14,6 +14,7 @@ export default function ProfileAccounts({student,reload,documentsOnly=false}) {
   const cycle = student.feeCycle;
   const [requestId,setRequestId] = useState(() => crypto.randomUUID());
 
+  const [mode,setMode] = useState("Cash");
   const rate = student.monthlyFeePaise;
   const amount = (cycle?.maxPayment || 0)/100;
   const periods = student.feePeriods || [];
@@ -78,7 +79,8 @@ export default function ProfileAccounts({student,reload,documentsOnly=false}) {
           <fieldset disabled={busy} className="desk-fields desk-payment">
             <label>Amount received (₹)<input name="amount" type="number" min=".01" step=".01" max={amount} defaultValue={amount} required/></label>
             <small>Applied to the oldest outstanding period first.</small>
-            <label>Payment mode<select name="mode"><option>Cash</option><option>UPI</option></select></label>
+            <label>Payment mode<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}><option>Cash</option><option>UPI</option></select></label>
+            {mode === "UPI" && <label>Bank UTR (optional)<input name="upiReference" inputMode="numeric" pattern="[0-9]{12}" maxLength={12}/></label>}
             <button type="submit">{cycle.days>0 ? "Record advance payment" : "Record payment"}</button>
           </fieldset></form>}
         {cycle?.status==="Review existing coverage" && <p role="status">Review the overlapping receipt dates before recording a payment.</p>}

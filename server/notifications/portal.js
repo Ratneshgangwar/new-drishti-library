@@ -58,7 +58,7 @@ router.delete("/",async(req,res,next)=>{
 async function dispatch(key,req,data,status) {
   const event=await events(key,req,data,status);
   if(!event) return;
-  const filter={role:event.role};
+  const filter={role:event.role,deliveryReady:{$ne:false}};
   if(event.role==="student" && !event.broadcast && !event.owner) return;
   if(event.owner) filter.owner=event.owner;
   const phones=await Phones.find(filter).lean();

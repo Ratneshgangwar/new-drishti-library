@@ -1,4 +1,4 @@
-import OnlineFeePayment from "./OnlineFeePayment";
+import {StudentUpi,AdminUpi} from "./DirectUpi";
 import FeeRenewals from "./FeeRenewals";
 import {ReceiptList,ReceiptView} from "./FeeReceipts";
 import MonthlyFeesExport from "./MonthlyFeesExport";
@@ -308,10 +308,17 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     return () => window.clearInterval(timer);
   }, [admin, tab, busy, load]);
   useEffect(()=>{
-    if (!admin || tab!=="Fees") return;
+    if (tab!=="Fees") return;
+    const incoming = e => { if (e.data?.type === "library-fees-changed") load(); };
+    navigator.serviceWorker?.addEventListener("message",incoming);
+    window.addEventListener("focus",load);
     window.addEventListener("library-fees-changed",load);
-    return ()=>window.removeEventListener("library-fees-changed",load);
-  },[load,admin,tab]);
+    return ()=>{
+      navigator.serviceWorker?.removeEventListener("message",incoming);
+      window.removeEventListener("focus",load);
+      window.removeEventListener("library-fees-changed",load);
+    };
+  },[load,tab]);
   const [refreshCount, setRefreshCount] = useState(0);
   async function act(method, url, body, after) {
     if (busy) return;
@@ -371,13 +378,14 @@ export default function MemberServices({ admin = false, onViewStudent, section }
             {tab === "Fees" &&
               (admin ? (
                 <>
+                  <AdminUpi data={data.upi} {...{act,busy,request}} reload={load}/>
                   <MonthlyFeesExport today={data.today}/>
                   <FeeRenewals students={data.students} onViewStudent={onViewStudent}/>
                 </>
               ) : (
                 <>
                   <FeeSummary cycle={data.feeCycle} periods={data.periods}/>
-                  {data.onlinePayment && <OnlineFeePayment key={[data.feeCycle.from,data.feeCycle.maxPayment].join("-")} cycle={data.feeCycle} onReceipt={setReceipt} reload={load}/>}
+                  <StudentUpi data={data.upi} cycle={data.feeCycle} {...{act,busy}}/>
                   <p>
                     Pay at the counter by cash or UPI. Your receipt appears
                     after staff confirm the payment.

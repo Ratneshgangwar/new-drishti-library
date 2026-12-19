@@ -4,14 +4,14 @@ const owner = { type: Schema.Types.ObjectId, ref: "Student", required: true };
 const receipt = new Schema(
   {
     student: owner,
-    receivedBy: { type:Schema.Types.ObjectId, ref:"Student" },
+    receivedBy: owner,
     allocations: {type:[new Schema({from:String, through:String, amountPaise:Number},{_id:false})], default:undefined},
     unappliedPaise: Number,
-    providerPaymentId: String,
+    upiReference: String,
     name: String,
     libraryId: String,
     amountPaise: Number,
-    mode: { type: String, enum: ["Cash", "UPI", "Razorpay"] },
+    mode: { type: String, enum: ["Cash", "UPI"] },
     from: String,
     through: String,
     requestId: String,
@@ -22,6 +22,7 @@ const receipt = new Schema(
   { timestamps: true },
 );
 receipt.index({ requestId: 1 }, { unique: true });
+receipt.index({ upiReference: 1 }, { unique: true, sparse: true });
 receipt.index({ student: 1, from: 1, through: 1 });
 
 const queue = new Schema(
@@ -67,10 +68,6 @@ issue.add({hiddenFeedStatus:String});
 const charge = new Schema({ student: owner, from: String, through: String, amountPaise: Number }, { timestamps: true });
 charge.index({student:1, from:1, through:1}, {unique:true});
 module.exports = {
-  PaymentOrder: mongoose.model("LibraryPaymentOrder", new Schema({
-    orderId: {type:String, required:true, unique:true}, student:owner, keyId:String, amountPaise:Number,
-    allocations:[new Schema({from:String, through:String, billed:Number, amountPaise:Number},{_id:false})]
-  }, {timestamps:true})),
   FeeCharge: mongoose.model("FeeCharge", charge),
   Receipt: mongoose.model("FeeReceipt", receipt),
   Queue: mongoose.model("SeatWaitingEntry", queue),

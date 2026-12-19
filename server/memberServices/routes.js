@@ -14,6 +14,8 @@ const { allocate } = require("../controllers/seatController");
 const { shifts, available, problem } = Seat.studyShifts;
 const router = express.Router();
 router.use(auth);
+const directUpi = require("./upi");
+directUpi.mount(router,adminOnly,endpoint);
 router.get("/admin/monthly-fees", adminOnly, endpoint(require("./monthlyFees")));
 function endpoint(fn) {
   return async (req, res) => {
@@ -91,19 +93,20 @@ router.get(
   "/mine",
   endpoint(async (req) => {
     const s = await student(req);
-    const [receipts, leaves, issues, queue, choices, seat] = await Promise.all([
+    const [receipts, leaves, issues, queue, choices, seat, upi] = await Promise.all([
       Receipt.find({ student: s.id, voidedAt: null }).sort({ createdAt: -1 }).lean(),
       Leave.find({ student: s.id }).sort({ day: -1 }).lean(),
       Issue.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
       lineup(),
       seatChoices(),
       s.seat && Seat.findById(s.seat).select("seatNumber").lean(),
+      directUpi.studentPanel(s._id),
     ]);
     const own = queue.find((q) => String(q.student._id) === s.id);
     const periods = summarize(receipts, await FeeCharge.find({student:s._id}).lean());
     const account = feeAccount(s, periods, dateAt(Date.now()));
     return {
-      feeCycle:account.cycle, periods:account.periods, onlinePayment:require("./razorpay").enabled(),
+      feeCycle:account.cycle, periods:account.periods, upi,
       receipts,
       leaves,
       issues,
@@ -123,7 +126,7 @@ router.get(
   "/admin",
   adminOnly,
   endpoint(async () => {
-    const [students, receipts, leaves, issues, queue, choices] =
+    const [students, receipts, leaves, issues, queue, choices, upi] =
       await Promise.all([
         Student.find({ role: "student" })
           .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
@@ -140,6 +143,7 @@ router.get(
           .lean(),
         lineup(),
         seatChoices(),
+        directUpi.adminPanel(),
       ]);
     const periods = summarize(receipts, await FeeCharge.find().lean());
     const byStudent = new Map();
@@ -152,6 +156,7 @@ router.get(
       s.feeCycle = feeAccount(s,byStudent.get(String(s._id)) || [],dateAt(Date.now())).cycle;
     return {
       periods,
+      upi,
       students,
       receipts,
       leaves,
@@ -203,7 +208,9 @@ router.post(
       !/^[a-f0-9-]{36}$/i.test(requestId || "")
     )
       throw problem(400, "Check payment amount, mode and period.");
-    return recordPayment({id, amount:amountInPaise(amount), mode, requestId, from, through,
+    const upiReference = mode === "UPI" ? String(req.body.upiReference || "").trim() : "";
+    if (upiReference && !/^\d{12}$/.test(upiReference)) throw problem(400,"Enter the 12-digit bank UTR.");
+    return recordPayment({id, amount:amountInPaise(amount), mode, upiReference:upiReference || undefined, requestId, from, through,
       expectedBalance:req.body.expectedBalance, actor:req.user.id});
   }),
 );
@@ -378,7 +385,7 @@ for (const [path, Model] of [["queue", Queue], ["leave", Leave], ["issues", Issu
 router.delete("/records/fees/:id", adminOnly, endpoint(async (req) => {
   await checkAdmin(req);
   const voidReason = details(req.body?.reason, 200);
-  const result = await Receipt.updateOne({ _id: req.params.id, voidedAt: null, mode:{$ne:"Razorpay"} }, {
+  const result = await Receipt.updateOne({ _id: req.params.id, voidedAt: null, mode:{$in:["Cash","UPI"]} }, {
     $set: { voidedAt: new Date(), voidedBy: req.user.id, voidReason }
   });
   if (!result.matchedCount) throw problem(409, "Receipt already removed or unavailable.");
