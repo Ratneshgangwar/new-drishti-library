@@ -21,8 +21,8 @@ export default function FeeSummary({periods = [], cycle, monthlyFeePaise}) {
     {periods.length > 0 && <details><summary><span>Fee periods</span> ({periods.length})</summary>
       <ul className="fee-periods">{periods.map(p => <li key={p.from}>
         <strong>{p.from} to {p.through}</strong>
-        <span>{p.due ? (p.paid ? "Partly paid" : "Unpaid") : "Fully paid"}</span>
-        <small>Received {rupees(p.paid)} · <span>Remaining balance</span> {rupees(p.due)}</small>
+        <span className="fee-period-status" data-status={p.due ? (p.paid ? "partial" : "unpaid") : "paid"}>{p.due ? (p.paid ? "Partly paid" : "Unpaid") : "Fully paid"}</span>
+        <dl className="fee-period-amounts"><div><dt>Received</dt><dd>{rupees(p.paid)}</dd></div><div><dt>Remaining balance</dt><dd>{rupees(p.due)}</dd></div></dl>
       </li>)}</ul>
     </details>}
   </section>;

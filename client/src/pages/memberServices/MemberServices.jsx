@@ -262,7 +262,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
   const adminFees = admin && section === "Fees";
   const profileFees = !admin && section === "Fees";
   const [params] = useSearchParams();
-  const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
+  const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || (admin ? tabs[0] : "Waiting list")),
     [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -341,7 +341,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     <section className="ms" id={profileFees ? "my-fees" : undefined} aria-label={profileFees ? "My fees" : undefined}>
       {!admin && !profileFees && <DashboardLink />}
       <header>
-        <h2>{profileFees ? "My fees" : adminFees ? "Fees & renewals" : section || "Fees & student services"}</h2>
+        <h2>{profileFees ? "My fees" : adminFees ? "Fees & renewals" : section || (admin ? "Fees & student services" : "Student services")}</h2>
         <button
           disabled={busy || refreshing}
           onClick={() => {
@@ -355,7 +355,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
       </header>
       {!admin && !profileFees && <LanguageSwitch />}
       {!section && <nav aria-label="Student services">
-        {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
+        {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs.filter(t => t !== "Fees")).map((t) => (
           <button
             key={t}
             aria-pressed={t === tab}
@@ -385,7 +385,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
                 <>
                   <FeeSummary cycle={data.feeCycle} periods={data.periods} monthlyFeePaise={data.monthlyFeePaise}/>
                   <StudentUpi data={data.upi} cycle={data.feeCycle} {...{act,busy}}/>
-                  {data.upi?.enabled === false && !data.upi.active && <p>Online payments are not enabled yet. You can pay at reception by cash or UPI.</p>}
+                  {data.upi?.enabled === false && !data.upi.active && <aside className="fee-payment-note"><strong>Pay at reception</strong><p>The library has not set up its payment QR yet. Reception accepts cash or UPI.</p></aside>}
                   <h3>My receipts</h3>
                   <ReceiptList rows={data.receipts} onOpen={setReceipt} />
                 </>

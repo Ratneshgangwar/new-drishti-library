@@ -25,6 +25,14 @@ import Profile from "./pages/student/Profile";
 import AdminLogin from "./pages/admin/AdminLogin";
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 
+function StudentServicesRoute() {
+  const { search } = useLocation();
+  const tab = new URLSearchParams(search).get("tab");
+  return ["waiting", "leave", "issues"].includes(tab)
+    ? <MemberServices key={tab} />
+    : <Navigate to="/profile#my-fees" replace />;
+}
+
 function AuthLanguage() {
   const { pathname } = useLocation();
   return ["/login", "/register", "/admin/login"].includes(pathname) ? <LanguageSwitch /> : null;
@@ -90,7 +98,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard/library-card" element={<LibraryCard />} />
             <Route path="/my-exams" element={<ExamHub />} />
-            <Route path="/member-services" element={<MemberServices />} />
+            <Route path="/member-services" element={<StudentServicesRoute />} />
             <Route path="/dashboard/updates" element={<main className="dashboard-content"><DashboardLink /><LanguageSwitch /><StudentUpdates /></main>} />
             <Route path="/dashboard" element={<Dashboard />} />
 
