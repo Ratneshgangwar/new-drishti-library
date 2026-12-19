@@ -27,7 +27,7 @@ export function DueSlip({student}) {
     "सादर,\nप्रबंधन टीम, New Drishti Library\n6394468584"
   ].join("\n\n") : "";
 
-  return <div>
+  return <div className="fee-reminder-fields">
     <label>भुगतान की अंतिम तारीख
       <input type="date" min={earliest} value={last}
         onChange={e => setDeadline(e.target.value)} />

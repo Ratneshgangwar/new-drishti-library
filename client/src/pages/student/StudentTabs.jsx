@@ -34,7 +34,7 @@ export default function StudentTabs({ onLogout }) {
         <div className="student-menu-section">
           <Link to="/dashboard/library-card">My library card</Link>
           <Link to="/profile">My profile</Link>
-          <Link to="/profile#my-fees">My fees</Link>
+          <Link to="/dashboard/fees">My fees</Link>
           <Link to="/member-services?tab=waiting">Student services</Link>
           <Link to="/dashboard/updates#seat-change">Request seat change</Link>
           <Link to="/attendance">My attendance</Link>

@@ -25,12 +25,17 @@ import Profile from "./pages/student/Profile";
 import AdminLogin from "./pages/admin/AdminLogin";
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 
+function StudentProfileRoute() {
+  const { hash } = useLocation();
+  return hash === "#my-fees" ? <Navigate to="/dashboard/fees" replace /> : <Profile />;
+}
+
 function StudentServicesRoute() {
   const { search } = useLocation();
   const tab = new URLSearchParams(search).get("tab");
   return ["waiting", "leave", "issues"].includes(tab)
     ? <MemberServices key={tab} />
-    : <Navigate to="/profile#my-fees" replace />;
+    : <Navigate to="/dashboard/fees" replace />;
 }
 
 function AuthLanguage() {
@@ -41,7 +46,7 @@ function AuthLanguage() {
 function StudentLoginRoute() {
   const { state } = useLocation();
   const target = state?.returnTo;
-  const afterLogin = typeof target === "string" && ["/dashboard","/profile","/dashboard/updates","/member-services","/my-exams"].includes(target.split(/[?#]/)[0]) ? target : "/dashboard";
+  const afterLogin = typeof target === "string" && ["/dashboard","/dashboard/fees","/profile","/dashboard/updates","/member-services","/my-exams"].includes(target.split(/[?#]/)[0]) ? target : "/dashboard";
   const { loading, isAuthenticated, student } = useAuth();
 
   if (loading) {
@@ -96,13 +101,14 @@ export default function App() {
           {/* STUDENT */}
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard/fees" element={<main className="dashboard-content student-fees-page"><DashboardLink /><LanguageSwitch /><MemberServices section="Fees" /></main>} />
             <Route path="/dashboard/library-card" element={<LibraryCard />} />
             <Route path="/my-exams" element={<ExamHub />} />
             <Route path="/member-services" element={<StudentServicesRoute />} />
             <Route path="/dashboard/updates" element={<main className="dashboard-content"><DashboardLink /><LanguageSwitch /><StudentUpdates /></main>} />
             <Route path="/dashboard" element={<Dashboard />} />
 
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<StudentProfileRoute />} />
           </Route>
 
           {/* ADMIN */}
