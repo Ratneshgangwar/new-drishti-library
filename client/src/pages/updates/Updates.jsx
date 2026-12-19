@@ -257,7 +257,7 @@ export function StudentUpdates() {
           {data.renewal.days === 0
             ? "ends today"
             : "ends in " + data.renewal.days + " day(s)"}{" "}
-          · {data.renewal.end} · <Link to="/member-services">View fees</Link>
+          · {data.renewal.end} · <Link to="/profile#my-fees">View fees</Link>
         </p>
       )}
       {data.waiting && (

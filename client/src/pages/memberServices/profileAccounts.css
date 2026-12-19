@@ -122,3 +122,20 @@ body:has(.admin-student-modal-overlay) .nd-welcome {display:none!important}
 #root .fee-summary dd {margin:.2rem 0 0;font-weight:700;color:#183e32;font-variant-numeric:tabular-nums}
 #root .dashboard-account-links {display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 #root .dashboard-account-links .profile-view-button {width:auto;margin:0}
+
+#root #my-fees .fee-periods {display:grid;gap:.6rem;list-style:none;padding:0}
+#root #my-fees .fee-periods li,
+#root #my-fees .profile-receipts li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.7rem 1rem;margin:0;padding:.9rem 1rem;background:#fff;border:1px solid #d4e3dc;border-radius:12px}
+#root #my-fees .fee-period-amounts {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:0}
+#root #my-fees .fee-period-status {justify-self:start;border-radius:1rem;padding:.2rem .65rem;font-size:.85rem;font-weight:700;background:#fff0dc;color:#774013}
+#root #my-fees .fee-period-status[data-status=paid] {color:#195440;background:#e0f3e9}
+#root #my-fees .fee-period-status[data-status=partial] {color:#4c4185;background:#eee9fc}
+#root #my-fees .profile-receipts {display:grid;gap:.6rem}
+#root #my-fees .receipt-buttons {margin:0;justify-content:flex-end}
+#root #my-fees .fee-payment-note {padding:.8rem 1rem;background:#eff5f2;border-inline-start:3px solid #34745c;border-radius:8px;color:#244e3f}
+#root #my-fees .fee-payment-note p {margin:.25rem 0 0}
+@media(max-width:520px) {
+  #root #my-fees .profile-receipts li {grid-template-columns:minmax(0,1fr)}
+  #root #my-fees .receipt-buttons {justify-self:start}
+  #root #my-fees .fee-periods li {grid-template-columns:minmax(0,1fr)}
+}

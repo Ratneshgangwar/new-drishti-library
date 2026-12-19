@@ -685,7 +685,7 @@ export default function Dashboard() {
         </section>
 
         {availableSeats.length > 0 && !currentSeat && shift && hasShiftData && <p className="seat-map-help">
-          {profile?.feeCycle?.paidCurrent === false ? <Link to="/member-services">Pay current fees before requesting a seat</Link> : <>Click an <strong>AVAILABLE</strong> seat to submit a seat request. Admin approval is required before allocation.</>}
+          {profile?.feeCycle?.paidCurrent === false ? <Link to="/profile#my-fees">Pay current fees before requesting a seat</Link> : <>Click an <strong>AVAILABLE</strong> seat to submit a seat request. Admin approval is required before allocation.</>}
         </p>}
       </main>
     </div>
