@@ -1,3 +1,4 @@
+const {aadhaarUrl} = require("../utils/aadhaar");
 const { Queue } = require("../memberServices/models");
 const { setShift } = require("../attendance/store");
 const mongoose = require("mongoose");
@@ -253,9 +254,10 @@ async function getStudentById(req, res) {
       return fail(res, 404, "Student not found.");
     }
 
-    const [view, aadhaarUrl, seatRequests] = await Promise.all([
+    const [view, frontUrl, backUrl, seatRequests] = await Promise.all([
       summary(student),
-      fileUrl(student.aadhaarDocument),
+      aadhaarUrl(student.aadhaarDocument, student.aadhaarBackKey, "front"),
+      aadhaarUrl(student.aadhaarDocument, student.aadhaarBackKey, "back"),
       SeatRequest.find({ student: student._id })
         .populate("seat", seatFields)
         .populate("reviewedBy", "studentId fullName email")
@@ -264,10 +266,12 @@ async function getStudentById(req, res) {
     ]);
 
     delete view.aadhaarBackKey;
-    view.aadhaarDocument.backUrl = student.aadhaarBackKey ? await getR2SignedUrl(student.aadhaarBackKey) : "";
-    view.aadhaarDocument.url = aadhaarUrl;
+    view.aadhaarDocument.backUrl = backUrl;
+    view.aadhaarDocument.url = frontUrl;
     view.feePeriods = await require("../memberServices/ledger").ledger({student:student._id});
-    view.feeCycle = require("../memberServices/monthlyCycle").monthlyCycle(student.joiningDate,view.feePeriods,require("../attendance/calendar").dateAt(Date.now()));
+    const fees = require("../memberServices/billing").feeAccount(student, view.feePeriods, require("../attendance/calendar").dateAt(Date.now()));
+    view.feeCycle = fees.cycle;
+    view.feePeriods = fees.periods;
     view.feeReceipts = await require("../memberServices/models").Receipt.find({student:student._id,voidedAt:null}).sort({createdAt:-1}).lean();
     view.seat = student.seat || null;
 

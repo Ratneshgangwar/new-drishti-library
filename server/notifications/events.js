@@ -17,6 +17,12 @@ async function events(route, req, data, code) {
     return toAdmin(name + " " + action, panel);
   }
   switch (route) {
+    case "POST /member-services/upi/:id/report":
+      if (data.changed) return toAdmin(data.name+" ("+data.libraryId+") reported a UPI payment of ₹"+(data.amountPaise/100).toLocaleString("en-IN")+". Pending bank verification.","fees");
+      break;
+    case "PATCH /member-services/upi/:id/review":
+      if (data.changed) return toStudent(data.student,"Your ₹"+(data.amountPaise/100).toLocaleString("en-IN")+" UPI payment "+(data.status==="Confirmed" ? "was confirmed. Your receipt is ready." : "report was rejected. Open Fees for details."),"/member-services");
+      break;
     case "POST /seat-requests/":
       return named("requested seat " + data.request.seat.seatNumber + " (" + data.request.shift + ").","requests");
     case "PATCH /seat-requests/:id/approve":

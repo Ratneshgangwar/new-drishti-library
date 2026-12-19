@@ -6,13 +6,16 @@ const Student = require("../models/Student");
 const Seat = require("../models/Seat");
 const { Mark, Period } = require("../attendance/store");
 const { dateAt, monthDays, bounds } = require("../attendance/calendar");
-const {monthlyCycle} = require("./monthlyCycle");
+const {feeAccount,amountInPaise} = require("./billing");
+const {recordPayment, requireSeatPayment} = require("./payments");
 const { coverage, summarize } = require("./ledger");
 const { FeeCharge, Receipt, Queue, Leave, Issue } = require("./models");
 const { allocate } = require("../controllers/seatController");
 const { shifts, available, problem } = Seat.studyShifts;
 const router = express.Router();
 router.use(auth);
+const directUpi = require("./upi");
+directUpi.mount(router,adminOnly,endpoint);
 router.get("/admin/monthly-fees", adminOnly, endpoint(require("./monthlyFees")));
 function endpoint(fn) {
   return async (req, res) => {
@@ -55,7 +58,7 @@ function studentFilter(id) {
 }
 async function student(req, session) {
   const s = await Student.findOne(studentFilter(req.user.id))
-    .select("studentId fullName seat preferredShift joiningDate")
+    .select("studentId fullName seat preferredShift joiningDate monthlyFeePaise")
     .session(session || null);
   if (!s) throw problem(403, "An eligible student account is required.");
   return s;
@@ -90,8 +93,16 @@ router.get(
   "/mine",
   endpoint(async (req) => {
     const s = await student(req);
-    const [receipts, leaves, issues, queue, choices, seat] = await Promise.all([
+    const today = dateAt(Date.now());
+    const [receipts, charges, upi] = await Promise.all([
       Receipt.find({ student: s.id, voidedAt: null }).sort({ createdAt: -1 }).lean(),
+      FeeCharge.find({student:s._id}).lean(),
+      directUpi.studentPanel(s._id),
+    ]);
+    const account = feeAccount(s, summarize(receipts, charges), today);
+    const fees = {feeCycle:account.cycle, periods:account.periods, monthlyFeePaise:s.monthlyFeePaise ?? null, receipts, upi, today};
+    if (req.query.section === "fees") return fees;
+    const [leaves, issues, queue, choices, seat] = await Promise.all([
       Leave.find({ student: s.id }).sort({ day: -1 }).lean(),
       Issue.find({ student: s.id }).sort({ createdAt: -1 }).lean(),
       lineup(),
@@ -99,16 +110,13 @@ router.get(
       s.seat && Seat.findById(s.seat).select("seatNumber").lean(),
     ]);
     const own = queue.find((q) => String(q.student._id) === s.id);
-    const periods = summarize(receipts, await FeeCharge.find({student:s._id}).lean());
     return {
-      feeCycle:monthlyCycle(s.joiningDate,periods,dateAt(Date.now())), periods,
-      receipts,
+      ...fees,
       leaves,
       issues,
       seat: seat?.seatNumber,
       shift: s.preferredShift,
       shifts,
-      today: dateAt(Date.now()),
       full: shifts.filter((shift) => !choices[shift].length),
       waiting: own && {
         shift: own.shift,
@@ -120,45 +128,32 @@ router.get(
 router.get(
   "/admin",
   adminOnly,
-  endpoint(async () => {
-    const [students, receipts, leaves, issues, queue, choices] =
-      await Promise.all([
-        Student.find({ role: "student" })
-          .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
-          .sort({ studentId: 1 })
-          .lean(),
-        Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
-        Leave.find()
-          .populate("student", "studentId fullName")
-          .sort({ day: -1 })
-          .lean(),
-        Issue.find()
-          .populate("student", "studentId fullName")
-          .sort({ createdAt: -1 })
-          .lean(),
-        lineup(),
-        seatChoices(),
-      ]);
-    const periods = summarize(receipts, await FeeCharge.find().lean());
+  endpoint(async (req) => {
+    const today = dateAt(Date.now());
+    const [students, receipts, charges, upi] = await Promise.all([
+      Student.find({ role: "student" })
+        .select("studentId fullName mobile monthlyFeePaise accountStatus joiningDate")
+        .sort({ studentId: 1 }).lean(),
+      Receipt.find({ voidedAt: null }).sort({ createdAt: -1 }).lean(),
+      FeeCharge.find().lean(),
+      directUpi.adminPanel(),
+    ]);
+    const periods = summarize(receipts, charges);
     const byStudent = new Map();
     for (const period of periods) {
       const id = String(period.student);
-      if (!byStudent.has(id)) byStudent.set(id,[]);
+      if (!byStudent.has(id)) byStudent.set(id, []);
       byStudent.get(id).push(period);
     }
     for (const s of students)
-      s.feeCycle = monthlyCycle(s.joiningDate,byStudent.get(String(s._id)) || [],dateAt(Date.now()));
-    return {
-      periods,
-      students,
-      receipts,
-      leaves,
-      issues,
-      queue,
-      choices,
-      shifts,
-      today: dateAt(Date.now()),
-    };
+      s.feeCycle = feeAccount(s, byStudent.get(String(s._id)) || [], today).cycle;
+    if (req.query.section === "fees") return {students, today, upi};
+    const [leaves, issues, queue, choices] = await Promise.all([
+      Leave.find().populate("student", "studentId fullName").sort({ day: -1 }).lean(),
+      Issue.find().populate("student", "studentId fullName").sort({ day: -1 }).lean(),
+      lineup(), seatChoices(),
+    ]);
+    return {students, today, upi, periods, receipts, leaves, issues, queue, choices, shifts};
   }),
 );
 router.put("/admin/students/:id/fee-settings", adminOnly, endpoint(async req => {
@@ -167,10 +162,23 @@ router.put("/admin/students/:id/fee-settings", adminOnly, endpoint(async req => 
   const rate=String(req.body.amount);
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(rate) || Number(rate)<=0)
     throw problem(400,"Enter the full monthly fee in rupees.");
-  const result = await Student.updateOne({_id:req.params.id,role:"student",
-    joiningDate:req.body.previousDate || null,monthlyFeePaise:req.body.previousRate ?? null},
-    {$set:{joiningDate, monthlyFeePaise:Math.round(Number(rate)*100)}});
-  if (!result.matchedCount) throw problem(409,"Fee settings changed. Reopen this profile.");
+  const monthlyFeePaise = amountInPaise(rate);
+  await mongoose.connection.transaction(async session => {
+    const previous = await Student.findOneAndUpdate({_id:req.params.id,role:"student",
+      joiningDate:req.body.previousDate || null,monthlyFeePaise:req.body.previousRate ?? null},
+      {$set:{joiningDate, monthlyFeePaise}}, {session,new:false});
+    if (!previous) throw problem(409,"Fee settings changed. Reopen this profile.");
+    // Keep already completed months at their old rate when a new rate is set.
+    if (previous.joiningDate === joiningDate && previous.monthlyFeePaise && previous.monthlyFeePaise !== monthlyFeePaise) {
+      const posted = await require("./ledger").ledger({student:previous._id},session);
+      const today = dateAt(Date.now());
+      const {outstanding} = feeAccount(previous,posted,today);
+      for (const p of outstanding.filter(p=>p.through < today)) {
+        await FeeCharge.updateOne({student:previous._id,from:p.from,through:p.through},
+          {$setOnInsert:{amountPaise:p.billed}}, {session,upsert:true});
+      }
+    }
+  });
   return {success:true};
 }));
 router.post(
@@ -188,55 +196,10 @@ router.post(
       !/^[a-f0-9-]{36}$/i.test(requestId || "")
     )
       throw problem(400, "Check payment amount, mode and period.");
-    const amountPaise = Math.round(Number(amount) * 100);
-    return mongoose.connection.transaction(async (session) => {
-      const s = await Student.findOneAndUpdate(
-        { _id: id, role: "student" },
-        { $inc: { __v: 1 } },
-        { session },
-      ).select("fullName studentId joiningDate monthlyFeePaise");
-      if (!s) throw problem(404, "Student not found.");
-      const prior = await Receipt.findOne({ requestId }).session(session);
-      if (prior) {
-        if (prior.voidedAt) throw problem(409, "This receipt was cancelled.");
-        if (
-          String(prior.student) !== String(id) ||
-          prior.from !== from ||
-          prior.through !== through ||
-          prior.mode !== mode ||
-          prior.amountPaise !== amountPaise
-        )
-          throw problem(
-            409,
-            "Payment details changed. Refresh before recording.",
-          );
-        return prior;
-      }
-      const receipts = await Receipt.find({student:id,voidedAt:null}).session(session).lean();
-      const charges = await FeeCharge.find({student:id}).session(session).lean();
-      const cycle = monthlyCycle(s.joiningDate,summarize(receipts,charges),dateAt(Date.now()));
-      if (!["Paid","Due","Unpaid"].includes(cycle.status) || cycle.from !== from || cycle.through !== through)
-        throw problem(409,"This month is already paid or the due period changed. Refresh the profile.");
-      if ((cycle.remaining || s.monthlyFeePaise) !== amountPaise)
-        throw problem(400,"Check the monthly amount in fee settings and refresh the profile.");
-      const [saved] = await Receipt.create(
-        [
-          {
-            student: id,
-            name: s.fullName,
-            libraryId: s.studentId,
-            receivedBy: req.user.id,
-            from,
-            through,
-            amountPaise,
-            mode,
-            requestId,
-          },
-        ],
-        { session },
-      );
-      return saved;
-    });
+    const upiReference = mode === "UPI" ? String(req.body.upiReference || "").trim() : "";
+    if (upiReference && !/^\d{12}$/.test(upiReference)) throw problem(400,"Enter the 12-digit bank UTR.");
+    return recordPayment({id, amount:amountInPaise(amount), mode, upiReference:upiReference || undefined, requestId, from, through,
+      expectedBalance:req.body.expectedBalance, actor:req.user.id});
   }),
 );
 router.post(
@@ -259,6 +222,7 @@ router.post(
           409,
           "Choose your registered shift before seat allocation.",
         );
+      await requireSeatPayment(s._id, session);
       if ((await seatChoices(session))[shift].length)
         throw problem(409, "Seats are available. Use the dashboard seat map.");
       await Queue.create([{ student: s.id, shift }], { session });
@@ -409,7 +373,7 @@ for (const [path, Model] of [["queue", Queue], ["leave", Leave], ["issues", Issu
 router.delete("/records/fees/:id", adminOnly, endpoint(async (req) => {
   await checkAdmin(req);
   const voidReason = details(req.body?.reason, 200);
-  const result = await Receipt.updateOne({ _id: req.params.id, voidedAt: null }, {
+  const result = await Receipt.updateOne({ _id: req.params.id, voidedAt: null, mode:{$in:["Cash","UPI"]} }, {
     $set: { voidedAt: new Date(), voidedBy: req.user.id, voidReason }
   });
   if (!result.matchedCount) throw problem(409, "Receipt already removed or unavailable.");

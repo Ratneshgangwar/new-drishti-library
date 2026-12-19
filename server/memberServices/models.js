@@ -5,6 +5,9 @@ const receipt = new Schema(
   {
     student: owner,
     receivedBy: owner,
+    allocations: {type:[new Schema({from:String, through:String, amountPaise:Number},{_id:false})], default:undefined},
+    unappliedPaise: Number,
+    upiReference: String,
     name: String,
     libraryId: String,
     amountPaise: Number,
@@ -19,6 +22,7 @@ const receipt = new Schema(
   { timestamps: true },
 );
 receipt.index({ requestId: 1 }, { unique: true });
+receipt.index({ upiReference: 1 }, { unique: true, sparse: true });
 receipt.index({ student: 1, from: 1, through: 1 });
 
 const queue = new Schema(

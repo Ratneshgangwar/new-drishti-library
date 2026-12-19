@@ -2,6 +2,7 @@ export default function SeatMap({
   seats,
   currentSeatId,
   onRequestSeat,
+  paymentRequired = false,
   requestingSeatId,
 }) {
   const getSeatClass = (seat) => {
@@ -33,7 +34,7 @@ export default function SeatMap({
     }
 
     if (seat.status === "AVAILABLE") {
-      return "Available - Click to request";
+      return paymentRequired ? "Pay current fees before requesting a seat" : "Available - Click to request";
     }
 
     if (seat.status === "OCCUPIED") {
@@ -102,7 +103,7 @@ export default function SeatMap({
                 className={getSeatClass(seat)}
                 title={getSeatTitle(seat)}
                 disabled={
-                  seat.status !== "AVAILABLE" ||
+                  paymentRequired || seat.status !== "AVAILABLE" ||
                   seat._id === currentSeatId ||
                   requestingSeatId === seat._id
                 }
@@ -140,7 +141,7 @@ export default function SeatMap({
                 className={getSeatClass(seat)}
                 title={getSeatTitle(seat)}
                 disabled={
-                  seat.status !== "AVAILABLE" ||
+                  paymentRequired || seat.status !== "AVAILABLE" ||
                   seat._id === currentSeatId ||
                   requestingSeatId === seat._id
                 }

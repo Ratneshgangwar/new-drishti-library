@@ -62,10 +62,12 @@ export default function Dashboard() {
 
     if (student?._id || student?.id) {
       loadLatestProfile();
+      window.addEventListener("focus", loadLatestProfile);
     }
 
     return () => {
       mounted = false;
+      window.removeEventListener("focus", loadLatestProfile);
     };
   }, [student]);
 
@@ -235,6 +237,11 @@ export default function Dashboard() {
     if (currentSeat) {
       setError(`You already have seat ${currentSeat.seatNumber} allocated.`);
 
+      return;
+    }
+
+    if (profile?.feeCycle?.paidCurrent === false) {
+      setError("A payment for your current fee period is required before requesting a seat.");
       return;
     }
 
@@ -444,14 +451,17 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="profile-view-button"
-            onClick={() => navigate("/profile")}
-          >
-            View Profile
-            <span>→</span>
-          </button>
+          <div className="dashboard-account-links">
+            <Link className="profile-view-button" to="/profile#my-fees">My fees</Link>
+            <button
+              type="button"
+              className="profile-view-button"
+              onClick={() => navigate("/profile")}
+            >
+              View Profile
+              <span>→</span>
+            </button>
+          </div>
         </section>
 
         {/* =================================================
@@ -667,6 +677,7 @@ export default function Dashboard() {
             <SeatMap
               seats={seats}
               currentSeatId={currentSeatId}
+              paymentRequired={profile?.feeCycle?.paidCurrent === false}
               onRequestSeat={handleRequestSeat}
               requestingSeatId={requestingSeatId}
             />
@@ -674,8 +685,7 @@ export default function Dashboard() {
         </section>
 
         {availableSeats.length > 0 && !currentSeat && shift && hasShiftData && <p className="seat-map-help">
-          Click an <strong>AVAILABLE</strong> seat to submit a seat request.
-          Admin approval is required before the seat is allocated.
+          {profile?.feeCycle?.paidCurrent === false ? <Link to="/member-services">Pay current fees before requesting a seat</Link> : <>Click an <strong>AVAILABLE</strong> seat to submit a seat request. Admin approval is required before allocation.</>}
         </p>}
       </main>
     </div>

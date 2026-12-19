@@ -1,0 +1,13 @@
+.ms .upi-panel:not(:empty) {margin:1.1rem 0;padding:clamp(1rem,3vw,1.5rem);border:1px solid #c8ddd4;border-radius:14px;background:#f5faf7}
+.ms .upi-panel:empty {display:none}
+.ms .upi-panel h3 {margin:0 0 .75rem}
+.ms .upi-panel form {max-width:36rem}
+.ms .upi-panel fieldset {display:grid;gap:12px;min-width:0;border:0;padding:0;margin:0}
+.ms .upi-panel button,.ms .upi-open {justify-self:start;min-height:42px}
+.ms .upi-panel summary {cursor:pointer;font-weight:650}
+.ms .upi-transfer {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.ms .upi-transfer>div {flex:1 1 12rem;min-width:0}
+.ms .upi-code {width:min(100%,260px);height:auto;background:white;border-radius:8px}
+.ms .upi-open {display:inline-flex;align-items:center;padding:0 14px;background:#155648;color:#fff;border-radius:8px;text-decoration:none}
+.ms .upi-panel button.upi-secondary {background:#fff;color:#164a40;border:1px solid #94afa2}
+.ms .upi-review li {gap:12px}

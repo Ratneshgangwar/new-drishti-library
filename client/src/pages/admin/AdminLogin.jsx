@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
 
-export default function AdminLogin() {
+export default function AdminLogin({afterLogin = "/admin/dashboard"}) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -44,16 +44,10 @@ export default function AdminLogin() {
     try {
       setLoading(true);
 
-      console.log("=================================");
-      console.log("ADMIN LOGIN REQUEST");
-      console.log("EMAIL:", email);
-
       const response = await adminApi.post("/admin/login", {
         email,
         password,
       });
-
-      console.log("ADMIN LOGIN RESPONSE:", response.data);
 
       if (!response.data?.success) {
         throw new Error(response.data?.message || "Admin login failed.");
@@ -78,21 +72,10 @@ export default function AdminLogin() {
 
       localStorage.setItem("library_admin", JSON.stringify(admin || {}));
 
-      console.log("ADMIN TOKEN SAVED SUCCESSFULLY");
-
-      /*
-       * Go directly to admin dashboard.
-       */
-
-      navigate("/admin/dashboard", {
+      navigate(afterLogin, {
         replace: true,
       });
     } catch (err) {
-      console.error("=================================");
-
-      console.error("ADMIN LOGIN ERROR:", err);
-
-      console.error("ADMIN LOGIN RESPONSE:", err.response?.data);
 
       setError(
         err.response?.data?.message ||

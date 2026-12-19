@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Student = require("../models/Student");
 const Seat = require("../models/Seat");
+const {aadhaarStatus,aadhaarUrl} = require("../utils/aadhaar");
 
 const {
   hashPassword,
@@ -107,24 +108,20 @@ async function photoResponse(photo) {
   return { url, publicId: "" };
 }
 
-function aadhaarStatus(document) {
-  return {
-    uploaded: Boolean(document?.url || isR2Key(document?.publicId)),
-    verified: Boolean(document?.verified),
-  };
-}
-
 async function viewMyAadhaar(req, res) {
   res.set("Cache-Control", "private, no-store");
+  const side = req.query?.side ?? "front";
+  if (side !== "front" && side !== "back") return fail(res, 400, "Choose front or back.");
   try {
     const student = await Student.findOne({ _id: req.user.id, role: "student" })
-      .select("aadhaarDocument accountStatus").lean();
+      .select("aadhaarDocument accountStatus +aadhaarBackKey").lean();
     if (!student || ["blocked", "inactive"].includes(student.accountStatus))
       return fail(res, 403, "Student access unavailable.");
     const doc = student.aadhaarDocument;
-    if (!aadhaarStatus(doc).uploaded) return fail(res, 404, "Document unavailable.");
-    if (!doc.verified) return fail(res, 403, "Aadhaar verification is pending.");
-    const url = isR2Key(doc.publicId) ? await getR2SignedUrl(doc.publicId) : doc.url;
+    const status = aadhaarStatus(doc, student.aadhaarBackKey);
+    if (!(side === "front" ? status.frontUploaded : status.backUploaded)) return fail(res, 404, "Document unavailable.");
+    if (!status.verified) return fail(res, 403, "Aadhaar verification is pending.");
+    const url = await aadhaarUrl(doc, student.aadhaarBackKey, side);
     return res.json({ url });
   } catch {
     return fail(res, 503, "Unable to open your document. Please retry.");
@@ -145,7 +142,7 @@ async function studentSummary(student) {
     course: student.course,
     preferredShift: student.preferredShift,
     photo: await photoResponse(student.photo),
-    aadhaarDocument: aadhaarStatus(student.aadhaarDocument),
+    aadhaarDocument: aadhaarStatus(student.aadhaarDocument, student.aadhaarBackKey),
     role: student.role,
     accountStatus: student.accountStatus,
   };
@@ -210,11 +207,13 @@ async function registerStudent(req, res) {
     }
 
     const fullName = clean(body.fullName);
-    const mobile = clean(body.mobile);
+    const phoneDigits = value => clean(value).replace(/[ ()-]/g, "").replace(/^(?:\+91|91)(?=\d{10}$)/, "");
+    const mobile = phoneDigits(body.mobile);
     const email = clean(body.email).toLowerCase();
     const fatherName = clean(body.fatherName);
     const joiningDate = clean(body.joiningDate);
-    const parentMobile = clean(body.parentMobile);
+    const parentMobile = phoneDigits(body.parentMobile);
+    if (mobile && mobile === parentMobile) return fail(res, 400, "Use a different phone number for your parent or guardian.");
     const {monthDays,dateAt} = require("../attendance/calendar");
     if (!monthDays(joiningDate.slice(0,7)).includes(joiningDate) || joiningDate > dateAt(Date.now()))
       return fail(res, 400, "Enter a valid joining date up to today.");
@@ -230,7 +229,7 @@ async function registerStudent(req, res) {
       !email ||
       typeof password !== "string" ||
       !password ||
-      !fatherName ||
+      !fatherName || !clean(body.motherName) || !clean(body.course) ||
       !address
     ) {
       return fail(res, 400, "Please fill all required fields.");
@@ -343,7 +342,7 @@ async function loginStudent(req, res) {
     const student = await Student.findOne({
       email,
       role: "student",
-    }).select("+password");
+    }).select("+password +aadhaarBackKey");
 
     if (
       !student?.password ||
@@ -390,7 +389,7 @@ async function loginStudent(req, res) {
 async function getStudentProfile(req, res) {
   try {
     const student = await Student.findById(req.user.id)
-      .select("-password")
+      .select("-password +aadhaarBackKey")
       .lean();
 
     if (!student) {
@@ -425,15 +424,16 @@ async function getStudentProfile(req, res) {
     }
 
     const feePeriods = await require("../memberServices/ledger").ledger({student:student._id});
-    const feeCycle = require("../memberServices/monthlyCycle").monthlyCycle(student.joiningDate,feePeriods,require("../attendance/calendar").dateAt(Date.now()));
+    const account = require("../memberServices/billing").feeAccount(student, feePeriods, require("../attendance/calendar").dateAt(Date.now()));
+    const {aadhaarBackKey, ...profile} = student;
     return res.json({
       success: true,
       student: {
-        ...student,
-        feePeriods, feeCycle,
+        ...profile,
+        feePeriods:account.periods, feeCycle:account.cycle,
         seat: seat || null,
         photo: await photoResponse(student.photo),
-        aadhaarDocument: aadhaarStatus(student.aadhaarDocument),
+        aadhaarDocument: aadhaarStatus(student.aadhaarDocument, aadhaarBackKey),
       },
     });
   } catch (error) {
@@ -466,7 +466,7 @@ async function updateProfilePhoto(req, res) {
       { _id: student._id },
       { $set: { photo } },
       { new: false, runValidators: true },
-    ).lean();
+    ).select("+aadhaarBackKey").lean();
 
     writeCompleted = true;
 

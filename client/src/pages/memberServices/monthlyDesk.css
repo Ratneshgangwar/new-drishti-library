@@ -25,3 +25,10 @@
 #root .monthly-desk .desk-empty span {color:#50685b;font-size:.9rem}
 @media(max-width:700px){#root .monthly-desk .desk-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#root .monthly-desk .desk-fields button{grid-column:1/-1}}
 @media(max-width:420px){#root .monthly-desk .desk-fields{grid-template-columns:minmax(0,1fr)}}
+
+#root .monthly-desk .desk-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+#root .desk-totals > div {padding:12px;border:1px solid #dce5de;border-radius:10px}
+#root .desk-totals dt,#root .monthly-desk .desk-hint {color:#51685b;font-size:.87rem}
+#root .desk-totals dd {margin:.3rem 0 0;font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+#root .monthly-desk .desk-payment {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:end}
+#root .monthly-desk .desk-hint {display:block;margin:.6rem 0 0}

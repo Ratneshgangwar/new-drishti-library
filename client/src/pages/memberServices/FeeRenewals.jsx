@@ -5,11 +5,11 @@ export function DueSlip({student}) {
   const cycle = student.feeCycle;
   if (!["Due", "Unpaid"].includes(cycle?.status)) return null;
 
-  const amount = cycle.remaining || student.monthlyFeePaise;
+  const amount = cycle.totalDue || cycle.remaining || student.monthlyFeePaise;
   if (!amount) return <small>पहले विद्यार्थी की मासिक फीस दर्ज करें।</small>;
   if (!/^\d{10}$/.test(student.mobile)) return <small>विद्यार्थी का मोबाइल नंबर जाँचें।</small>;
 
-  const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  const today = new Date(Date.parse(cycle.from) - cycle.days * 86400000).toISOString().slice(0, 10);
   const earliest = cycle.from > today ? cycle.from : today;
   const last = deadline || (cycle.from >= today ? cycle.from : "");
   const format = day => new Intl.DateTimeFormat("hi-IN", {
@@ -19,7 +19,9 @@ export function DueSlip({student}) {
   const fee = "₹" + (amount / 100).toLocaleString("en-IN");
   const text = last && last >= earliest ? [
     "प्रिय छात्र " + student.fullName.trim() + ",",
-    "आपको सूचित किया जाता है कि New Drishti Library की आपकी मासिक फीस (" + fee + ") " + format(cycle.from) + " से बकाया है।",
+    cycle.from > today
+      ? "New Drishti Library की आपकी अगली मासिक फीस " + fee + " की देय तारीख " + format(cycle.from) + " है।"
+      : "New Drishti Library की आपकी कुल बकाया फीस " + fee + " है। पहली बकाया अवधि " + format(cycle.from) + " से शुरू हुई थी।",
     "असुविधा से बचने और अपनी सीट सुनिश्चित रखने के लिए कृपया " + format(last) + " तक अपनी बकाया राशि जमा करा दें।",
     "भुगतान के बाद रसीद अवश्य प्राप्त करें या स्क्रीनशॉट भेजें।",
     "सादर,\nप्रबंधन टीम, New Drishti Library\n6394468584"
@@ -45,28 +47,32 @@ export default function FeeRenewals({students,onViewStudent}) {
   const [query, setQuery] = useState("");
   const eligible = students.filter(s=>!["blocked","inactive"].includes(s.accountStatus));
   const filters = ["All","Paid","Due","Unpaid","Needs setup"];
-  function matches(s,f) {
+  function statusOf(s) {
     const status = s.feeCycle?.status;
-    return f==="All" || (f==="Needs setup" ? !["Paid","Due","Unpaid"].includes(status) || !s.monthlyFeePaise : status===f);
+    return s.joiningDate && s.monthlyFeePaise && ["Paid","Due","Unpaid"].includes(status) ? status : "Needs setup";
   }
+  const matches = (s,f) => f==="All" || statusOf(s)===f;
   const term = query.trim().toLowerCase().replace(/\s+/g, " ");
   const phone = /^[+\d ()-]+$/.test(term) ? term.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "") : "";
   const found = eligible.filter(s => !term ||
     [s.fullName, s.studentId].some(value => String(value || "").toLowerCase().replace(/\s+/g, " ").includes(term)) ||
     (phone && String(s.mobile || "").includes(phone)));
   const rows = found.filter(s=>matches(s,filter));
-  return <section><h3>Fees &amp; renewals</h3>
+  return <section className="fee-paper fee-directory">
+    <div className="fee-section-head"><h3>Student fees</h3><span className="fee-count">{rows.length} / {eligible.length}</span></div>
     <label htmlFor="fee-student-search">Search students</label>
-    <input id="fee-student-search" type="search" placeholder="Name, student ID or mobile number"
-      value={query} onChange={e=>setQuery(e.target.value)}
-      style={{display:"block",width:"100%",maxWidth:"32rem",boxSizing:"border-box",minHeight:44,padding:"8px 12px",margin:"6px 0 14px",border:"1px solid #a7bdb1",borderRadius:9}}/>
+    <input id="fee-student-search" type="search" placeholder="Name, student ID or mobile number" value={query} onChange={e=>setQuery(e.target.value)}/>
     <div className="fee-filters" role="group" aria-label="Filter by fee status">{filters.map(f=>
-      <button type="button" key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f} ({found.filter(s=>matches(s,f)).length})</button>)}</div>
-    <ul className="ms-scroll">{rows.map(s=><li key={s._id}><div><strong>{s.fullName}</strong>
-      <small>{s.studentId} · {s.feeCycle?.status}</small>
-      {s.feeCycle?.from && <small>Due date · {s.feeCycle.from}</small>}
-      <DueSlip student={s}/></div>
-      <button onClick={()=>onViewStudent(s._id)}>Open profile</button></li>)}</ul>
-    {!rows.length && <p role="status">{term ? "No matching students in this filter." : "No students in this filter."}</p>}
+      <button type="button" key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}><span>{f}</span> <b>{found.filter(s=>matches(s,f)).length}</b></button>)}</div>
+    <ul className="fee-student-list">{rows.map(s=><li key={s._id}>
+      <div className="fee-student-name"><strong>{s.fullName}</strong><small>{s.studentId}</small></div>
+      <div className="fee-student-balance"><span className="fee-status" data-status={statusOf(s)}>{statusOf(s)}</span>
+        {s.feeCycle?.monthsDue > 0 && <small>₹{(s.feeCycle.totalDue/100).toLocaleString("en-IN")} <span>outstanding</span></small>}
+        {s.feeCycle?.from && statusOf(s)!=="Needs setup" && <small><span>Due date</span> · {s.feeCycle.from}</small>}
+      </div>
+      <button type="button" onClick={()=>onViewStudent(s._id)}>Open profile</button>
+      {["Due","Unpaid"].includes(statusOf(s)) && <details className="fee-remind"><summary>Fee reminder</summary><DueSlip student={s}/></details>}
+    </li>)}</ul>
+    {!rows.length && <p className="fee-empty" role="status">{term ? "No matching students in this filter." : "No students in this filter."}</p>}
   </section>;
 }

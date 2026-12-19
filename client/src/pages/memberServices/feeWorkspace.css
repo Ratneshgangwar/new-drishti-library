@@ -1,0 +1,72 @@
+/* Payment desk: one destination for each task and a persistent tab strip. */
+#root .fee-workspace {display:grid;gap:1rem;min-width:0}
+#root .fee-workspace .fee-view-nav {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0;
+  background:#e8f0eb;border:1px solid #cbdad1;border-radius:14px
+}
+#root .fee-view-nav button {
+  display:flex;align-items:center;justify-content:center;gap:.45rem;background:transparent;border:1px solid transparent;
+  min-height:44px;padding:8px;border-radius:10px;color:#315348;line-height:1.25;font-weight:650
+}
+#root .fee-view-nav button[aria-pressed=true] {background:#193f34;color:white;box-shadow:0 2px 5px #123e3026}
+#root .fee-view-nav b,.fee-count {font-size:.8rem;border-radius:12px;padding:.15rem .5rem;background:#f1e1b9;color:#604515;font-variant-numeric:tabular-nums}
+#root .fee-paper {min-width:0;padding:clamp(14px,2.5vw,26px);border:1px solid #ccdcd2;border-radius:16px;background:white;color:#193b30}
+#root .fee-paper h3 {margin:0;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.25;color:#173b2e}
+#root .fee-paper p {margin:.75rem 0}
+#root .fee-section-head,.fee-report-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1rem}
+#root .fee-count {color:#375246;background:#edf3ed}
+#root .fee-directory label {font-size:.9rem}
+#root #fee-student-search {display:block;width:100%;min-height:46px;margin:6px 0 12px;background:#fbfcfa}
+#root .fee-filters {gap:6px}
+#root .fee-filters button {min-height:38px;display:inline-flex;gap:.35rem;align-items:center;border-radius:20px;padding:5px 12px}
+#root .fee-filters b {font-size:.8rem;font-variant-numeric:tabular-nums}
+#root .fee-student-list {margin:1rem 0 0;padding:0;list-style:none;max-height:36rem;overflow:auto;scrollbar-gutter:stable}
+#root .fee-student-list li {
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:8px 14px;
+  border:0;border-top:1px solid #dbe6de;padding:14px 3px
+}
+#root .fee-student-name,#root .fee-student-balance,.qr-recipient > div {display:grid;justify-items:start;gap:4px;min-width:0;overflow-wrap:anywhere}
+#root .fee-remind {grid-column:1/-1;font-size:.9rem}
+#root .fee-remind summary {color:#275b4a;cursor:pointer;width:fit-content;padding:4px 0}
+#root .fee-remind[open] > div {max-width:22rem;padding:10px 12px;border:1px solid #d8e4dc;border-radius:10px}
+#root .fee-status {display:inline-block;border-radius:20px;padding:4px 9px;background:#eaf0eb;color:#3c5346;font-size:.83rem;font-weight:700}
+#root .fee-status[data-status=Paid] {background:#dcf2e6;color:#165439}
+#root .fee-status[data-status=Due] {background:#fff0ce;color:#745014}
+#root .fee-status[data-status=Unpaid] {background:#fae6df;color:#893a27}
+#root .qr-recipient {display:flex;align-items:center;gap:clamp(12px,3vw,22px);flex-wrap:wrap;margin:1rem 0}
+#root .qr-recipient small {color:#576c60}
+#root .qr-thumbnail {display:block;width:min(140px,100%);height:auto;padding:7px;box-sizing:border-box;background:white;border:1px solid #c5d6ca;border-radius:10px}
+#root .qr-settings form,#root .qr-settings fieldset {margin:0;min-width:0}
+#root .qr-settings fieldset {display:grid;gap:12px;border:0;padding:0}
+#root .qr-file-label {display:grid;gap:6px;padding:clamp(14px,2.5vw,24px);border:1.5px dashed #80a995;border-radius:12px;background:#f4f8f3;color:#173f30}
+#root .qr-file-label small {font-weight:400}
+#root .qr-file-label input {width:100%;max-width:100%;background:none;border:0;box-shadow:none;padding:6px 0;font-size:.88rem}
+#root .qr-file-label input::file-selector-button {border:0;border-radius:8px;background:#155644;color:white;font:inherit;font-weight:650;padding:10px 14px;margin-inline-end:10px;cursor:pointer}
+#root .qr-draft {padding:14px;border:1px solid #c5d5c6;border-radius:12px}
+#root .qr-draft .qr-recipient {margin-top:0}
+#root .qr-confirm {display:flex;align-items:center;gap:.7rem;margin:0 0 .8rem;font-size:.93rem}
+#root .qr-confirm input {width:1.12rem;min-width:1.12rem;height:1.12rem;min-height:0;accent-color:#145741}
+#root .qr-settings .upi-secondary,#root .upi-review .upi-secondary {background:white;color:#334e41;border:1px solid #b9cdc0}
+#root .fee-report-controls {align-items:end;justify-content:flex-start;margin:1rem 0 0}
+#root .fee-report-controls input {min-height:42px}
+#root .fee-paper .fee-notice {padding:10px 14px;background:#eaf5ec;color:#1c543b;border-radius:9px}
+#root .fee-paper .upi-review {padding:0}
+#root .fee-paper .upi-review li {padding:14px 0;gap:8px 18px}
+#root .fee-paper .upi-review small {margin-top:4px}
+#root .fee-paper .fee-empty {padding:14px;background:#f4f7f2;border-radius:10px}
+#root .ms .fee-summary dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+#root .ms .fee-summary dl > div {padding:12px 14px;border:1px solid #dce7df;border-radius:10px;background:#f4f8f3}
+#root .ms .fee-summary dd {font-size:clamp(1rem,2vw,1.2rem);line-height:1.35}
+#root .fee-summary details > summary {padding-block:8px}
+#root .fee-workspace :is(button,input,select,summary):focus-visible {outline:3px solid #29789a;outline-offset:2px}
+#root .fee-workspace button:disabled {opacity:.6;cursor:default}
+@media(max-width:650px) {
+  #root .fee-workspace .fee-view-nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #root .fee-student-list {max-height:none;overflow:visible}
+  #root .fee-student-list li {grid-template-columns:minmax(0,1fr) auto;gap:.6rem}
+  #root .fee-student-balance {justify-items:end;text-align:end}
+  #root .fee-student-list li > button {justify-self:start}
+  #root .fee-student-list .fee-remind {grid-column:auto;justify-self:end}
+  #root .fee-student-list .fee-remind[open] {grid-column:1/-1;justify-self:stretch}
+  #root .fee-paper .ms-actions {gap:6px}
+}

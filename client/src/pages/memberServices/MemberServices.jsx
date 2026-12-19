@@ -1,6 +1,6 @@
-import FeeRenewals from "./FeeRenewals";
+import {StudentUpi} from "./DirectUpi";
+import AdminFees from "./AdminFees";
 import {ReceiptList,ReceiptView} from "./FeeReceipts";
-import MonthlyFeesExport from "./MonthlyFeesExport";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { ExamHub } from "../exams/ExamHub";
@@ -259,6 +259,8 @@ function IssuesTab({ data, admin, act, busy }) {
   );
 }
 export default function MemberServices({ admin = false, onViewStudent, section }) {
+  const adminFees = admin && section === "Fees";
+  const profileFees = !admin && section === "Fees";
   const [params] = useSearchParams();
   const [tab, setTab] = useState(section || (!admin && ({waiting:"Waiting list",leave:"Leave",issues:"Seat issues"})[params.get("tab")]) || tabs[0]),
     [data, setData] = useState(null),
@@ -289,17 +291,19 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     const id = ++sequence.current;
     setRefreshing(true);
     try {
-      const response = await request("get", admin ? "/admin" : "/mine");
+      const resource = admin ? "/admin" : "/mine";
+      const response = await request("get", (adminFees || profileFees) ? resource+"?section=fees" : resource);
       if (id === sequence.current) { setData(response.data); setError(""); }
     } catch (e) {
       if (id === sequence.current) setError(message(e));
     } finally {
       if (id === sequence.current) setRefreshing(false);
     }
-  }, [request, admin]);
+  }, [request, admin, adminFees, profileFees]);
   useEffect(() => {
-    load();
-    return () => { sequence.current++; };
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) load(); });
+    return () => { mounted = false; sequence.current += 1; };
   }, [load]);
   useEffect(() => {
     if (!admin || tab !== "Waiting list" || busy) return;
@@ -307,10 +311,17 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     return () => window.clearInterval(timer);
   }, [admin, tab, busy, load]);
   useEffect(()=>{
-    if (!admin || tab!=="Fees") return;
+    if (tab!=="Fees") return;
+    const incoming = e => { if (e.data?.type === "library-fees-changed") load(); };
+    navigator.serviceWorker?.addEventListener("message",incoming);
+    window.addEventListener("focus",load);
     window.addEventListener("library-fees-changed",load);
-    return ()=>window.removeEventListener("library-fees-changed",load);
-  },[load,admin,tab]);
+    return ()=>{
+      navigator.serviceWorker?.removeEventListener("message",incoming);
+      window.removeEventListener("focus",load);
+      window.removeEventListener("library-fees-changed",load);
+    };
+  },[load,tab]);
   const [refreshCount, setRefreshCount] = useState(0);
   async function act(method, url, body, after) {
     if (busy) return;
@@ -327,10 +338,10 @@ export default function MemberServices({ admin = false, onViewStudent, section }
     }
   }
   return (
-    <section className="ms">
-      {!admin && <DashboardLink />}
+    <section className="ms" id={profileFees ? "my-fees" : undefined} aria-label={profileFees ? "My fees" : undefined}>
+      {!admin && !profileFees && <DashboardLink />}
       <header>
-        <h2>{section || "Fees & student services"}</h2>
+        <h2>{profileFees ? "My fees" : adminFees ? "Fees & renewals" : section || "Fees & student services"}</h2>
         <button
           disabled={busy || refreshing}
           onClick={() => {
@@ -342,7 +353,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
           {refreshing ? "Refreshing…" : "Refresh"}
         </button>
       </header>
-      {!admin && <LanguageSwitch />}
+      {!admin && !profileFees && <LanguageSwitch />}
       {!section && <nav aria-label="Student services">
         {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs).map((t) => (
           <button
@@ -369,17 +380,12 @@ export default function MemberServices({ admin = false, onViewStudent, section }
           <>
             {tab === "Fees" &&
               (admin ? (
-                <>
-                  <MonthlyFeesExport today={data.today}/>
-                  <FeeRenewals students={data.students} onViewStudent={onViewStudent}/>
-                </>
+                <AdminFees data={data} {...{act,busy,request,onViewStudent}} reload={load}/>
               ) : (
                 <>
-                  <FeeSummary cycle={data.feeCycle} periods={data.periods}/>
-                  <p>
-                    Pay at the counter by cash or UPI. Your receipt appears
-                    after staff confirm the payment.
-                  </p>
+                  <FeeSummary cycle={data.feeCycle} periods={data.periods} monthlyFeePaise={data.monthlyFeePaise}/>
+                  <StudentUpi data={data.upi} cycle={data.feeCycle} {...{act,busy}}/>
+                  {data.upi?.enabled === false && !data.upi.active && <p>Online payments are not enabled yet. You can pay at reception by cash or UPI.</p>}
                   <h3>My receipts</h3>
                   <ReceiptList rows={data.receipts} onOpen={setReceipt} />
                 </>

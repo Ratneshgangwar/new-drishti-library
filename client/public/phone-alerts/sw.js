@@ -11,6 +11,10 @@ self.addEventListener("push", event => {
     body:payload.text || (renewal?"Your membership renewal is due soon.":null) || (oldIssue?"A new seat issue needs attention.":"Test alert received."),
     icon:"/LibraryLogo.png",tag:payload.tag,data:{url}
   }).then(async () => {
+    if (url === "/admin/dashboard?panel=fees" || url === "/member-services") {
+      for (const client of await self.clients.matchAll({type:"window",includeUncontrolled:true}))
+        client.postMessage({type:"library-fees-changed"});
+    }
     if(payload.tag!=="portal-test") return;
     for(const client of await self.clients.matchAll({type:"window",includeUncontrolled:true}))
       client.postMessage({type:"portal-test-shown",role:admin?"admin":"student"});

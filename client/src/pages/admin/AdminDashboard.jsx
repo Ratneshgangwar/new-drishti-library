@@ -1,8 +1,9 @@
+import AadhaarDocuments from "./AadhaarDocuments";
 import ProfileAccounts from "../memberServices/ProfileAccounts";
 
 import { stopPhoneAlerts } from "../../notifications/phone";
 import { LanguageSwitch } from "../../language/LanguageBar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import adminApi from "../../services/adminApi";
@@ -111,7 +112,7 @@ function DailySeatForm({ student, afterSave }) {
           },
         },
       );
-      await afterSave();
+      await afterSave(student._id);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     } finally {
@@ -247,6 +248,8 @@ export default function AdminDashboard() {
   ========================================================= */
 
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const detailRequest = useRef(0);
+  const openStudentId = useRef(null);
   const [studentDetailLoading, setStudentDetailLoading] = useState(false);
   const [studentDetailError, setStudentDetailError] = useState("");
 
@@ -515,13 +518,25 @@ export default function AdminDashboard() {
      VIEW STUDENT
   ========================================================= */
 
-  const handleViewStudent = async (studentId) => {
-    if (!studentId) return;
+  function closeStudentDetail() {
+    detailRequest.current++;
+    openStudentId.current = null;
+    setSelectedStudent(null);
+    setStudentDetailError("");
+    setStudentDetailLoading(false);
+  }
+
+  const handleViewStudent = async (studentId, refresh = false) => {
+    if (!studentId || (refresh && openStudentId.current !== studentId)) return;
+    openStudentId.current = studentId;
+    const version = ++detailRequest.current;
 
     try {
-      setStudentDetailLoading(true);
+      if (!refresh) {
+        setStudentDetailLoading(true);
+        setSelectedStudent({student:null});
+      }
       setStudentDetailError("");
-      setSelectedStudent(null);
 
       const token = getAdminToken();
 
@@ -544,8 +559,9 @@ export default function AdminDashboard() {
         );
       }
 
-      setSelectedStudent(response.data);
+      if (version === detailRequest.current) setSelectedStudent(response.data);
     } catch (err) {
+      if (version !== detailRequest.current) return;
       console.error("Student Detail Error:", err);
 
       if (!handleAuthError(err)) {
@@ -556,9 +572,11 @@ export default function AdminDashboard() {
         );
       }
     } finally {
-      setStudentDetailLoading(false);
+      if (version === detailRequest.current) setStudentDetailLoading(false);
     }
   };
+
+  const refreshStudentDetail = studentId => handleViewStudent(studentId, true);
 
   /* =========================================================
      STUDENT STATUS
@@ -1109,6 +1127,12 @@ export default function AdminDashboard() {
       .join("")
       .toUpperCase();
   };
+
+  function refreshSeatAndStudent(studentId) {
+    return Promise.all([
+      refreshStudentDetail(studentId), loadSeats(), loadRequests(), loadDashboard(), loadStudents(search, statusFilter),
+    ]);
+  }
 
   const stats = dashboard?.students || {};
   const seats = dashboard?.seats || {};
@@ -2646,10 +2670,7 @@ export default function AdminDashboard() {
       {selectedStudent && (
         <div
           className="admin-student-modal-overlay"
-          onClick={() => {
-            setSelectedStudent(null);
-            setStudentDetailError("");
-          }}
+          onClick={closeStudentDetail}
         >
           <div
             className="admin-student-modal" role="dialog" aria-modal="true" aria-label="Student details"
@@ -2664,25 +2685,21 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 className="admin-modal-close"
-                onClick={() => {
-                  setSelectedStudent(null);
-                  setStudentDetailError("");
-                }}
+                onClick={closeStudentDetail}
                 aria-label="Close student details"
               >
                 ×
               </button>
             </div>
 
+            {studentDetailError && <p role="alert" className="admin-modal-error">{studentDetailError}</p>}
             {studentDetailLoading ? (
               <div className="admin-modal-loading">
                 <div className="admin-spinner dark" />
 
                 <p>Loading student details...</p>
               </div>
-            ) : studentDetailError ? (
-              <div className="admin-modal-error">{studentDetailError}</div>
-            ) : (
+            ) : !selectedStudent.student ? null : (
               (() => {
                 const student = selectedStudent.student;
 
@@ -2693,15 +2710,6 @@ export default function AdminDashboard() {
                 const photoUrl = resolveFileUrl(
                   student?.photo?.url || student?.photo?.secure_url || "",
                 );
-
-                const aadhaarUrl = resolveFileUrl(
-                  student?.aadhaarDocument?.url || "",
-                );
-
-                const isPdf = aadhaarUrl
-                  .toLowerCase()
-                  .split("?")[0]
-                  .endsWith(".pdf");
 
                 return (
                   <div className="admin-student-detail-content">
@@ -2738,7 +2746,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    <div className="profile-fee-panel"><ProfileAccounts key={student._id} student={student} reload={() => handleViewStudent(student._id)} /></div>
+                    <div className="profile-fee-panel"><ProfileAccounts key={student._id} student={student} reload={refreshStudentDetail} /></div>
                     {/* =====================================
                         PERSONAL INFORMATION
                     ====================================== */}
@@ -2867,15 +2875,7 @@ export default function AdminDashboard() {
                         <DailySeatForm
                           key={student._id}
                           student={student}
-                          afterSave={() =>
-                            Promise.all([
-                              handleViewStudent(student._id),
-                              loadSeats(),
-                              loadRequests(),
-                              loadDashboard(),
-                              loadStudents(search, statusFilter),
-                            ])
-                          }
+                          afterSave={refreshSeatAndStudent}
                         />
                       )}
                     </section>
@@ -2929,134 +2929,15 @@ export default function AdminDashboard() {
                           )}
                         </div>
 
-                        {/* AADHAAR */}
-
-                        <div className="admin-document-detail-card">
-                          <div className="admin-document-detail-heading">
-                            <strong>Aadhaar Card</strong>
-
-                            <span
-                              className={
-                                student?.aadhaarDocument?.verified
-                                  ? "document-verified"
-                                  : "document-pending"
-                              }
-                            >
-                              {student?.aadhaarDocument?.verified
-                                ? "✓ Verified"
-                                : "Pending Verification"}
-                            </span>
-                          </div>
-
-                          {aadhaarUrl ? (
-                            <>
-                              {isPdf ? (
-                                <div className="admin-pdf-box">
-                                  <span>📄</span>
-
-                                  <strong>Aadhaar PDF</strong>
-                                </div>
-                              ) : (
-                                <img
-                                  src={aadhaarUrl}
-                                  alt="Aadhaar document"
-                                  className="admin-detail-aadhaar-image"
-                                />
-                              )}
-
-                              <a
-                                href={aadhaarUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="admin-document-open-button"
-                              >
-                                Open Aadhaar ↗
-                              </a>
-
-                              <button
-                                type="button"
-                                className={
-                                  student?.aadhaarDocument?.verified
-                                    ? "admin-unverify-button"
-                                    : "admin-verify-button"
-                                }
-                                onClick={async () => {
-                                  try {
-                                    const token = getAdminToken();
-
-                                    if (!token) {
-                                      navigate("/admin/login", {
-                                        replace: true,
-                                      });
-                                      return;
-                                    }
-
-                                    const nextValue =
-                                      !student.aadhaarDocument.verified;
-
-                                    const response = await adminApi.patch(
-                                      `/admin/students/${student._id}/aadhaar`,
-                                      {
-                                        verified: nextValue,
-                                      },
-                                      {
-                                        headers: {
-                                          Authorization: `Bearer ${token}`,
-                                        },
-                                      },
-                                    );
-
-                                    if (!response.data?.success) {
-                                      throw new Error(
-                                        response.data?.message ||
-                                          "Unable to update Aadhaar verification.",
-                                      );
-                                    }
-
-                                    setSelectedStudent((previous) => ({
-                                      ...previous,
-
-                                      student: {
-                                        ...previous.student,
-
-                                        aadhaarDocument: {
-                                          ...previous.student.aadhaarDocument,
-
-                                          verified: nextValue,
-                                        },
-                                      },
-                                    }));
-
-                                    await loadStudents(search, statusFilter);
-                                  } catch (err) {
-                                    console.error(
-                                      "Aadhaar verification error:",
-                                      err,
-                                    );
-
-                                    if (!handleAuthError(err)) {
-                                      setStudentDetailError(
-                                        err.response?.data?.message ||
-                                          err.message ||
-                                          "Unable to update Aadhaar verification.",
-                                      );
-                                    }
-                                  }
-                                }}
-                              >
-                                {student?.aadhaarDocument?.verified
-                                  ? "Remove Verification"
-                                  : "✓ Verify Aadhaar"}
-                              </button>
-                            </>
-                          ) : (
-                            <div className="admin-document-empty">
-                              Aadhaar document not uploaded.
-                            </div>
-                          )}
-                        </div>
+                        <AadhaarDocuments key={student._id} student={student}
+                          onChange={patch=>setSelectedStudent(current=>{
+                            if (current?.student?._id !== student._id) return current;
+                            return {...current, student:{...current.student,
+                              aadhaarDocument:{...current.student.aadhaarDocument,...patch}}};
+                          })}
+                          onVerify={()=>loadStudents(search,statusFilter)}
+                        />
                       </div>
-                      <ProfileAccounts documentsOnly student={student} reload={() => handleViewStudent(student._id)} />
                     </section>
 
                     {/* =====================================
