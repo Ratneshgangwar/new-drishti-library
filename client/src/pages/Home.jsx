@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import "./home-session.css";
+import "./home-motion.css";
 
 const images = {
   readingRoom:
@@ -336,7 +337,7 @@ export default function Home({ page = "home" }) {
   const legacy = hash.slice(1) === "services" ? "features" : hash.slice(1);
   if (page === "home" && legacy && navItems.some(([id])=>id === legacy)) return <Navigate replace to={pagePath(legacy)} />;
   return (
-    <div className="nd-library-page drishti-home drishti-expanded">
+    <div className="nd-library-page drishti-home drishti-expanded" data-landing={page === "home" || undefined}>
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
           <Logo onClick={() => {closeMenu(); window.scrollTo(0,0);}} />
@@ -406,7 +407,12 @@ export default function Home({ page = "home" }) {
           ))}
 
           <div className="nd-hero-content">
-            <div className="nd-hero-badge">{slide.label}</div>
+            <div className="landing-hero-label">
+              <div className="nd-hero-badge">{slide.label}</div>
+              <div className="landing-book-scene" data-paused={paused || menuOpen} aria-hidden="true">
+                <div className="landing-books"><i /><i /><i /></div>
+              </div>
+            </div>
             <h1>{slide.title}</h1>
             <p>{slide.text}</p>
             <div className="nd-hero-buttons">
