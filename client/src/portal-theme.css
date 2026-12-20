@@ -81,3 +81,42 @@
     #root :is(.dashboard-card,.admin-panel,.community-board,.nd-library-page>main>section):not(:first-child) {animation:library-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
   }
 }
+
+@media screen {
+  /* Keep the surface and its foreground together across both navigation menus. */
+  #root aside.admin-sidebar,
+  #root nav#student-services-nav {
+    background:#fffaf3;
+    color:#342a24;
+    border:1px solid #ded2c4;
+    backdrop-filter:none;
+  }
+  #root .admin-sidebar .admin-sidebar-brand :is(strong,span),
+  #root .admin-sidebar .admin-sidebar-help :is(strong,span),
+  #root .admin-sidebar .admin-nav-group {color:#554538}
+  #root .admin-sidebar .admin-sidebar-help,
+  #root .admin-sidebar .admin-logout-button,
+  #root .student-nav-actions .student-signout {background:#f6eee4;color:#392e25;border:1px solid #ded2c4}
+  #root .admin-sidebar .admin-nav-item,
+  #root #student-services-nav .student-menu-section a {
+    box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;
+    min-height:44px;width:100%;border:1px solid transparent;border-radius:10px;
+    padding:9px 12px;gap:10px;background:transparent;color:#392e25;
+    font-size:.95rem;font-weight:650;text-decoration:none;text-align:start;
+  }
+  #root .admin-sidebar .admin-nav-item:is(:hover,.active),
+  #root #student-services-nav .student-menu-section a:is(:hover,[aria-current=page]) {
+    background:#f8e7d6;color:#622d1e;border-color:#e6cab3;
+  }
+  #root .admin-sidebar .admin-nav-icon {color:inherit}
+  #root .admin-sidebar-backdrop {backdrop-filter:none}
+  #root .admin-aadhaar-management .verification-row {
+    display:flex;align-items:center;justify-content:space-between;gap:12px 24px;
+    flex-wrap:wrap;padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid #ded2c4;
+  }
+  #root .verification-row .verification-status {background:#f6eee4;color:#514034;border-radius:20px;padding:5px 12px}
+  #root .verification-row .verification-status[data-verified=true] {color:#28573a;background:#e8f3e8}
+  #root .admin-aadhaar-management .verification-row button {background:#fff;color:#673c2c;border:1px solid #bc9f8f;margin:0}
+  #root .admin-aadhaar-management .document-editor fieldset {gap:16px;padding-top:4px}
+  #root .admin-aadhaar-management .document-editor input::file-selector-button {margin-inline-end:10px}
+}
