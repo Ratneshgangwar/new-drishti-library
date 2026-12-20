@@ -57,8 +57,8 @@ export default function FeedbackPage() {
       <form onSubmit={submit} onChange={() => { requestId.current = null; }}>
         <p>Your name, rating and review will appear publicly on the website.</p>
         <fieldset disabled={busy}>
-          {student ? <><small>Account details for the library admin</small><Identity record={{name:student.fullName, libraryId:student.studentId, email:student.email, mobile:student.mobile,
-            course:student.course, seatNumber:student.seat?.seatNumber, shift:student.preferredShift, accountStatus:student.accountStatus}} /></> :
+          {student ? <details className="review-private"><summary>Account details for the library admin</summary><Identity record={{name:student.fullName, libraryId:student.studentId, email:student.email, mobile:student.mobile,
+            course:student.course, seatNumber:student.seat?.seatNumber, shift:student.preferredShift, accountStatus:student.accountStatus}} /></details> :
             <><label>Full Name<input required maxLength={100} name="name" autoComplete="name" /></label>
             <label>Email (optional)<input type="email" maxLength={254} name="email" autoComplete="email" /></label>
             <label>Mobile (optional)<input type="tel" inputMode="tel" pattern="[0-9]{10}" maxLength={10} name="mobile" placeholder="10-digit mobile number" autoComplete="tel-national" /></label></>}
@@ -117,6 +117,7 @@ export function AdminFeedback() {
 }
 
 export function Reviews({ preview = false }) {
+  const [summary,setSummary] = useState(null);
   const [items, setItems] = useState([]), [next, setNext] = useState(null);
   const [busy, setBusy] = useState(true), [error, setError] = useState("");
   const controller = useRef(null);
@@ -130,6 +131,7 @@ export function Reviews({ preview = false }) {
         signal: active.signal, params: { before: before || undefined, preview: compact ? "1" : undefined },
       });
       if (active.signal.aborted) return;
+      if (!before) setSummary(data.summary);
       setItems(previous => before ? [...previous, ...data.items] : data.items);
       setNext(data.next);
     } catch {
@@ -144,6 +146,7 @@ export function Reviews({ preview = false }) {
       <Link className="review-compose" to="/feedback">Write a review</Link>
       {preview && <Link to="/reviews">See all reviews <span aria-hidden="true">→</span></Link>}
     </div></header>
+    {summary?.count > 0 && <p className="review-average"><strong>★ {summary.average.toFixed(1)} / 5</strong><span>Average rating · {summary.count} {summary.count === 1 ? "review" : "reviews"}</span></p>}
     <div className="review-grid">{items.map(row => <article className="review-tile" key={row._id}>
       <Stars rating={row.rating} /><p translate="no">{row.message}</p>
       <footer><Reviewer row={row} /><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"})}</time></footer>

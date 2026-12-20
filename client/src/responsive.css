@@ -978,3 +978,19 @@
   display:grid; place-items:center; align-content:center; box-sizing:border-box;
   width:100%; min-height:100vh; min-height:100dvh; margin:0; padding:16px; text-align:center;
 }
+
+#root a.student-dashboard-link,#root .register-page button.change-file-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.55rem;width:auto;height:auto;
+  min-height:44px;box-sizing:border-box;padding:.6rem 1rem;border-radius:10px;line-height:1.25;font-weight:650;
+}
+#root a.student-dashboard-link {background:#184f42;color:white;text-decoration:none}
+#root a.student-dashboard-link svg {flex:none;width:16px;height:16px}
+#root .register-page button.change-file-button {background:white;border:1px solid #97b9aa;color:#154d3d}
+#root .review-average {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;background:#eff6ef;border-radius:12px;padding:.9rem 1rem;color:#264d3c}
+#root .review-average strong {font-size:1.35rem}
+#root .review-private {background:#f3f7f5;padding:.8rem 1rem;border-radius:10px}
+#root .review-private summary {cursor:pointer;font-weight:600}
+#root .review-rating label input:checked + span {background:#155b49;color:white;border-color:#155b49}
+#root .review-rating label input:focus-visible + span {outline:3px solid #437cc1;outline-offset:2px}
+#root .feedback-page .feedback-card button[type=submit],#root .outstanding-export button {min-height:44px;padding:.65rem 1.2rem;border-radius:10px;background:#155b49;color:white;border:0;font-weight:650}
+#root .outstanding-export {border-top:1px solid #cfdfd6;margin-top:1rem;padding-top:1rem}

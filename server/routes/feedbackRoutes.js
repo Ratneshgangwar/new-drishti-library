@@ -204,8 +204,16 @@ function list(publicOnly) {
         const { _id, name, rating, message, createdAt, source } = row;
         return { _id, name, rating, message, createdAt, source, photoUrl };
       });
+      let summary;
+      if (publicOnly && !before) {
+        const [stats] = await Feedback.aggregate([
+          {$match:{publicReview:true,rating:{$gte:1,$lte:5}}},
+          {$group:{_id:null,average:{$avg:"$rating"},count:{$sum:1}}}
+        ]);
+        summary = {average:stats?.average ?? null,count:stats?.count ?? 0};
+      }
       return res.json({
-        items,
+        summary, items,
         next: rows.length > size ? items[size - 1]._id : null,
       });
     } catch (err) {
