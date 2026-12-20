@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 
+const monthlyFees = {
+  "8 AM – 2 PM": 400,
+  "2 PM – 8 PM": 400,
+  "8 AM – 8 PM": 700,
+  "8 PM – 8 AM": 700,
+  "24 Hours": 1200
+};
+
 export default function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -169,7 +177,7 @@ export default function Register() {
       formData.append("aadhaarDocument", aadhaar);
       await register(formData);
 
-      navigate("/dashboard");
+      navigate("/dashboard/fees");
     } catch (error) {
       setError(
         error.response?.data?.message ||
@@ -460,17 +468,12 @@ export default function Register() {
                     onChange={handleChange}
                   >
                     <option value="">Choose your daily timing</option>
-                    {[
-                      "8 AM – 2 PM",
-                      "2 PM – 8 PM",
-                      "8 AM – 8 PM",
-                      "8 PM – 8 AM",
-                      "24 Hours",
-                    ].map((time) => (
-                      <option key={time}>{time}</option>
+                    {Object.entries(monthlyFees).map(([time, fee]) => (
+                      <option key={time} value={time}>{time} · ₹{fee} / month</option>
                     ))}
                   </select>
                 </div>
+                <p>Pay the full monthly fee for your selected timing to request a seat.</p>
                 {/* COURSE */}
 
                 <div className="form-group">

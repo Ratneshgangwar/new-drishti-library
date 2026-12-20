@@ -72,7 +72,7 @@ async function member(id, session = null) {
     role: "student",
     accountStatus: { $nin: ["inactive", "blocked"] },
   })
-    .select("seat preferredShift")
+    .select("seat preferredShift joiningDate monthlyFeePaise fullFeeBeforeSeat")
     .session(session);
   if (!row) throw problem(403, "Student account required.");
   return row;
@@ -168,7 +168,7 @@ router.post(
         (!movingSeat && target === s.preferredShift)
       )
         throw problem(400, "Choose a different shift for your assigned seat.");
-      await require("../memberServices/payments").requireSeatPayment(s._id, session);
+      await require("../memberServices/payments").requireSeatPayment(s, session);
       const seat = await Seat.findById(s.seat).session(session);
       if (!seat) throw problem(409, "Seat allocation has changed.");
       let destination;

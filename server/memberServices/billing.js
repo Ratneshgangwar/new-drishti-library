@@ -28,7 +28,7 @@ function feeAccount(student, posted, today) {
     periods:periods.sort((a,b) => b.from.localeCompare(a.from)),
     cycle:{...cycle, totalDue, monthsDue:arrears.length,
       maxPayment:outstanding.reduce((sum,p) => sum+p.due,0),
-      paidCurrent:posted.some(p => p.from <= today && today <= p.through && p.paid > 0)},
+      paidCurrent:posted.some(p => p.from <= today && today <= p.through && p.paid > 0 && (!student.fullFeeBeforeSeat || p.due === 0))},
     outstanding
   };
 }

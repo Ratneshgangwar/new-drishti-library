@@ -54,3 +54,12 @@ test("amounts must be positive paise and cannot exceed collectible balance", () 
   for (const bad of ["0","-1","0.001","1e2"]) assert.throws(()=>amountInPaise(bad));
   assert.throws(()=>allocatePayment([{due:70000}],70001));
 });
+
+test("new registration needs a fully settled current period for seat eligibility", () => {
+  const enrolled = {...student,fullFeeBeforeSeat:true};
+  const period = {from:"2026-01-15",through:"2026-02-14",billed:70000,paid:50000,due:20000};
+  for (const [periods,expected] of [[[],false],[[period],false],[[{...period,paid:70000,due:0}],true]]) {
+    assert.equal(feeAccount(enrolled,periods,"2026-02-01").cycle.paidCurrent,expected);
+  }
+  assert.equal(feeAccount(student,[period],"2026-02-01").cycle.paidCurrent,true);
+});

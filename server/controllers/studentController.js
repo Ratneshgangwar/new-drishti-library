@@ -167,6 +167,14 @@ function definiteWriteRejection(error) {
 }
 
 // REGISTER STUDENT
+const registrationFees = {
+  "8 AM – 2 PM": 400,
+  "2 PM – 8 PM": 400,
+  "8 AM – 8 PM": 700,
+  "8 PM – 8 AM": 700,
+  "24 Hours": 1200
+};
+
 async function registerStudent(req, res) {
   let photoKey;
   let aadhaarKey;
@@ -283,6 +291,8 @@ async function registerStudent(req, res) {
       password: hashedPassword,
       fatherName,
       joiningDate, parentMobile,
+      monthlyFeePaise: registrationFees[preferredShift] * 100,
+      fullFeeBeforeSeat: true,
       motherName: clean(body.motherName),
       address,
       course: clean(body.course),

@@ -50,7 +50,7 @@ const requestSeat = endpoint(
         }).session(session)
       )
         throw problem(409, "You already have a pending seat request");
-      await requireSeatPayment(student._id, session);
+      await requireSeatPayment(student, session);
       const seat = await Seat.findById(seatId).session(session);
       if (!seat) throw problem(404, "Seat not found");
       if (!available(seat, shift))
@@ -83,7 +83,7 @@ const approveSeatRequest = endpoint((req) =>
     const student = await Student.findById(request.student).session(session);
     if (!student || student.seat || ["blocked", "inactive"].includes(student.accountStatus))
       throw problem(409, "Student cannot receive this allocation");
-    await requireSeatPayment(student._id, session);
+    await requireSeatPayment(student, session);
     const seat = await Seat.findById(request.seat).session(session);
     if (!seat || !available(seat, shift))
       throw problem(409, "Seat unavailable for this timing");

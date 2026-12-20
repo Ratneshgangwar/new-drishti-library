@@ -6,7 +6,13 @@ const { dateAt } = require("../attendance/calendar");
 const { feeAccount, allocatePayment } = require("./billing");
 const problem = (status, message) => Object.assign(new Error(message), {status});
 
-async function requireSeatPayment(id, session) {
+async function requireSeatPayment(student, session) {
+  const id = student._id;
+  if (student.fullFeeBeforeSeat) {
+    const {cycle} = await quote(student, session);
+    if (!cycle.paidCurrent) throw problem(403, "Pay the full fee for your current monthly period before requesting a seat.");
+    return;
+  }
   const today = dateAt(Date.now());
   const coversToday = {from:{$lte:today}, through:{$gte:today}, amountPaise:{$gt:0}};
   const paid = await Receipt.exists({student:id, voidedAt:null, $or:[
