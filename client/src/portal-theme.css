@@ -1,0 +1,41 @@
+@media screen {
+  :root {
+    --library-ink:#25221e; --library-muted:#60594f;
+    --library-primary:#b43826; --library-deep:#79291d; --library-accent:#c55639;
+    --library-mint:#f0c7aa; --library-soft:#f5e9da; --library-line:#d9cfc1;
+    --library-canvas:#faf8f0; --paper-panel:#fffdf8; --paper-tint:#f3ebdf;
+  }
+  body,#root :is(.dashboard-page,.admin-main,.profile-page,.auth-form-side,.register-page,.nd-recovery) {
+    background-color:var(--library-canvas);color:var(--library-ink)
+  }
+  #root :is(.admin-panel,.admin-stat-card,.dashboard-card,.dashboard-profile-card,.feedback-card,.fee-paper,.auth-card,.recovery-card,.review-tile,.community-board,.ms,.att,.du,.eh,.monthly-desk,.admin-topbar,.dashboard-header) {
+    background:var(--paper-panel);border-color:var(--library-line);color:var(--library-ink)
+  }
+  #root :is(.admin-sidebar,.dh-footer,.desk-head,.ms > header) {background:#302923;color:#fffaf0}
+  #root .admin-sidebar .admin-nav-item {color:#f5ede0}
+  #root .admin-sidebar .admin-nav-group {color:#dfc6ae}
+  #root .admin-sidebar .admin-nav-item.active,#root .admin-sidebar .admin-nav-item:hover {background:#87392c;color:white}
+  #root .admin-sidebar .admin-nav-icon {color:#f5c19f}
+  #root :is(.fee-paper,.dashboard-profile-info,.card-header,.admin-panel-heading,.library-reviews,.feedback-card,.auth-card,.feedback-identity,.profile-account,.du,.eh,.att) :is(h1,h2,h3,dt,label) {color:var(--library-ink)}
+  #root :is(.fee-view-nav,.library-reviews,.feedback-identity,.review-private,.review-average,.desk-period,.fee-reminder-fields,.ms-fields,.fee-payment-note,.community-icon) {background:var(--paper-tint);color:var(--library-ink);border-color:var(--library-line)}
+  #root :is(.community-board,.community-heading h2) {--ink:#762e21;--wash:#f6e9db;--rim:#ddcabe}
+  #root :is(.nd-book-btn,.nd-primary-btn,.nd-price-btn,.admin-refresh-button,.profile-view-button,.student-nav-toggle,.student-dashboard-link,.recovery-primary,.review-compose,.community-add,.auth-submit,.desk-fields button,.fee-report button,.feedback-card button[type=submit],.fee-view-nav button[aria-pressed=true],.review-rating input:checked + span) {
+    background:var(--library-primary);border-color:var(--library-primary);color:white
+  }
+  #root :is(.att,.du) {
+    --att-primary:var(--library-primary);--att-border:var(--library-line);
+    --du-green:var(--library-primary);--du-green-dark:var(--library-deep);--du-border:var(--library-line);--du-surface:var(--paper-tint);--du-ink:var(--library-ink);--du-text:#484037;--du-muted:var(--library-muted)
+  }
+  body > .portal-language {background:var(--paper-panel);border-color:var(--library-line)}
+  body > .portal-language button {color:var(--library-ink)}
+  body > .portal-language button[aria-pressed=true] {background:var(--library-deep);color:white}
+  #root :is(.admin-panel,.dashboard-card,.feedback-card,.auth-card,.ms,.register-page,.du,.eh,.att) :is(input,select,textarea):focus-visible {outline:2px solid var(--library-deep);outline-offset:2px}
+}
+@media screen {
+  #root :is(.admin-login-form-section,.register-card,.admin-login-card,.upload-card,.board-directory) {background:var(--paper-panel);color:var(--library-ink);border-color:var(--library-line)}
+  #root :is(.primary-button,.admin-login-button,.register-submit,.review-actions .review-compose,.community-board .community-add,.ms .fee-view-nav button[aria-pressed=true]) {background:var(--library-primary);color:white;border-color:var(--library-primary)}
+  #root :is(.admin-login-overlay,.auth-visual-overlay) {background:linear-gradient(120deg,#28221ef0,#39261cc4)}
+  #root :is(.profile-section-number,.review-initial,.profile-student-id) {color:var(--library-deep);background:var(--paper-tint)}
+  #root :is(.att,.att-reception) {--att-text:var(--library-ink);--att-muted:var(--library-muted);--att-soft:var(--paper-tint);--att-primary-dark:var(--library-deep)}
+  #root .monthly-desk .desk-head :is(h3,p),#root .ms > header h2 {color:#fff8ef}
+}
