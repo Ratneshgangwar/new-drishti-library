@@ -24,3 +24,22 @@
   .landing-book-scene[data-paused=true] .landing-books {animation-play-state:paused}
   @keyframes landing-book-settle {to{transform:translateY(-6%) rotateX(43deg) rotateZ(-17deg)}}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-landing] .nd-hero-content > :is(.landing-hero-label,h1,p,.nd-hero-buttons,.nd-hero-trust) {
+    animation:landing-type-in .65s cubic-bezier(.2,.7,.25,1) backwards;
+  }
+  [data-landing] .nd-hero-content > h1 {animation-delay:.07s}
+  [data-landing] .nd-hero-content > p {animation-delay:.13s}
+  [data-landing] .nd-hero-content > .nd-hero-buttons {animation-delay:.19s}
+  [data-landing] .nd-hero-content > .nd-hero-trust {animation-delay:.24s}
+  [data-landing] .landing-reveal {animation:landing-section-in .54s cubic-bezier(.18,.72,.25,1) backwards}
+  .landing-book-scene {transform:rotateX(var(--book-pitch,0deg)) rotateY(var(--book-yaw,0deg));transition:transform .25s ease-out}
+  .landing-books i {animation:landing-leaf 4.5s ease-in-out infinite alternate}
+  .landing-books i:nth-child(2) {animation-delay:-1.4s}
+  .landing-books i:nth-child(3) {animation-delay:-2.8s}
+  .landing-book-scene[data-paused=true] i {animation-play-state:paused}
+  @keyframes landing-type-in {from {opacity:.05;translate:0 14px}}
+  @keyframes landing-section-in {from {opacity:.6;translate:0 var(--entry-offset,18px)}}
+  @keyframes landing-leaf {to {transform:translateZ(calc(var(--lift) * 1.35)) rotateZ(calc(var(--turn) + 3deg))}}
+}

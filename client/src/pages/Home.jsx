@@ -5,7 +5,7 @@ import SeatOverview from "./SeatOverview";
 import { plans, shifts } from "./seatPlans";
 import { PublicBoard } from "./updates/Updates";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import "./home-session.css";
@@ -298,6 +298,35 @@ export default function Home({ page = "home" }) {
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || page !== "home" || !window.IntersectionObserver) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const targets = main.querySelectorAll(":scope > section:not(.nd-hero), :scope > #community-boards, .nd-stats-grid > *, .community-board, .nd-seat-overview");
+    const observer = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting,boundingClientRect} of entries) {
+        if (!isIntersecting) {
+          target.classList.remove("landing-reveal");
+          target.style.setProperty("--entry-offset", boundingClientRect.bottom <= 0 ? "-18px" : "18px");
+        } else if (motion.matches) target.classList.add("landing-reveal");
+      }
+    }, {threshold:0});
+    targets.forEach(el => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      targets.forEach(el => { el.classList.remove("landing-reveal"); el.style.removeProperty("--entry-offset"); });
+    };
+  }, [page]);
+
+  function tiltBooks(event) {
+    if (paused || event.pointerType !== "mouse" || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const hero = event.currentTarget;
+    const rect = hero.getBoundingClientRect();
+    hero.style.setProperty("--book-yaw", (12 * ((event.clientX - rect.left) / rect.width - .5)) + "deg");
+    hero.style.setProperty("--book-pitch", (8 * (.5 - (event.clientY - rect.top) / rect.height)) + "deg");
+  }
+
   const slide = slides[slideIndex];
   const focus = focusIdeas[focusIndex];
 
@@ -387,10 +416,15 @@ export default function Home({ page = "home" }) {
       </header>
       <LanguageSwitch />
 
-      <main>
+      <main ref={mainRef}>
         {page === "home" && <PublicBoard />}
         {/* PHOTO CAROUSEL */}
         {page === "home" && (<section
+          onPointerMove={tiltBooks}
+          onPointerLeave={e => {
+            e.currentTarget.style.removeProperty("--book-pitch");
+            e.currentTarget.style.removeProperty("--book-yaw");
+          }}
           id="home"
           className="nd-hero"
           aria-label="Welcome to New Drishti Library"
