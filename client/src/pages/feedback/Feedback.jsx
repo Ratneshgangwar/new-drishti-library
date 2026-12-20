@@ -23,6 +23,22 @@ function Reviewer({ row }) {
   </span>;
 }
 
+function ReviewCard({ row, admin = false, children }) {
+  const date = new Date(row.createdAt);
+  return <article className={"review-story " + (admin ? "feedback-entry" : "review-tile")}>
+    <header><Reviewer row={row} /></header>
+    <div className="review-story-meta">
+      {(!admin || row.publicReview) && <Stars rating={row.rating} />}
+      <time dateTime={row.createdAt} title={date.toLocaleString("en-IN", {timeZone:"Asia/Kolkata"}) + " IST"}>
+        {date.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric", timeZone:"Asia/Kolkata"})}
+      </time>
+    </div>
+    {admin && row.category && <small className="review-category">{row.category}</small>}
+    <p translate="no">{row.message}</p>
+    {children && <div className="review-story-actions">{children}</div>}
+  </article>;
+}
+
 function Identity({ record }) {
   const fields = [["Full Name", record.name], ["Student ID", record.libraryId], ["Mobile Number", record.mobile],
     ["Email Address", record.email], ["Course", record.course], ["Seat Number", record.seatNumber],
@@ -104,14 +120,10 @@ export function AdminFeedback() {
   return <section className="feedback-card"><header><h2>Feedback inbox</h2><button disabled={busy || Boolean(deleting)} onClick={() => load()}>Refresh</button></header>
     {error && <p role="alert">{error}</p>}{busy && <p role="status">Loading…</p>}
     {!busy && !error && !items.length && <p>No feedback yet.</p>}
-    <div className="review-grid">{items.map(row => <article className="feedback-entry" key={row._id}>
-      <header><Reviewer row={row} /></header>
-      <small>{new Date(row.createdAt).toLocaleString("en-IN",{ timeZone:"Asia/Kolkata" })} IST · {row.category}</small>
-      {row.publicReview && <Stars rating={row.rating} />}
-      <p translate="no">{row.message}</p>
+    <div className="review-grid">{items.map(row => <ReviewCard row={row} admin key={row._id}>
       <details><summary>{row.source === "Student" ? "Student Details" : "Visitor details"}</summary><Identity record={row} /></details>
       {row.publicReview && <button type="button" className="review-delete" disabled={busy || Boolean(deleting)} onClick={() => removeReview(row)}>{deleting === row._id ? "Deleting…" : "Delete review"}</button>}
-    </article>)}</div>
+    </ReviewCard>)}</div>
     {cursor && <button disabled={busy || Boolean(deleting)} onClick={() => load(cursor)}>Load older feedback</button>}
   </section>;
 }
@@ -147,10 +159,7 @@ export function Reviews({ preview = false }) {
       {preview && <Link to="/reviews">See all reviews <span aria-hidden="true">→</span></Link>}
     </div></header>
     {summary?.count > 0 && <p className="review-average"><strong>★ {summary.average.toFixed(1)} / 5</strong><span>Average rating · {summary.count} {summary.count === 1 ? "review" : "reviews"}</span></p>}
-    <div className="review-grid">{items.map(row => <article className="review-tile" key={row._id}>
-      <Stars rating={row.rating} /><p translate="no">{row.message}</p>
-      <footer><Reviewer row={row} /><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"})}</time></footer>
-    </article>)}</div>
+    <div className="review-grid">{items.map(row => <ReviewCard key={row._id} row={row} />)}</div>
     {busy && <p role="status">Loading…</p>}
     {error && <p role="alert">{error} <button onClick={() => load(next, preview)}>Retry</button></p>}
     {!busy && !error && !items.length && <p className="reviews-empty">No public reviews yet.</p>}
