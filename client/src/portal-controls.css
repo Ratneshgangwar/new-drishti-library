@@ -46,3 +46,32 @@
   padding:1.5rem;border:1px solid #c9d9d0;border-radius:14px;background:#f6faf5;text-align:center;color:#254a38
 }
 #root .portal-session-note button {display:block;padding:.65rem 1.2rem;margin:.8rem auto 0;border:0;border-radius:8px;color:white;background:#185844;font:inherit;cursor:pointer}
+
+/* Keep related actions together while allowing translated labels to wrap. */
+@media screen {
+  #root .nd-price-card {display:flex;flex-direction:column;align-items:stretch}
+  #root .nd-price-card .nd-price-btn {margin-block-start:auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
+  #root .nd-price-features {padding-block-end:1rem}
+  #root :is(.reviews-heading,.admin-students-toolbar,.dashboard-content .card-header) {
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem 1rem;
+  }
+  #root :is(.review-actions,.admin-selected-seat-actions,.nd-hero-buttons) {
+    display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;
+  }
+  #root :is(.register-page .form-grid,.document-upload-grid,.admin-student-filters,.admin-seat-filters,.dashboard-content .card-header) > * {min-inline-size:0}
+  #root .register-page .document-upload-grid {align-items:stretch}
+  #root .admin-student-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,14rem);align-items:center;gap:.75rem}
+  #root .admin-student-filters :is(.admin-search-box,.admin-status-filter) {width:100%;margin:0;box-sizing:border-box}
+  #root .ms [aria-label="Monthly fee report"] {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:.75rem}
+  #root .ms .fee-report-controls {display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;margin:0}
+  #root .outstanding-export {display:grid;justify-items:start;gap:.55rem}
+  #root .outstanding-export :is(h3,p) {margin:0}
+  #root :is(.feedback-identity,.profile-receipts,.admin-student-modal,.community-answer) :is(dd,small,p) {overflow-wrap:anywhere}
+}
+@media screen and (max-width:600px) {
+  #root .admin-student-filters {grid-template-columns:minmax(0,1fr)}
+  #root .ms .fee-report-controls > :is(label,button) {width:100%;max-width:100%}
+  #root .community-heading {column-gap:.5rem}
+  #root :is(.register-page,.auth-form-side,.recovery-card,.feedback-card) :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {min-width:0;max-width:100%;box-sizing:border-box;font-size:16px}
+  #root .feedback-identity {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+}
