@@ -11,11 +11,7 @@
   #root :is(.admin-panel,.admin-stat-card,.dashboard-card,.dashboard-profile-card,.feedback-card,.fee-paper,.auth-card,.recovery-card,.review-tile,.community-board,.ms,.att,.du,.eh,.monthly-desk,.admin-topbar,.dashboard-header) {
     background:var(--paper-panel);border-color:var(--library-line);color:var(--library-ink)
   }
-  #root :is(.admin-sidebar,.dh-footer,.desk-head,.ms > header) {background:#302923;color:#fffaf0}
-  #root .admin-sidebar .admin-nav-item {color:#f5ede0}
-  #root .admin-sidebar .admin-nav-group {color:#dfc6ae}
-  #root .admin-sidebar .admin-nav-item.active,#root .admin-sidebar .admin-nav-item:hover {background:#87392c;color:white}
-  #root .admin-sidebar .admin-nav-icon {color:#f5c19f}
+  #root :is(.dh-footer,.desk-head,.ms > header) {background:#302923;color:#fffaf0}
   #root :is(.fee-paper,.dashboard-profile-info,.card-header,.admin-panel-heading,.library-reviews,.feedback-card,.auth-card,.feedback-identity,.profile-account,.du,.eh,.att) :is(h1,h2,h3,dt,label) {color:var(--library-ink)}
   #root :is(.fee-view-nav,.library-reviews,.feedback-identity,.review-private,.review-average,.desk-period,.fee-reminder-fields,.ms-fields,.fee-payment-note,.community-icon) {background:var(--paper-tint);color:var(--library-ink);border-color:var(--library-line)}
   #root :is(.community-board,.community-heading h2) {--ink:#762e21;--wash:#f6e9db;--rim:#ddcabe}
@@ -119,4 +115,32 @@
   #root .admin-aadhaar-management .verification-row button {background:#fff;color:#673c2c;border:1px solid #bc9f8f;margin:0}
   #root .admin-aadhaar-management .document-editor fieldset {gap:16px;padding-top:4px}
   #root .admin-aadhaar-management .document-editor input::file-selector-button {margin-inline-end:10px}
+}
+
+@media screen {
+  #root .admin-dashboard-page > aside.admin-sidebar {
+    background:#fffcf7;color:#332920;box-shadow:3px 0 20px #58493610;
+    border-inline-end:1px solid #dfd4c7;padding:18px 12px;
+  }
+  #root .admin-sidebar .admin-sidebar-brand {
+    padding:4px 8px 16px;margin-bottom:12px;border-bottom:1px solid #e6dcd1;
+  }
+  #root .admin-sidebar .admin-sidebar-nav {gap:5px;padding:2px 3px 10px}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item {
+    color:#332920;background:white;border:1px solid #e8dfd5;
+    min-height:44px;border-radius:10px;box-shadow:none;
+  }
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item:is(:hover,.active) {
+    background:#f7e3ce;color:#632e1d;border-color:#d7ac88;
+  }
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item.active {
+    box-shadow:inset 3px 0 #984b30;
+  }
+  #root .admin-sidebar .admin-nav-item .admin-nav-icon {
+    background:#f4eee6;color:#69472d;border:0;border-radius:7px;
+    height:26px;line-height:1;
+  }
+  #root .admin-sidebar .admin-nav-count {background:#eee4d8;color:#493421}
+  #root .admin-sidebar .admin-nav-group {padding:12px 10px 3px;color:#604f3c}
+  #root .admin-sidebar .admin-sidebar-bottom {padding-top:10px}
 }
