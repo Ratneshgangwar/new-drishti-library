@@ -39,3 +39,45 @@
   #root :is(.att,.att-reception) {--att-text:var(--library-ink);--att-muted:var(--library-muted);--att-soft:var(--paper-tint);--att-primary-dark:var(--library-deep)}
   #root .monthly-desk .desk-head :is(h3,p),#root .ms > header h2 {color:#fff8ef}
 }
+
+@media screen {
+  #root :is(.admin-sidebar,.admin-topbar,.dashboard-header,.admin-student-modal,.dashboard-profile-card,.stat-card,.admin-stat-card,.profile-account,.admin-detail-section,.admin-document-detail-card,.dashboard-card,.profile-section,.review-tile,.admin-panel) {
+    background:var(--paper-panel);color:var(--library-ink);border:1px solid var(--library-line);box-shadow:0 5px 22px #51391f0c;
+  }
+  #root .admin-sidebar :is(strong,h2,h3,.admin-nav-item,.admin-nav-icon,.admin-nav-group,small,p) {color:var(--library-ink)}
+  #root .admin-sidebar .admin-nav-item:is(.active,:hover) {background:#f6dfcc;color:var(--library-deep)}
+  #root :is(.dashboard-page,.admin-main,.profile-page) :is(.stat-icon,.profile-section-number,.admin-detail-section-title>span) {background:#fae3cf;color:var(--library-deep)}
+  #root :is(.student-detail-switcher,.admin-document-detail-heading,.admin-aadhaar-management>p) {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  #root .student-detail-switcher {background:var(--paper-tint);padding:.45rem;border-radius:16px;margin:1rem 0}
+  #root .student-detail-switcher button {font:inherit;font-weight:650;padding:.6rem .95rem;color:var(--library-ink);background:transparent;border:0;border-radius:11px;min-height:44px;cursor:pointer}
+  #root .student-detail-switcher button[aria-pressed=true] {color:white;background:var(--library-deep)}
+  #root .admin-student-detail-content>[hidden] {display:none!important}
+  #root .admin-document-detail-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;align-items:stretch}
+  #root .admin-document-detail-card {display:flex;flex-direction:column;gap:.8rem;min-width:0;padding:1rem;border-radius:16px}
+  #root .admin-document-detail-card :is(img,object,.admin-document-empty) {width:100%;height:10rem;object-fit:contain;background:var(--paper-tint);border-radius:10px}
+  #root .admin-document-detail-card :is(button,a) {margin-top:auto;align-self:flex-start}
+  #root .admin-aadhaar-management {grid-column:1/-1;padding:clamp(14px,3vw,26px);border-radius:16px}
+  #root .document-editor h3 {margin:.6rem 0 1rem;color:var(--library-ink)}
+  #root .document-editor fieldset {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:end;gap:1rem;border:0;padding:0;margin:0;min-width:0}
+  #root .document-editor label {display:grid;gap:.45rem;min-width:0;font-weight:650}
+  #root .document-editor :is(input,select) {box-sizing:border-box;width:100%;min-width:0;padding:.65rem;background:white;border:1px solid var(--library-line);border-radius:9px}
+  #root .admin-aadhaar-management button,#root .admin-document-detail-card .admin-document-open-button,#root .monthly-desk .desk-fields button {background:var(--library-deep);color:white;padding:.65rem 1rem;border:0;border-radius:10px;min-height:44px}
+  #root .monthly-desk .desk-head,#root .ms>header {background:linear-gradient(110deg,#f8ddc7,#fff7ee);color:var(--library-ink)}
+  #root .monthly-desk .desk-head :is(h3,p),#root .ms>header h2 {color:var(--library-ink)}
+  #root .monthly-desk :is(.desk-period,.desk-totals>div,.desk-body details) {background:var(--paper-tint);border:1px solid var(--library-line);border-radius:12px;padding:1rem}
+  #root :is(.admin-student-modal,.monthly-desk,.admin-panel,.dashboard-card,.stat-card,.dashboard-profile-card,.profile-section) :is(h1,h2,h3,strong,dt,label) {color:var(--library-ink)}
+  #root :is(button,a,input,select,summary):focus-visible {outline:3px solid #944529;outline-offset:3px}
+}
+@keyframes library-arrive {from {opacity:.35;transform:translateY(14px)} to {opacity:1;transform:translateY(0)}}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #root :is(.dashboard-profile-card,.dashboard-card,.stat-card,.admin-panel,.admin-stat-card,.admin-student-modal,.admin-student-detail-content>[id],.review-tile,.community-board,.auth-card,.register-card,.profile-section,.du,.eh,.att,.ms) {animation:library-arrive .48s cubic-bezier(.2,.7,.2,1) backwards}
+  #root :is(.stat-card,.dashboard-card,.admin-stat-card):nth-child(2n) {animation-delay:70ms}
+  #root :is(button,.admin-nav-item,.profile-view-button) {transition:translate .18s ease,box-shadow .18s ease,background-color .18s ease}
+  #root button:active:not(:disabled) {translate:0 2px}
+  @media (hover:hover) {
+    #root :is(button:not(:disabled),.admin-nav-item,.profile-view-button):hover {translate:0 -2px;box-shadow:0 4px 12px #54392524}
+  }
+  @supports (animation-timeline:view()) {
+    #root :is(.dashboard-card,.admin-panel,.community-board,.nd-library-page>main>section):not(:first-child) {animation:library-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  }
+}

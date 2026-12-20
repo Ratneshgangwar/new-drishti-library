@@ -96,13 +96,13 @@ export default function AadhaarDocuments({student,onChange,onVerify}) {
           {doc.verified ? "Remove verification" : "Verify Aadhaar"}
         </button>}
       </p>}
-      <details><summary>Manage Aadhaar documents</summary>
+      <div className="document-editor"><h3>Manage Aadhaar documents</h3>
         <form onSubmit={save}><fieldset disabled={Boolean(busy)}>
           <label>Document side<select name="side" defaultValue="back"><option value="back">Back</option><option value="front">Front / original document</option></select></label>
           <label>New document (up to 5 MB)<input required type="file" name="aadhaarDocument" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>
           <button type="submit">{busy==="upload" ? "Saving…" : "Save selected side"}</button>
         </fieldset></form>
-      </details>
+      </div>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
       {fallback && <a href={fallback.url} target="_blank" rel="noreferrer">Open {fallback.label.toLowerCase()} in a new tab</a>}
