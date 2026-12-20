@@ -90,12 +90,12 @@ export default function AadhaarDocuments({student,onChange,onVerify}) {
       </div>;
     })}
     <section className="profile-account admin-aadhaar-management">
-      {Boolean(doc.url || doc.backUrl) && <p>
-        <strong>{doc.verified ? "Verified" : "Pending verification"}</strong>{" "}
+      {Boolean(doc.url || doc.backUrl) && <div className="verification-row">
+        <strong className="verification-status" data-verified={Boolean(doc.verified)}>{doc.verified ? "Verified" : "Pending verification"}</strong>{" "}
         {doc.url && <button type="button" disabled={Boolean(busy)} onClick={changeVerification}>
           {doc.verified ? "Remove verification" : "Verify Aadhaar"}
         </button>}
-      </p>}
+      </div>}
       <div className="document-editor"><h3>Manage Aadhaar documents</h3>
         <form onSubmit={save}><fieldset disabled={Boolean(busy)}>
           <label>Document side<select name="side" defaultValue="back"><option value="back">Back</option><option value="front">Front / original document</option></select></label>
