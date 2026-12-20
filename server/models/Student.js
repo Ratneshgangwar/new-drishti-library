@@ -43,6 +43,7 @@ const studentSchema = new mongoose.Schema(
     },
 
     joiningDate: String,
+    fullFeeBeforeSeat: Boolean,
     monthlyFeePaise: { type:Number, min:1 },
     parentMobile: String,
     aadhaarBackKey: {type:String, select:false},

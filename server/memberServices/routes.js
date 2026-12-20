@@ -58,7 +58,7 @@ function studentFilter(id) {
 }
 async function student(req, session) {
   const s = await Student.findOne(studentFilter(req.user.id))
-    .select("studentId fullName seat preferredShift joiningDate monthlyFeePaise")
+    .select("studentId fullName seat preferredShift joiningDate monthlyFeePaise fullFeeBeforeSeat")
     .session(session || null);
   if (!s) throw problem(403, "An eligible student account is required.");
   return s;
@@ -222,7 +222,7 @@ router.post(
           409,
           "Choose your registered shift before seat allocation.",
         );
-      await requireSeatPayment(s._id, session);
+      await requireSeatPayment(s, session);
       if ((await seatChoices(session))[shift].length)
         throw problem(409, "Seats are available. Use the dashboard seat map.");
       await Queue.create([{ student: s.id, shift }], { session });

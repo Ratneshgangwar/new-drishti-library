@@ -196,7 +196,7 @@ async function allocate({studentId, seatId, shift}, reviewer, session) {
       await Queue.deleteOne({student: student._id, shift: {$ne:shift}}, {session});
       return { message: "Daily timing saved", shift };
     }
-    await require("../memberServices/payments").requireSeatPayment(student._id, session);
+    await require("../memberServices/payments").requireSeatPayment(student, session);
     const seat = await Seat.findById(seatId).session(session);
     if (!seat || !available(seat, shift))
       throw problem(409, "Seat is no longer available for this timing");
