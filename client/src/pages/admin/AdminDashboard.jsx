@@ -247,6 +247,7 @@ export default function AdminDashboard() {
      STUDENT DETAIL MODAL
   ========================================================= */
 
+  const [detailPanel, setDetailPanel] = useState("fees");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const detailRequest = useRef(0);
   const openStudentId = useRef(null);
@@ -534,6 +535,7 @@ export default function AdminDashboard() {
     try {
       if (!refresh) {
         setStudentDetailLoading(true);
+        setDetailPanel("fees");
         setSelectedStudent({student:null});
       }
       setStudentDetailError("");
@@ -2746,12 +2748,17 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    <div className="profile-fee-panel"><ProfileAccounts key={student._id} student={student} reload={refreshStudentDetail} /></div>
+                    <nav className="student-detail-switcher" aria-label="Student profile sections">
+                      {[["fees","Fees"],["documents","Aadhaar & documents"],["personal","Personal details"],["seat","Seat"],["history","Request history"]].map(([id,label]) =>
+                        <button key={id} type="button" aria-pressed={detailPanel === id} aria-controls={"student-detail-"+id} onClick={() => setDetailPanel(id)}>{label}</button>
+                      )}
+                    </nav>
+                    <div id="student-detail-fees" hidden={detailPanel !== "fees"} className="profile-fee-panel"><ProfileAccounts key={student._id} student={student} reload={refreshStudentDetail} /></div>
                     {/* =====================================
                         PERSONAL INFORMATION
                     ====================================== */}
 
-                    <section className="admin-detail-section">
+                    <section id="student-detail-personal" hidden={detailPanel !== "personal"} className="admin-detail-section">
                       <div className="admin-detail-section-title">
                         <span>01</span>
 
@@ -2828,7 +2835,7 @@ export default function AdminDashboard() {
                         SEAT INFORMATION
                     ====================================== */}
 
-                    <section className="admin-detail-section">
+                    <section id="student-detail-seat" hidden={detailPanel !== "seat"} className="admin-detail-section">
                       <div className="admin-detail-section-title">
                         <span>02</span>
 
@@ -2884,7 +2891,7 @@ export default function AdminDashboard() {
                         DOCUMENTS
                     ====================================== */}
 
-                    <section className="admin-detail-section">
+                    <section id="student-detail-documents" hidden={detailPanel !== "documents"} className="admin-detail-section">
                       <div className="admin-detail-section-title">
                         <span>03</span>
 
@@ -2944,7 +2951,7 @@ export default function AdminDashboard() {
                         SEAT REQUEST HISTORY
                     ====================================== */}
 
-                    <section className="admin-detail-section">
+                    <section id="student-detail-history" hidden={detailPanel !== "history"} className="admin-detail-section">
                       <div className="admin-detail-section-title">
                         <span>04</span>
 
