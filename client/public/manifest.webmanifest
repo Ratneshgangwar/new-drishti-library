@@ -4,8 +4,8 @@
   "id": "/",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#103729",
-  "background_color": "#f6f3e7",
+  "theme_color": "#182541",
+  "background_color": "#f4f4f7",
   "icons": [
     {
       "src": "/LibraryLogo.png",
