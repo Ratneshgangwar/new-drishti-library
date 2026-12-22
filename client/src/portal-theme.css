@@ -1,9 +1,9 @@
 @media screen {
   :root {
     --library-ink:#25221e; --library-muted:#60594f;
-    --library-primary:#b43826; --library-deep:#79291d; --library-accent:#c55639;
-    --library-mint:#f0c7aa; --library-soft:#f5e9da; --library-line:#d9cfc1;
-    --library-canvas:#faf8f0; --paper-panel:#fffdf8; --paper-tint:#f3ebdf;
+    --library-primary:#354663; --library-deep:#182541; --library-accent:#786783;
+    --library-mint:#dec8d6; --library-soft:#f5e9da; --library-line:#d9cfc1;
+    --library-canvas:#f4f2f5; --paper-panel:#fffafd; --paper-tint:#f3ebdf;
   }
   body,#root :is(.dashboard-page,.admin-main,.profile-page,.auth-form-side,.register-page,.nd-recovery) {
     background-color:var(--library-canvas);color:var(--library-ink)
@@ -111,7 +111,7 @@
     flex-wrap:wrap;padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid #ded2c4;
   }
   #root .verification-row .verification-status {background:#f6eee4;color:#514034;border-radius:20px;padding:5px 12px}
-  #root .verification-row .verification-status[data-verified=true] {color:#28573a;background:#e8f3e8}
+  #root .verification-row .verification-status[data-verified=true] {color:#354663;background:#f4f2f5}
   #root .admin-aadhaar-management .verification-row button {background:#fff;color:#673c2c;border:1px solid #bc9f8f;margin:0}
   #root .admin-aadhaar-management .document-editor fieldset {gap:16px;padding-top:4px}
   #root .admin-aadhaar-management .document-editor input::file-selector-button {margin-inline-end:10px}
@@ -152,11 +152,11 @@
   }
   #root .fee-due-hero strong {font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;font-variant-numeric:tabular-nums}
   #root .fee-summary>dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.7rem}
-  #root .fee-summary>dl>div {background:#fffdf9;border-color:#e4d9cd;padding:.75rem}
-  #root .du.du-public article.du-notice>h3 {color:#fffdf6;-webkit-text-fill-color:#fffdf6;text-shadow:0 1px 4px #18251d;line-height:1.3}
+  #root .fee-summary>dl>div {background:#fffafd;border-color:#e4d9cd;padding:.75rem}
+  #root .du.du-public article.du-notice>h3 {color:#fffafd;-webkit-text-fill-color:#fffafd;text-shadow:0 1px 4px #182541;line-height:1.3}
   #root .ms .an-panel {display:grid;gap:1rem}
   #root .ms .an-section,#root .ms .eh-roster>article,#root .ms .fee-student-list>li {
-    padding:clamp(.85rem,2vw,1.2rem);border-radius:14px;border:1px solid #dfd3c5;background:#fffdf9;
+    padding:clamp(.85rem,2vw,1.2rem);border-radius:14px;border:1px solid #dfd3c5;background:#fffafd;
   }
   #root .ms .an-row {display:grid;gap:.65rem;padding:.9rem 0}
   #root .ms .an-actions {display:flex;flex-wrap:wrap;gap:.65rem}
@@ -185,24 +185,24 @@
 }
 
 @media screen {
-  :root {color-scheme:light;--library-canvas:#fbf9f6;--paper-panel:#fffefa;--paper-tint:#f4edf6;--library-soft:#fae8dd;--library-ink:#342f39;--library-muted:#655d69;--library-line:#e3dce5}
+  :root {color-scheme:light;--library-canvas:#f4f2f5;--paper-panel:#fffafd;--paper-tint:#f4f2f5;--library-soft:#dec8d6;--library-ink:#182541;--library-muted:#354663;--library-line:#dec8d6}
   #root .admin-student-detail-content .admin-student-detail-profile {
-    background:linear-gradient(110deg,#f2eafb,#fff4e8);color:#352b40;border:1px solid #ddd1e4;
+    background:linear-gradient(110deg,#f4f2f5,#f4f2f5);color:#182541;border:1px solid #ddd1e4;
   }
   #root .admin-student-detail-profile .admin-student-detail-main h3,
   #root .admin-student-cell strong,#root .dashboard-profile-info h2 {
-    color:#352b40;-webkit-text-fill-color:#352b40;background:none;text-shadow:none;opacity:1;overflow-wrap:anywhere;
+    color:#182541;-webkit-text-fill-color:#182541;background:none;text-shadow:none;opacity:1;overflow-wrap:anywhere;
   }
-  #root .admin-student-detail-profile .admin-student-detail-main p {color:#594c61}
-  #root .admin-status.status-pending {color:#69440b;background:#fff0ca;border:1px solid #ead3a0}
+  #root .admin-student-detail-profile .admin-student-detail-main p {color:#354663}
+  #root .admin-status.status-pending {color:#69440b;background:#f4f2f5;border:1px solid #dec8d6}
   #root .admin-status.status-active {color:#3f4775;background:#e9edff}
-  #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#efe7f6;color:#594368}
-  #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#fbf9f6}
-  #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#f4edf6;--wash:#f6edf4;color:#38313d}
+  #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#f4f2f5;color:#354663}
+  #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#f4f2f5}
+  #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#f4f2f5;--wash:#f6edf4;color:#38313d}
   #root :is(.ms,.eh,.du,.att,.monthly-desk,.auth-card,.admin-main,.feedback-card,.dashboard-page,.register-page,.profile-page,.community-board,.nd-library-page) button:not(:disabled):not([class*="seat-"]):not(.admin-sidebar-backdrop):not(.admin-nav-item):not([class*="danger"]):not([class*="delete"]) {
-    background-color:#f1e7f6;color:#47344f;border-color:#d9c9e1;
+    background-color:#f4f2f5;color:#182541;border-color:#dec8d6;
   }
-  #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#e6d3ef;color:#392546;box-shadow:inset 0 0 0 2px #9a79a7}
+  #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#dec8d6;color:#182541;box-shadow:inset 0 0 0 2px #354663}
   #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual-overlay,.admin-login-overlay),
   #root .du.du-public article.du-notice {background:linear-gradient(110deg,#f1e9f7,#fff0df);color:#372e3c}
   #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual,.admin-login-visual) :is(h1,h2,h3,h4,p,strong,a,small,span,em),
@@ -211,16 +211,71 @@
   #root [data-landing] .nd-hero-overlay {background:linear-gradient(90deg,#fffaf4f7 0%,#fff6eae8 54%,#faf3f4aa)}
   #root [data-landing] .nd-hero-content :is(h1,p,.nd-hero-trust span) {color:#3c3041;text-shadow:none}
   #root [data-landing] :is(.nd-hero-badge,.nd-hero-trust span,.nd-primary-btn,.nd-secondary-btn,.dx-carousel button),
-  body>.portal-language button[aria-pressed=true] {color:#49324d;background:#f5e3eb;border-color:#dcc5d4}
+  body>.portal-language button[aria-pressed=true] {color:#182541;background:#dec8d6;border-color:#dec8d6}
   #root [data-landing] .landing-books i:nth-child(1) {--cover:#b9bce0}
   #root [data-landing] .landing-books i:nth-child(3) {--cover:#e8ad99}
   #root .student-nav-toggle span {background:repeating-linear-gradient(#51405b 0 2px,transparent 2px 6px)!important}
 }
 @media screen {
   #root :is(.admin-login-visual,.auth-visual) :is(h1,h2,h3,p,small,span) {color:#403348;text-shadow:none}
-  #root :is(.fee-summary,.fee-directory,.profile-account,.feedback-identity,.admin-student-detail-profile,.document-editor,.community-board,.att,.eh) :is(label,dt,h4,summary) {color:#463a4b}
-  #root :is(.fee-view-nav,.fee-filters,.desk-period,.ms-fields,.an-section,.auth-card,.fee-student-list>li,.feedback-identity,.eh-roster-tools,.student-menu-section) {background-color:#fcf9fd;border-color:#e4dce8}
-  #root .admin-student-modal .profile-fee-panel {border-top-color:#d4badf}
+  #root :is(.fee-summary,.fee-directory,.profile-account,.feedback-identity,.admin-student-detail-profile,.document-editor,.community-board,.att,.eh) :is(label,dt,h4,summary) {color:#354663}
+  #root :is(.fee-view-nav,.fee-filters,.desk-period,.ms-fields,.an-section,.auth-card,.fee-student-list>li,.feedback-identity,.eh-roster-tools,.student-menu-section) {background-color:#fffafd;border-color:#dec8d6}
+  #root .admin-student-modal .profile-fee-panel {border-top-color:#786783}
   #root .admin-aadhaar-management .verification-status[data-verified=true] {background:#e9edff;color:#404b75}
-  #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#f3e4f0;color:#4b3750;border-color:#dbc8df}
+  #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#dec8d6;color:#182541;border-color:#786783}
+}
+
+@media screen {
+  :root {--navy:#182541;--nav-raised:#293853;--card-paper:#fffcfe;--blush:#fac9df;--nav-muted:#e0d9e3}
+  body {background:#f4f2f5;color:#182541}
+  #root .nd-library-page .nd-navbar,#root .dashboard-page .dashboard-header,
+  #root .dashboard-header,#root .admin-main .admin-topbar,#root .admin-dashboard-page>aside.admin-sidebar,
+  #root .nd-library-page .dh-footer,#root .nd-library-page .dh-focus-section {background:var(--navy);color:var(--card-paper);border-color:#354663}
+  #root .nd-navbar .nd-navbar-inner {background:transparent}
+  #root .nd-navbar :is(.nd-logo-text,.nd-nav-links) :is(strong,span),
+  #root .dashboard-header .dashboard-brand :is(h1,span),
+  #root .admin-topbar .admin-topbar-left :is(h1,.admin-page-label),
+  #root .admin-sidebar .admin-sidebar-brand :is(strong,span),
+  #root .nd-library-page :is(.dh-footer,.dh-focus-section) :is(h2,h3,h4,strong,p,small,a,span,em) {color:var(--card-paper);-webkit-text-fill-color:currentColor}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-group {color:var(--nav-muted)}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item {background:transparent;color:var(--card-paper);border-color:transparent}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item:is(.active,:hover) {background:#dec8d6;color:#182541;border-color:#786783;box-shadow:none}
+  #root .admin-sidebar .admin-nav-item .admin-nav-icon {background:#f4f2f5;color:#182541}
+  #root .admin-sidebar .admin-sidebar-help,#root .admin-sidebar .admin-logout-button {background:#182541;color:var(--card-paper);border-color:#354663}
+  #root .admin-sidebar .admin-sidebar-help :is(span,strong) {color:var(--card-paper)}
+  #root [data-landing] .nd-hero .nd-hero-overlay {background:linear-gradient(95deg,rgba(16,26,50,.94),rgba(25,39,66,.79) 58%,rgba(25,32,54,.6))}
+  #root [data-landing] .nd-hero .nd-hero-content h1 {color:var(--blush);font-family:Georgia,serif;letter-spacing:-.035em}
+  #root [data-landing] .nd-hero .nd-hero-content p {color:var(--card-paper)}
+  #root [data-landing] .nd-hero :is(.nd-hero-badge,.nd-hero-trust span,.nd-secondary-btn) {color:var(--card-paper);background:var(--nav-raised);border-color:#786783}
+  #root [data-landing] .nd-hero .nd-hero-buttons .nd-primary-btn,
+  #root .nd-navbar .nd-navbar-actions .nd-book-btn,#root .dashboard-page .profile-view-button,
+  #root .ms .fee-view-nav button[aria-pressed=true],#root .ms .fee-filters button[aria-pressed=true],
+  #root .admin-student-detail-content .student-detail-switcher button[aria-pressed=true] {background:var(--blush);color:#182541;border-color:#786783}
+  #root .ms>header,#root .monthly-desk .desk-head,#root .ms .eh>header,
+  #root .admin-student-detail-content .admin-student-detail-profile {background:linear-gradient(105deg,#f4f2f5,#f4f2f5);border-color:#dec8d6}
+  #root .du.du-public article.du-notice {background:#f4f2f5;color:#182541;border-inline-start:4px solid #786783}
+  #root .nd-navbar #nd-home-nav {background:var(--navy)}
+  #root .nd-navbar #nd-home-nav a {color:var(--card-paper)}
+  #root .nd-navbar #nd-home-nav a:is(.active,:hover) {color:#182541;background:#dec8d6}
+  #root .nd-navbar .nd-navbar-actions .nd-login-btn,#root .nd-navbar #nd-menu-toggle {background:var(--nav-raised);color:var(--card-paper);border-color:#786783}
+  #root .nd-navbar #nd-menu-toggle span {background:var(--card-paper)}
+  #root .library-reviews,#root .fee-paper,#root .auth-card,#root .register-card,#root .feedback-card,#root .admin-panel,#root .dashboard-card {background:var(--card-paper);border-color:#dec8d6}
+  body>.portal-language button[aria-pressed=true] {background:var(--navy);color:var(--card-paper)}
+}
+@media screen {
+  #root .nd-library-page .dh-focus-section .dh-focus-note {background:#182541;border-color:#786783;color:var(--card-paper)}
+  #root .nd-library-page .dh-focus-section .dh-focus-note :is(h3,p,strong,span) {color:var(--card-paper)}
+  #root .nd-navbar #nd-home-nav a.nd-mobile-book {background:var(--blush);color:#182541}
+}
+
+@media screen {
+  :root {--library-primary:#982959;--library-deep:#702044;--library-accent:#ac386a;--library-canvas:#f4f4f7;--library-ink:#182541;--library-line:#dddce4}
+  #root .admin-main .admin-welcome,#root .dashboard-page .welcome-section {background:linear-gradient(110deg,#182541,#354565);color:#fffafd}
+  #root :is(.admin-welcome,.welcome-section) :is(h1,h2,p,small) {color:#fffafd}
+  #root :is(.stats-grid .stat-card,.admin-main .admin-stat-card) {background:#fcf8fb;border-color:#ded8e1}
+  #root :is(.stats-grid .stat-card,.admin-main .admin-stat-card):nth-child(even) {background:#f0f1f6}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item.active,
+  #root .ms .fee-filters button[aria-pressed=true],
+  #root .admin-student-detail-content .student-detail-switcher button[aria-pressed=true] {background:#982959;color:white;border-color:#982959}
+  #root [data-landing] .nd-hero .nd-hero-content h1 {color:#fac9df}
 }
