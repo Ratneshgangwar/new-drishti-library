@@ -447,7 +447,7 @@ export default function Home({ page = "home" }) {
                 <div className="landing-books"><i /><i /><i /></div>
               </div>
             </div>
-            <h1>{slide.title}</h1>
+            <h1 key={slide.title}>{slide.title}</h1>
             <p>{slide.text}</p>
             <div className="nd-hero-buttons">
               <Link to="/pricing" className="nd-primary-btn">
