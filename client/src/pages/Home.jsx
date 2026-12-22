@@ -293,6 +293,8 @@ export default function Home({ page = "home" }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
   const planPath = usePlanPath();
+  const { adminSession } = useAuth();
+  const showBooking = !adminSession.loading && planPath !== "/admin/dashboard";
   const { hash } = useLocation();
   const slide = slides[slideIndex];
   const focus = focusIdeas[focusIndex];
@@ -345,16 +347,16 @@ export default function Home({ page = "home" }) {
               </Link>
             ))}
             <StudentAccountLink className="nd-mobile-login" onClick={closeMenu}>Login</StudentAccountLink>
-            <Link to="/pricing" className="nd-mobile-book" onClick={closeMenu}>
+            {showBooking && <Link to="/pricing" className="nd-mobile-book" onClick={closeMenu}>
               Book Seat →
-            </Link>
+            </Link>}
           </nav>
 
           <div className={"nd-navbar-actions" + (planPath !== "/login" ? " nd-session-actions" : "")}>
             <StudentAccountLink className="nd-login-btn">Login</StudentAccountLink>
-            <Link to="/pricing" className="nd-book-btn">
+            {showBooking && <Link to="/pricing" className="nd-book-btn">
               Book Seat →
-            </Link>
+            </Link>}
           </div>
 
           <button
@@ -400,10 +402,10 @@ export default function Home({ page = "home" }) {
             <h1 key={slide.title}>{slide.title}</h1>
             <p>{slide.text}</p>
             <div className="nd-hero-buttons">
-              <Link to="/pricing" className="nd-primary-btn">
+              {showBooking && <Link to="/pricing" className="nd-primary-btn">
                 Book Seat →
-              </Link>
-              {planPath !== "/admin/dashboard" && <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>}
+              </Link>}
+              <StudentAccountLink className={planPath === "/admin/dashboard" ? "nd-primary-btn" : "nd-secondary-btn"}>Login</StudentAccountLink>
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -669,7 +671,7 @@ export default function Home({ page = "home" }) {
                     ))}
                   </div>
                   <Link to={planPath} className="nd-price-btn">
-                    {plan.button} →
+                    {planPath === "/admin/dashboard" ? "Admin Dashboard" : plan.button} →
                   </Link>
                 </article>
               ))}
