@@ -289,14 +289,11 @@ function StudentAccountLink({ children, ...props }) {
   return <Link {...props} to={to}>{to === "/admin/dashboard" ? "Admin Dashboard" : to === "/dashboard" ? "My Dashboard" : children}</Link>;
 }
 
-let bookIntroPlayed = false;
-
-function BookOpening() {
+function BookOpening({ requested }) {
   const [visible, setVisible] = useState(() =>
-    !bookIntroPlayed && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    requested || !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
   useEffect(() => {
-    bookIntroPlayed = true;
     if (!visible) return;
     const finish = () => setVisible(false);
     const timer = window.setTimeout(finish, 2600);
@@ -309,7 +306,7 @@ function BookOpening() {
     };
   }, [visible]);
   return visible ? createPortal(
-    <div className="ndl-opening" aria-hidden="true">
+    <div className="ndl-opening" style={requested ? {display:"grid"} : undefined} aria-hidden="true">
       <div className="ndl-volume">
         <div className="ndl-paper-stack" />
         {[0,1,2].map(n => <i key={n} className="ndl-turning-page" style={{ "--leaf": n }} />)}
@@ -320,6 +317,7 @@ function BookOpening() {
 }
 
 export default function Home({ page = "home" }) {
+  const [introRun, setIntroRun] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
@@ -398,7 +396,7 @@ export default function Home({ page = "home" }) {
   if (page === "home" && legacy && navItems.some(([id])=>id === legacy)) return <Navigate replace to={pagePath(legacy)} />;
   return (
     <div className="nd-library-page drishti-home drishti-expanded" data-landing={page === "home" || undefined}>
-      {page === "home" && <BookOpening />}
+      {page === "home" && <BookOpening key={introRun} requested={introRun > 0} />}
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
           <Logo onClick={() => {closeMenu(); window.scrollTo(0,0);}} />
@@ -486,6 +484,7 @@ export default function Home({ page = "home" }) {
                 Book Seat →
               </Link>
               {planPath !== "/admin/dashboard" && <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>}
+              {page === "home" && <button type="button" className="nd-secondary-btn" onClick={() => setIntroRun(n => n + 1)}>Replay book intro</button>}
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
