@@ -279,3 +279,23 @@
   #root .admin-student-detail-content .student-detail-switcher button[aria-pressed=true] {background:#982959;color:white;border-color:#982959}
   #root [data-landing] .nd-hero .nd-hero-content h1 {color:#fac9df}
 }
+
+@media screen {
+  #root .nd-library-page .nd-navbar,#root .dashboard-header,#root .dashboard-page .dashboard-header,
+  #root .admin-main .admin-topbar,#root .admin-dashboard-page>aside.admin-sidebar,
+  #root .nd-navbar #nd-home-nav {background:#fff1f6;color:#182541;border-color:#e2ceda}
+  #root .nd-navbar .nd-logo-text :is(strong,span,small),#root .dashboard-header .dashboard-brand :is(h1,span),
+  #root .admin-topbar .admin-topbar-left :is(h1,.admin-page-label),#root .admin-topbar .admin-user-info :is(strong,span),
+  #root .admin-sidebar .admin-sidebar-brand :is(strong,span),#root .admin-sidebar .admin-sidebar-nav .admin-nav-group,
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item:not(.active),#root .nd-navbar #nd-home-nav a {color:#25304a;-webkit-text-fill-color:currentColor}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item:not(.active):hover,#root .nd-navbar #nd-home-nav a:is(:hover,.active) {background:#f5dbea}
+  #root .nd-navbar .nd-navbar-actions .nd-login-btn,#root .nd-navbar #nd-menu-toggle {background:white;color:#202d48;border-color:#d8c4d1}
+  #root .nd-navbar #nd-menu-toggle span {background:#25304a}
+  #root [data-landing] .nd-hero {display:grid;align-items:center;height:auto;min-height:clamp(30rem,75svh,48rem)}
+  #root [data-landing] .nd-hero .nd-hero-content {position:relative;inset:auto;transform:none;box-sizing:border-box;margin:0 auto;width:min(100%,76rem);padding:clamp(3rem,7vw,6rem) clamp(1.2rem,4vw,3rem) 5rem;text-align:start}
+  #root [data-landing] .nd-hero .nd-hero-content h1 {font-size:clamp(2.25rem,4.6vw,4.75rem);line-height:1.05;max-width:20ch;margin:.7rem 0 1rem;text-wrap:balance}
+  #root [data-landing] .nd-hero .nd-hero-content p {max-width:58ch;margin:0 0 1.25rem;line-height:1.55}
+  #root .admin-student-cell {align-items:center;gap:.7rem}
+  #root .admin-student-cell strong {display:block;font-size:.95rem;line-height:1.35}
+  #root .admin-student-cell strong+span {display:block;font-size:.8rem;line-height:1.45;color:#4d566a}
+}
