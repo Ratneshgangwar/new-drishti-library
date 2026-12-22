@@ -1,8 +1,8 @@
 @media screen {
   :root {
     --library-ink:#25221e; --library-muted:#60594f;
-    --library-primary:#b43826; --library-deep:#79291d; --library-accent:#c55639;
-    --library-mint:#f0c7aa; --library-soft:#f5e9da; --library-line:#d9cfc1;
+    --library-primary:#28573c; --library-deep:#123c2b; --library-accent:#b48a14;
+    --library-mint:#ecd671; --library-soft:#f5e9da; --library-line:#d9cfc1;
     --library-canvas:#faf8f0; --paper-panel:#fffdf8; --paper-tint:#f3ebdf;
   }
   body,#root :is(.dashboard-page,.admin-main,.profile-page,.auth-form-side,.register-page,.nd-recovery) {
@@ -185,24 +185,24 @@
 }
 
 @media screen {
-  :root {color-scheme:light;--library-canvas:#fbf9f6;--paper-panel:#fffefa;--paper-tint:#f4edf6;--library-soft:#fae8dd;--library-ink:#342f39;--library-muted:#655d69;--library-line:#e3dce5}
+  :root {color-scheme:light;--library-canvas:#f6f3e7;--paper-panel:#fffdf3;--paper-tint:#edf0df;--library-soft:#f6e8ac;--library-ink:#182f24;--library-muted:#506052;--library-line:#d8dcc8}
   #root .admin-student-detail-content .admin-student-detail-profile {
-    background:linear-gradient(110deg,#f2eafb,#fff4e8);color:#352b40;border:1px solid #ddd1e4;
+    background:linear-gradient(110deg,#e7eedc,#fff5cd);color:#193527;border:1px solid #ddd1e4;
   }
   #root .admin-student-detail-profile .admin-student-detail-main h3,
   #root .admin-student-cell strong,#root .dashboard-profile-info h2 {
-    color:#352b40;-webkit-text-fill-color:#352b40;background:none;text-shadow:none;opacity:1;overflow-wrap:anywhere;
+    color:#193527;-webkit-text-fill-color:#193527;background:none;text-shadow:none;opacity:1;overflow-wrap:anywhere;
   }
-  #root .admin-student-detail-profile .admin-student-detail-main p {color:#594c61}
+  #root .admin-student-detail-profile .admin-student-detail-main p {color:#415646}
   #root .admin-status.status-pending {color:#69440b;background:#fff0ca;border:1px solid #ead3a0}
   #root .admin-status.status-active {color:#3f4775;background:#e9edff}
-  #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#efe7f6;color:#594368}
-  #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#fbf9f6}
-  #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#f4edf6;--wash:#f6edf4;color:#38313d}
+  #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#e7edd8;color:#36523b}
+  #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#f6f3e7}
+  #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#edf0df;--wash:#f6edf4;color:#38313d}
   #root :is(.ms,.eh,.du,.att,.monthly-desk,.auth-card,.admin-main,.feedback-card,.dashboard-page,.register-page,.profile-page,.community-board,.nd-library-page) button:not(:disabled):not([class*="seat-"]):not(.admin-sidebar-backdrop):not(.admin-nav-item):not([class*="danger"]):not([class*="delete"]) {
-    background-color:#f1e7f6;color:#47344f;border-color:#d9c9e1;
+    background-color:#ecefdc;color:#254431;border-color:#c9d0b7;
   }
-  #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#e6d3ef;color:#392546;box-shadow:inset 0 0 0 2px #9a79a7}
+  #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#f5de70;color:#1a3928;box-shadow:inset 0 0 0 2px #8c812a}
   #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual-overlay,.admin-login-overlay),
   #root .du.du-public article.du-notice {background:linear-gradient(110deg,#f1e9f7,#fff0df);color:#372e3c}
   #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual,.admin-login-visual) :is(h1,h2,h3,h4,p,strong,a,small,span,em),
@@ -211,16 +211,59 @@
   #root [data-landing] .nd-hero-overlay {background:linear-gradient(90deg,#fffaf4f7 0%,#fff6eae8 54%,#faf3f4aa)}
   #root [data-landing] .nd-hero-content :is(h1,p,.nd-hero-trust span) {color:#3c3041;text-shadow:none}
   #root [data-landing] :is(.nd-hero-badge,.nd-hero-trust span,.nd-primary-btn,.nd-secondary-btn,.dx-carousel button),
-  body>.portal-language button[aria-pressed=true] {color:#49324d;background:#f5e3eb;border-color:#dcc5d4}
+  body>.portal-language button[aria-pressed=true] {color:#1a3729;background:#fce48c;border-color:#d0bd72}
   #root [data-landing] .landing-books i:nth-child(1) {--cover:#b9bce0}
   #root [data-landing] .landing-books i:nth-child(3) {--cover:#e8ad99}
   #root .student-nav-toggle span {background:repeating-linear-gradient(#51405b 0 2px,transparent 2px 6px)!important}
 }
 @media screen {
   #root :is(.admin-login-visual,.auth-visual) :is(h1,h2,h3,p,small,span) {color:#403348;text-shadow:none}
-  #root :is(.fee-summary,.fee-directory,.profile-account,.feedback-identity,.admin-student-detail-profile,.document-editor,.community-board,.att,.eh) :is(label,dt,h4,summary) {color:#463a4b}
-  #root :is(.fee-view-nav,.fee-filters,.desk-period,.ms-fields,.an-section,.auth-card,.fee-student-list>li,.feedback-identity,.eh-roster-tools,.student-menu-section) {background-color:#fcf9fd;border-color:#e4dce8}
-  #root .admin-student-modal .profile-fee-panel {border-top-color:#d4badf}
+  #root :is(.fee-summary,.fee-directory,.profile-account,.feedback-identity,.admin-student-detail-profile,.document-editor,.community-board,.att,.eh) :is(label,dt,h4,summary) {color:#304335}
+  #root :is(.fee-view-nav,.fee-filters,.desk-period,.ms-fields,.an-section,.auth-card,.fee-student-list>li,.feedback-identity,.eh-roster-tools,.student-menu-section) {background-color:#fffdf4;border-color:#d9ddc8}
+  #root .admin-student-modal .profile-fee-panel {border-top-color:#dcbd48}
   #root .admin-aadhaar-management .verification-status[data-verified=true] {background:#e9edff;color:#404b75}
-  #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#f3e4f0;color:#4b3750;border-color:#dbc8df}
+  #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#ffe06a;color:#193b29;border-color:#d8be57}
+}
+
+@media screen {
+  :root {--forest:#103729;--leaf:#244e38;--ivory:#fffdf1;--sun:#ffda42;--forest-muted:#cbdac4}
+  body {background:#f6f3e7;color:#193527}
+  #root .nd-library-page .nd-navbar,#root .dashboard-page .dashboard-header,
+  #root .dashboard-header,#root .admin-main .admin-topbar,#root .admin-dashboard-page>aside.admin-sidebar,
+  #root .nd-library-page .dh-footer,#root .nd-library-page .dh-focus-section {background:var(--forest);color:var(--ivory);border-color:#385542}
+  #root .nd-navbar .nd-navbar-inner {background:transparent}
+  #root .nd-navbar :is(.nd-logo-text,.nd-nav-links) :is(strong,span),
+  #root .dashboard-header .dashboard-brand :is(h1,span),
+  #root .admin-topbar .admin-topbar-left :is(h1,.admin-page-label),
+  #root .admin-sidebar .admin-sidebar-brand :is(strong,span),
+  #root .nd-library-page :is(.dh-footer,.dh-focus-section) :is(h2,h3,h4,strong,p,small,a,span,em) {color:var(--ivory);-webkit-text-fill-color:currentColor}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-group {color:var(--forest-muted)}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item {background:transparent;color:var(--ivory);border-color:transparent}
+  #root .admin-sidebar .admin-sidebar-nav .admin-nav-item:is(.active,:hover) {background:#f7e9a4;color:#183525;border-color:#d7c15c;box-shadow:none}
+  #root .admin-sidebar .admin-nav-item .admin-nav-icon {background:#dfe9ce;color:#22432c}
+  #root .admin-sidebar .admin-sidebar-help,#root .admin-sidebar .admin-logout-button {background:#224936;color:var(--ivory);border-color:#52705a}
+  #root .admin-sidebar .admin-sidebar-help :is(span,strong) {color:var(--ivory)}
+  #root [data-landing] .nd-hero .nd-hero-overlay {background:linear-gradient(95deg,rgba(8,34,23,.94),rgba(12,42,29,.79) 58%,rgba(8,31,21,.57))}
+  #root [data-landing] .nd-hero .nd-hero-content h1 {color:var(--sun);font-family:Georgia,serif;letter-spacing:-.035em}
+  #root [data-landing] .nd-hero .nd-hero-content p {color:var(--ivory)}
+  #root [data-landing] .nd-hero :is(.nd-hero-badge,.nd-hero-trust span,.nd-secondary-btn) {color:var(--ivory);background:var(--leaf);border-color:#79917b}
+  #root [data-landing] .nd-hero .nd-hero-buttons .nd-primary-btn,
+  #root .nd-navbar .nd-navbar-actions .nd-book-btn,#root .dashboard-page .profile-view-button,
+  #root .ms .fee-view-nav button[aria-pressed=true],#root .ms .fee-filters button[aria-pressed=true],
+  #root .admin-student-detail-content .student-detail-switcher button[aria-pressed=true] {background:var(--sun);color:#183223;border-color:#d6b742}
+  #root .ms>header,#root .monthly-desk .desk-head,#root .ms .eh>header,
+  #root .admin-student-detail-content .admin-student-detail-profile {background:linear-gradient(105deg,#e4ecd7,#fff7d7);border-color:#d4dcc2}
+  #root .du.du-public article.du-notice {background:#edf2df;color:#193527;border-inline-start:4px solid #d8b02a}
+  #root .nd-navbar #nd-home-nav {background:var(--forest)}
+  #root .nd-navbar #nd-home-nav a {color:var(--ivory)}
+  #root .nd-navbar #nd-home-nav a:is(.active,:hover) {color:#153323;background:#f7e9a4}
+  #root .nd-navbar .nd-navbar-actions .nd-login-btn,#root .nd-navbar #nd-menu-toggle {background:var(--leaf);color:var(--ivory);border-color:#8a9e86}
+  #root .nd-navbar #nd-menu-toggle span {background:var(--ivory)}
+  #root .library-reviews,#root .fee-paper,#root .auth-card,#root .register-card,#root .feedback-card,#root .admin-panel,#root .dashboard-card {background:var(--ivory);border-color:#d8ddca}
+  body>.portal-language button[aria-pressed=true] {background:var(--forest);color:var(--ivory)}
+}
+@media screen {
+  #root .nd-library-page .dh-focus-section .dh-focus-note {background:#244936;border-color:#718870;color:var(--ivory)}
+  #root .nd-library-page .dh-focus-section .dh-focus-note :is(h3,p,strong,span) {color:var(--ivory)}
+  #root .nd-navbar #nd-home-nav a.nd-mobile-book {background:var(--sun);color:#183223}
 }
