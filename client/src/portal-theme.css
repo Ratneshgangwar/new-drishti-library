@@ -199,7 +199,7 @@
   #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#f4f2f5;color:#354663}
   #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#f4f2f5}
   #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#f4f2f5;--wash:#f6edf4;color:#38313d}
-  #root :is(.ms,.eh,.du,.att,.monthly-desk,.auth-card,.admin-main,.feedback-card,.dashboard-page,.register-page,.profile-page,.community-board,.nd-library-page) button:not(:disabled):not([class*="seat-"]):not(.admin-sidebar-backdrop):not(.admin-nav-item):not([class*="danger"]):not([class*="delete"]) {
+  #root :is(.ms,.eh,.du,.att,.monthly-desk,.auth-card,.admin-main,.feedback-card,.dashboard-page,.register-page,.profile-page,.community-board,.nd-library-page) button:not(:disabled):not(.seat):not([class*="seat-"]):not(.admin-sidebar-backdrop):not(.admin-nav-item):not([class*="danger"]):not([class*="delete"]) {
     background-color:#f4f2f5;color:#182541;border-color:#dec8d6;
   }
   #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#dec8d6;color:#182541;box-shadow:inset 0 0 0 2px #354663}
@@ -322,4 +322,39 @@
   #root .register-page .register-container {display:block}
   #root .register-page .register-visual {display:none}
   #root .register-page .register-mobile-brand {display:flex}
+}
+
+@media screen {
+  #root :is(.seat,.admin-seat-card,.legend-box,.admin-seat-summary i).available,#root .available-summary {
+    --seat-fill:#dcf4e5;--seat-ink:#174d32;--seat-edge:#68a57d
+  }
+  #root :is(.seat,.admin-seat-card,.legend-box,.admin-seat-summary i).occupied,#root .occupied-summary {
+    --seat-fill:#fbe2e3;--seat-ink:#782a32;--seat-edge:#cf9098
+  }
+  #root :is(.seat,.admin-seat-card,.legend-box,.admin-seat-summary i).reserved,#root .reserved-summary {
+    --seat-fill:#fff0c7;--seat-ink:#654500;--seat-edge:#c9a341
+  }
+  #root :is(.seat,.admin-seat-card,.legend-box,.admin-seat-summary i).blocked,#root .blocked-summary {
+    --seat-fill:#e6e8ed;--seat-ink:#394150;--seat-edge:#929aa8
+  }
+  #root :is(.seat,.legend-box).current {
+    --seat-fill:#253354;--seat-ink:#fff;--seat-edge:#253354
+  }
+  #root :is(.seat-grid,.admin-seat-grid)>button:is(.seat,.admin-seat-card),
+  #root .seat-legend .legend-box,
+  #root .seat-summary>:is(.available-summary,.occupied-summary,.reserved-summary,.blocked-summary) {
+    background:var(--seat-fill,#fff);color:var(--seat-ink,#253354);border-color:var(--seat-edge,#bcc3cc);opacity:1
+  }
+  #root .seat-summary>:is(.available-summary,.occupied-summary,.reserved-summary,.blocked-summary) :is(span,strong),
+  #root :is(.seat-grid,.admin-seat-grid)>button:is(.seat,.admin-seat-card) :is(span,strong,small) {color:inherit}
+  #root .admin-seat-summary i {background:var(--seat-edge)}
+  #root .admin-seat-grid .admin-seat-card.selected {outline:3px solid #982959;outline-offset:2px}
+}
+
+@media screen {
+  #root a:is([href="/dashboard"],[href="/admin/dashboard"]):is(.student-dashboard-link,.nd-login-btn,.nd-secondary-btn,.nd-primary-btn,.nd-mobile-login,.nd-price-btn,.dx-contact-login):is(:hover,:focus-visible) {
+    background:#f5dbea;color:#182541;-webkit-text-fill-color:#182541;border-color:#ae7190;text-shadow:none;
+  }
+  #root a:is([href="/dashboard"],[href="/admin/dashboard"]):is(.student-dashboard-link,.nd-login-btn,.nd-secondary-btn,.nd-primary-btn,.nd-mobile-login,.nd-price-btn,.dx-contact-login):is(:hover,:focus-visible)::before,
+  #root a:is([href="/dashboard"],[href="/admin/dashboard"]):is(.student-dashboard-link,.nd-login-btn,.nd-secondary-btn,.nd-primary-btn,.nd-mobile-login,.nd-price-btn,.dx-contact-login):is(:hover,:focus-visible)::after {content:none}
 }
