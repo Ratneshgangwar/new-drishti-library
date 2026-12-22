@@ -183,3 +183,48 @@
     #root .ms .eh-roster-list {max-width:100%;box-sizing:border-box}
   }
 }
+
+@media screen {
+  :root {color-scheme:light;--library-canvas:#fbf9f6;--paper-panel:#fffefa;--paper-tint:#f4edf6;--library-soft:#fae8dd;--library-ink:#342f39;--library-muted:#655d69;--library-line:#e3dce5}
+  #root .admin-student-detail-content .admin-student-detail-profile {
+    background:linear-gradient(110deg,#f2eafb,#fff4e8);color:#352b40;border:1px solid #ddd1e4;
+  }
+  #root .admin-student-detail-profile .admin-student-detail-main h3,
+  #root .admin-student-cell strong,#root .dashboard-profile-info h2 {
+    color:#352b40;-webkit-text-fill-color:#352b40;background:none;text-shadow:none;opacity:1;overflow-wrap:anywhere;
+  }
+  #root .admin-student-detail-profile .admin-student-detail-main p {color:#594c61}
+  #root .admin-status.status-pending {color:#69440b;background:#fff0ca;border:1px solid #ead3a0}
+  #root .admin-status.status-active {color:#3f4775;background:#e9edff}
+  #root :is(.admin-no-photo,.admin-student-avatar,.stat-icon,.community-icon,.review-initial) {background:#efe7f6;color:#594368}
+  #root :is(.dashboard-page,.admin-main,.register-page,.auth-form-side,.profile-page,.nd-library-page) {background-color:#fbf9f6}
+  #root :is(.du,.ms,.att,.eh,.monthly-desk,.community-board,.fee-directory,.auth-card,.feedback-card) {--du-green:#655075;--du-surface:#f6f0f7;--att-soft:#f4edf6;--wash:#f6edf4;color:#38313d}
+  #root :is(.ms,.eh,.du,.att,.monthly-desk,.auth-card,.admin-main,.feedback-card,.dashboard-page,.register-page,.profile-page,.community-board,.nd-library-page) button:not(:disabled):not([class*="seat-"]):not(.admin-sidebar-backdrop):not(.admin-nav-item):not([class*="danger"]):not([class*="delete"]) {
+    background-color:#f1e7f6;color:#47344f;border-color:#d9c9e1;
+  }
+  #root :is(.ms,.admin-main,.dashboard-page) button[aria-pressed=true]:not(:disabled) {background:#e6d3ef;color:#392546;box-shadow:inset 0 0 0 2px #9a79a7}
+  #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual-overlay,.admin-login-overlay),
+  #root .du.du-public article.du-notice {background:linear-gradient(110deg,#f1e9f7,#fff0df);color:#372e3c}
+  #root :is(.dh-focus-section,.dh-footer,.nd-footer,.nd-contact-card,.auth-visual,.admin-login-visual) :is(h1,h2,h3,h4,p,strong,a,small,span,em),
+  #root .du.du-public article.du-notice>:is(h3,p,small) {color:#42354b;-webkit-text-fill-color:currentColor;text-shadow:none}
+  #root .du.du-public article.du-notice>small {background:#fffbf5;border-color:#d8c9dd}
+  #root [data-landing] .nd-hero-overlay {background:linear-gradient(90deg,#fffaf4f7 0%,#fff6eae8 54%,#faf3f4aa)}
+  #root [data-landing] .nd-hero-content :is(h1,p,.nd-hero-trust span) {color:#3c3041;text-shadow:none}
+  #root [data-landing] :is(.nd-hero-badge,.nd-hero-trust span,.nd-primary-btn,.nd-secondary-btn,.dx-carousel button),
+  body>.portal-language button[aria-pressed=true] {color:#49324d;background:#f5e3eb;border-color:#dcc5d4}
+  #root [data-landing] .landing-books i:nth-child(1) {--cover:#b9bce0}
+  #root [data-landing] .landing-books i:nth-child(3) {--cover:#e8ad99}
+  #root .student-nav-toggle span {background:repeating-linear-gradient(#51405b 0 2px,transparent 2px 6px)!important}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #root [data-landing] .nd-hero-content h1 {animation:library-headline-turn .62s cubic-bezier(.2,.7,.2,1) both;transform-origin:left bottom}
+  @keyframes library-headline-turn {from {opacity:.25;transform:perspective(700px) translateY(12px) rotateX(-12deg)} to {opacity:1;transform:none}}
+}
+@media screen {
+  #root :is(.admin-login-visual,.auth-visual) :is(h1,h2,h3,p,small,span) {color:#403348;text-shadow:none}
+  #root :is(.fee-summary,.fee-directory,.profile-account,.feedback-identity,.admin-student-detail-profile,.document-editor,.community-board,.att,.eh) :is(label,dt,h4,summary) {color:#463a4b}
+  #root :is(.fee-view-nav,.fee-filters,.desk-period,.ms-fields,.an-section,.auth-card,.fee-student-list>li,.feedback-identity,.eh-roster-tools,.student-menu-section) {background-color:#fcf9fd;border-color:#e4dce8}
+  #root .admin-student-modal .profile-fee-panel {border-top-color:#d4badf}
+  #root .admin-aadhaar-management .verification-status[data-verified=true] {background:#e9edff;color:#404b75}
+  #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#f3e4f0;color:#4b3750;border-color:#dbc8df}
+}
