@@ -299,3 +299,27 @@
   #root .admin-student-cell strong {display:block;font-size:.95rem;line-height:1.35}
   #root .admin-student-cell strong+span {display:block;font-size:.8rem;line-height:1.45;color:#4d566a}
 }
+
+@media screen {
+  body:has(.register-page) #root {padding-bottom:0}
+  #root .register-page {height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  #root .register-page .register-container {height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #root .register-page .register-form-side {display:block;height:100%;min-height:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:#f4f3f6;padding:clamp(14px,3vw,44px);padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  #root .register-page .register-card {box-sizing:border-box;width:min(100%,48rem);padding:clamp(18px,3vw,42px);background:white;color:#202b40;border:1px solid #dedce2;border-radius:22px;box-shadow:0 8px 28px #2522380b}
+  #root .register-header h2 {font-family:Georgia,serif;color:#202b40}
+}
+@media screen and (min-width:901px) and (min-height:600px) {
+  #root .register-page .register-container {display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  #root .register-page .register-visual {height:100%;min-height:0;background:linear-gradient(115deg,#ede7f3,#fff0e4)}
+  #root .register-page .register-visual-overlay {background:none}
+  #root .register-page .register-visual-content {height:100%;min-height:0;box-sizing:border-box;padding:clamp(18px,3.2vh,40px) clamp(20px,3vw,48px)}
+  #root .register-visual :is(h1,h1 span,p,small,strong,.register-brand span,.register-badge) {color:#403548;-webkit-text-fill-color:currentColor}
+  #root .register-visual .register-hero-content {padding:1rem 0}
+  #root .register-visual .register-motivation {gap:.4rem;margin-top:.9rem}
+  #root .register-visual .motivation-item {padding:.45rem .7rem;background:#ffffff70}
+}
+@media screen and (max-width:900px),screen and (max-height:599px) {
+  #root .register-page .register-container {display:block}
+  #root .register-page .register-visual {display:none}
+  #root .register-page .register-mobile-brand {display:flex}
+}
