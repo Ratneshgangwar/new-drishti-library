@@ -340,7 +340,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
   return (
     <section className="ms" id={profileFees ? "my-fees" : undefined} aria-label={profileFees ? "My fees" : undefined}>
       {!admin && !profileFees && <DashboardLink />}
-      <header>
+      {!(admin && tab === "Exam travel help") && <header>
         <h2>{profileFees ? "My fees" : adminFees ? "Fees & renewals" : section || (admin ? "Fees & student services" : "Student services")}</h2>
         <button
           disabled={busy || refreshing}
@@ -352,7 +352,7 @@ export default function MemberServices({ admin = false, onViewStudent, section }
         >
           {refreshing ? "Refreshing…" : "Refresh"}
         </button>
-      </header>
+      </header>}
       {!admin && !profileFees && <LanguageSwitch />}
       {!section && <nav aria-label="Student services">
         {(admin ? [...tabs,"Notices & shift changes","Exam travel help"] : tabs.filter(t => t !== "Fees")).map((t) => (
