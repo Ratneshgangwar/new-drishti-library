@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { LanguageSwitch } from "../language/LanguageBar";
 import Community from "./community/Community";
 import { Reviews } from "./feedback/Feedback";
@@ -288,6 +289,36 @@ function StudentAccountLink({ children, ...props }) {
   return <Link {...props} to={to}>{to === "/admin/dashboard" ? "Admin Dashboard" : to === "/dashboard" ? "My Dashboard" : children}</Link>;
 }
 
+let bookIntroPlayed = false;
+
+function BookOpening() {
+  const [visible, setVisible] = useState(() =>
+    !bookIntroPlayed && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  useEffect(() => {
+    bookIntroPlayed = true;
+    if (!visible) return;
+    const finish = () => setVisible(false);
+    const timer = window.setTimeout(finish, 2600);
+    window.addEventListener("pointerdown", finish, { once: true });
+    window.addEventListener("keydown", finish, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", finish);
+      window.removeEventListener("keydown", finish);
+    };
+  }, [visible]);
+  return visible ? createPortal(
+    <div className="ndl-opening" aria-hidden="true">
+      <div className="ndl-volume">
+        <div className="ndl-paper-stack" />
+        {[0,1,2].map(n => <i key={n} className="ndl-turning-page" style={{ "--leaf": n }} />)}
+        <div className="ndl-front-cover"><span>New Drishti<br/>Library</span></div>
+      </div>
+    </div>, document.body
+  ) : null;
+}
+
 export default function Home({ page = "home" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -367,6 +398,7 @@ export default function Home({ page = "home" }) {
   if (page === "home" && legacy && navItems.some(([id])=>id === legacy)) return <Navigate replace to={pagePath(legacy)} />;
   return (
     <div className="nd-library-page drishti-home drishti-expanded" data-landing={page === "home" || undefined}>
+      {page === "home" && <BookOpening />}
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
           <Logo onClick={() => {closeMenu(); window.scrollTo(0,0);}} />
