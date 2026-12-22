@@ -228,3 +228,35 @@
   #root .admin-aadhaar-management .verification-status[data-verified=true] {background:#e9edff;color:#404b75}
   #root .nd-library-page :is(.nd-book-btn,.nd-price-btn,.nd-mobile-book),#root .dashboard-page .profile-view-button {background:#f3e4f0;color:#4b3750;border-color:#dbc8df}
 }
+
+@media screen {
+  :root {--library-canvas:#f7f9fc;--paper-panel:#fefeff;--paper-tint:#edf1fb;--library-line:#d8deeb;--library-soft:#edf1fa}
+  #root :is(.dashboard-page,.admin-main,.register-page,.profile-page,.auth-form-side) {background-color:var(--library-canvas)}
+  #root [data-landing] {--book-paper:#f6f8fc;--book-ink:#293347;--book-red:#6475aa}
+  #root [data-landing] .nd-hero-overlay {background:linear-gradient(100deg,#fcfdfff7 6%,#eef3fff0 52%,#e4ebf7b8)}
+  #root [data-landing] .nd-hero-content :is(h1,p) {color:#2b3549}
+  #root [data-landing] :is(.nd-hero-badge,.nd-hero-trust span,.nd-secondary-btn,.dx-carousel button) {background:#f9fbffed;color:#36455e;border-color:#cad5e5}
+  #root [data-landing] .nd-hero-buttons .nd-primary-btn {background:#dce6ff;color:#293955;border-color:#bac9ec}
+  #root [data-landing] .landing-book-scene {isolation:isolate}
+  #root [data-landing] .landing-book-scene::before,
+  #root [data-landing] .landing-book-scene::after {
+    content:"";position:absolute;pointer-events:none;border-radius:50%;
+  }
+  #root [data-landing] .landing-book-scene::before {
+    inset:-18% -20%;border:1px solid #a4b7d6;box-shadow:inset 0 1px 2px white,0 1px 3px #a9bed855;
+    transform:rotate(-22deg) scaleY(.54);z-index:-1;
+  }
+  #root [data-landing] .landing-book-scene::after {
+    width:25%;aspect-ratio:1;top:-8%;right:-12%;
+    background:radial-gradient(circle at 30% 24%,white 4%,#e5f4ff 18%,#adbfde 43%,#e9eafb 67%,#93a8c4 88%);
+    box-shadow:inset 0 0 0 1px #ffffffb0,0 4px 10px #5d76a528;
+  }
+  #root [data-landing] .landing-books i:nth-child(1) {--cover:#a7bade}
+  #root [data-landing] .landing-books i:nth-child(2) {--cover:#dbdff0}
+  #root [data-landing] .landing-books i:nth-child(3) {--cover:#aeb2d9}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #root [data-landing] .landing-book-scene::after {animation:library-orbit 5s ease-in-out infinite alternate}
+  #root [data-landing] .landing-book-scene[data-paused=true]::after {animation-play-state:paused}
+  @keyframes library-orbit {from {transform:translate(0,0)} to {transform:translate(-85%,-40%)}}
+}
