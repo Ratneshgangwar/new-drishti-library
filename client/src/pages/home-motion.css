@@ -1,10 +1,10 @@
 /* The landing page borrows the warmth of printed paper and bookcloth. */
-[data-landing] {--book-paper:#faf8f0;--book-ink:#24221f;--book-red:#b63826;background:var(--book-paper)}
-#root [data-landing] .nd-hero-overlay {background:linear-gradient(95deg,rgba(27,24,22,.95),rgba(31,27,24,.75) 54%,rgba(46,27,22,.47))}
-#root [data-landing] .nd-hero-content h1 {color:#fff9ed}
-#root [data-landing] .nd-hero-buttons .nd-primary-btn {background:var(--book-red);border-color:var(--book-red);color:white}
-#root [data-landing] .nd-hero-buttons .nd-primary-btn:hover {background:#962d1e}
-#root [data-landing] .nd-hero-badge {color:#fff3df;border-color:#e6ccac;background:#332a24}
+[data-landing] {--book-paper:#faf8f0;--book-ink:#24221f;--book-action:#f2e4da;background:var(--book-paper)}
+#root [data-landing] .nd-hero-overlay {background:linear-gradient(95deg,#fffaf5fa,#fff7eaf2 54%,#fff9efcd)}
+#root [data-landing] .nd-hero-content h1 {color:#342d36}
+#root [data-landing] .nd-hero-buttons .nd-primary-btn {background:var(--book-action);border-color:#cba998;color:#493125}
+#root [data-landing] .nd-hero-buttons .nd-primary-btn:hover {background:#ead5c7;color:#39251c}
+#root [data-landing] .nd-hero-badge {color:#49372c;border-color:#d7c4b5;background:#fff7ee}
 #root [data-landing] .nd-hero::after {background:radial-gradient(ellipse at 90% 80%,#bd59332e,transparent 54%)}
 #root [data-landing] :is(.nd-intro,.nd-stats) {background-color:var(--book-paper)}
 .landing-hero-label {display:flex;align-items:center;gap:1rem}
