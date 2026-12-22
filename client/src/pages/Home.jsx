@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import { LanguageSwitch } from "../language/LanguageBar";
 import Community from "./community/Community";
 import { Reviews } from "./feedback/Feedback";
@@ -6,7 +5,7 @@ import SeatOverview from "./SeatOverview";
 import { plans, shifts } from "./seatPlans";
 import { PublicBoard } from "./updates/Updates";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import "./home-session.css";
@@ -289,85 +288,16 @@ function StudentAccountLink({ children, ...props }) {
   return <Link {...props} to={to}>{to === "/admin/dashboard" ? "Admin Dashboard" : to === "/dashboard" ? "My Dashboard" : children}</Link>;
 }
 
-function BookOpening({ requested }) {
-  const [visible, setVisible] = useState(() =>
-    requested || !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  useEffect(() => {
-    if (!visible) return;
-    const finish = () => setVisible(false);
-    const timer = window.setTimeout(finish, 2600);
-    window.addEventListener("pointerdown", finish, { once: true });
-    window.addEventListener("keydown", finish, { once: true });
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", finish);
-      window.removeEventListener("keydown", finish);
-    };
-  }, [visible]);
-  return visible ? createPortal(
-    <div className="ndl-opening" style={requested ? {display:"grid"} : undefined} aria-hidden="true">
-      <div className="ndl-volume">
-        <div className="ndl-paper-stack" />
-        {[0,1,2].map(n => <i key={n} className="ndl-turning-page" style={{ "--leaf": n }} />)}
-        <div className="ndl-front-cover"><span>New Drishti<br/>Library</span></div>
-      </div>
-    </div>, document.body
-  ) : null;
-}
-
 export default function Home({ page = "home" }) {
-  const [introRun, setIntroRun] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
   const planPath = usePlanPath();
   const { hash } = useLocation();
-  const [paused, setPaused] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
-  const mainRef = useRef(null);
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main || page !== "home" || !window.IntersectionObserver) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const targets = main.querySelectorAll(":scope > section:not(.nd-hero), :scope > #community-boards, .nd-stats-grid > *, .community-board, .nd-seat-overview");
-    const observer = new IntersectionObserver(entries => {
-      for (const {target,isIntersecting,boundingClientRect} of entries) {
-        if (!isIntersecting) {
-          target.classList.remove("landing-reveal");
-          target.style.setProperty("--entry-offset", boundingClientRect.bottom <= 0 ? "-18px" : "18px");
-        } else if (motion.matches) target.classList.add("landing-reveal");
-      }
-    }, {threshold:0});
-    targets.forEach(el => observer.observe(el));
-    return () => {
-      observer.disconnect();
-      targets.forEach(el => { el.classList.remove("landing-reveal"); el.style.removeProperty("--entry-offset"); });
-    };
-  }, [page]);
-
-  function tiltBooks(event) {
-    if (paused || event.pointerType !== "mouse" || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-    const hero = event.currentTarget;
-    const rect = hero.getBoundingClientRect();
-    hero.style.setProperty("--book-yaw", (12 * ((event.clientX - rect.left) / rect.width - .5)) + "deg");
-    hero.style.setProperty("--book-pitch", (8 * (.5 - (event.clientY - rect.top) / rect.height)) + "deg");
-  }
-
   const slide = slides[slideIndex];
   const focus = focusIdeas[focusIndex];
 
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
-
-  useEffect(() => {
-    if (page !== "home" || paused || menuOpen) return;
-    const timer = window.setInterval(() => {
-      setSlideIndex((index) => (index + 1) % slides.length);
-    }, 8000);
-    return () => window.clearInterval(timer);
-  }, [page, paused, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -389,14 +319,12 @@ export default function Home({ page = "home" }) {
 
   function showSlide(index) {
     setSlideIndex((index + slides.length) % slides.length);
-    setPaused(true);
   }
 
   const legacy = hash.slice(1) === "services" ? "features" : hash.slice(1);
   if (page === "home" && legacy && navItems.some(([id])=>id === legacy)) return <Navigate replace to={pagePath(legacy)} />;
   return (
     <div className="nd-library-page drishti-home drishti-expanded" data-landing={page === "home" || undefined}>
-      {page === "home" && <BookOpening key={introRun} requested={introRun > 0} />}
       <header className={`nd-navbar ${menuOpen ? "nd-navbar-open" : ""}`}>
         <div className="nd-navbar-inner">
           <Logo onClick={() => {closeMenu(); window.scrollTo(0,0);}} />
@@ -446,15 +374,10 @@ export default function Home({ page = "home" }) {
       </header>
       <LanguageSwitch />
 
-      <main ref={mainRef}>
+      <main>
         {page === "home" && <PublicBoard />}
         {/* PHOTO CAROUSEL */}
         {page === "home" && (<section
-          onPointerMove={tiltBooks}
-          onPointerLeave={e => {
-            e.currentTarget.style.removeProperty("--book-pitch");
-            e.currentTarget.style.removeProperty("--book-yaw");
-          }}
           id="home"
           className="nd-hero"
           aria-label="Welcome to New Drishti Library"
@@ -473,9 +396,6 @@ export default function Home({ page = "home" }) {
           <div className="nd-hero-content">
             <div className="landing-hero-label">
               <div className="nd-hero-badge">{slide.label}</div>
-              <div className="landing-book-scene" data-paused={paused || menuOpen} aria-hidden="true">
-                <div className="landing-books"><i /><i /><i /></div>
-              </div>
             </div>
             <h1 key={slide.title}>{slide.title}</h1>
             <p>{slide.text}</p>
@@ -484,7 +404,6 @@ export default function Home({ page = "home" }) {
                 Book Seat →
               </Link>
               {planPath !== "/admin/dashboard" && <StudentAccountLink className="nd-secondary-btn">Login</StudentAccountLink>}
-              {page === "home" && <button type="button" className="nd-secondary-btn" onClick={() => setIntroRun(n => n + 1)}>Replay book intro</button>}
             </div>
             <div className="nd-hero-trust">
               <span>✓ 225 study seats</span>
@@ -519,9 +438,6 @@ export default function Home({ page = "home" }) {
               aria-label="Next slide"
             >
               →
-            </button>
-            <button type="button" onClick={() => setPaused((value) => !value)}>
-              {paused ? "Play" : "Pause"}
             </button>
           </div>
         </section>)}
