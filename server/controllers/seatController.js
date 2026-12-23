@@ -165,7 +165,7 @@ const vacateSeat = endpoint(req => mongoose.connection.transaction(async session
 }));
 
 const { Queue } = require("../memberServices/models");
-async function allocate({studentId, seatId, shift}, reviewer, session) {
+async function allocate({studentId, seatId, shift}, reviewer, session, {allowUnpaid = false} = {}) {
     if (!valid(shift)) throw problem(400, "Choose a valid daily timing");
     const student = await Student.findOne({
       _id: studentId,
@@ -196,7 +196,7 @@ async function allocate({studentId, seatId, shift}, reviewer, session) {
       await Queue.deleteOne({student: student._id, shift: {$ne:shift}}, {session});
       return { message: "Daily timing saved", shift };
     }
-    await require("../memberServices/payments").requireSeatPayment(student, session);
+    if (!allowUnpaid) await require("../memberServices/payments").requireSeatPayment(student, session);
     const seat = await Seat.findById(seatId).session(session);
     if (!seat || !available(seat, shift))
       throw problem(409, "Seat is no longer available for this timing");
@@ -248,7 +248,7 @@ async function allocate({studentId, seatId, shift}, reviewer, session) {
       shift,
     };
 }
-const assignDailySeat = endpoint(req => mongoose.connection.transaction(session => allocate(req.body, req.user.id, session)));
+const assignDailySeat = endpoint(req => mongoose.connection.transaction(session => allocate(req.body, req.user.id, session, {allowUnpaid: req.user.role === "admin"})));
 
 const changeStudentSeat = endpoint((req) =>
   mongoose.connection.transaction(async (session) => {

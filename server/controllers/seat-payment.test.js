@@ -35,3 +35,32 @@ test("seat request checks current, non-cancelled fees before creating the reques
   assert.equal(res.code,201);
   assert.equal(requests,1);
 });
+
+test("admin can directly assign an available seat without recording a payment", async t => {
+  const {assignDailySeat} = require("./seatController");
+  const {Period} = require("../attendance/store");
+  const {Queue} = require("../memberServices/models");
+  const shift = "24 Hours";
+  const session = {};
+  const inSession = value => ({session: async () => value});
+  const student = {_id:"student", role:"student", accountStatus:"active", fullFeeBeforeSeat:true, save:async()=>{}};
+  const seat = {_id:"seat", seatNumber:"A001", status:"AVAILABLE", allocations:[], save:async()=>{}};
+  t.mock.method(mongoose.connection, "transaction", fn => fn(session));
+  t.mock.method(Student, "findOne", () => inSession(student));
+  t.mock.method(Seat, "findById", () => inSession(seat));
+  t.mock.method(Period, "findOne", () => inSession({shift}));
+  t.mock.method(Queue, "deleteOne", async () => ({}));
+  t.mock.method(SeatRequest, "findOneAndUpdate", async () => null);
+  const log = t.mock.method(SeatRequest, "create", async () => []);
+  t.mock.method(SeatRequest, "updateMany", async () => ({}));
+  const payment = t.mock.method(require("../memberServices/payments"), "requireSeatPayment", async () => {
+    throw new Error("No fees have been paid");
+  });
+  const res = {json(body){this.body=body;},status(){return this;}};
+  await assignDailySeat({user:{id:"admin",role:"admin"},body:{studentId:"student",seatId:"seat",shift}}, res);
+  assert.equal(res.body.success,true);
+  assert.equal(student.seat,seat._id);
+  assert.deepEqual(seat.allocations,[{student:student._id,shift}]);
+  assert.equal(log.mock.calls[0].arguments[0][0].reviewedBy,"admin");
+  assert.equal(payment.mock.callCount(),0);
+});
