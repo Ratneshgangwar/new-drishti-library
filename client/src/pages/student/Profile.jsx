@@ -372,6 +372,7 @@ export default function Profile() {
   // =====================================================
 
   const profilePhoto = resolveFileUrl(profile?.photo);
+  const photoUploaded = Boolean(profile?.photo?.uploaded || profilePhoto);
 
   const avatarLetter = profile?.fullName?.charAt(0)?.toUpperCase() || "S";
 
@@ -550,7 +551,7 @@ export default function Profile() {
 
               <p>{profile?.studentId || "Student ID"}</p>
 
-              {/* FILE INPUT */}
+              {photoUploaded ? <small>Profile photo saved.</small> : <>
 
               <input
                 ref={fileInputRef}
@@ -567,7 +568,7 @@ export default function Profile() {
                   onClick={() => fileInputRef.current?.click()}
                   disabled={saving}
                 >
-                  📷 Change Photo
+                  Upload photo
                 </button>
 
                 {selectedPhoto && (
@@ -593,7 +594,8 @@ export default function Profile() {
                 )}
               </div>
 
-              <small>JPG, PNG or WEBP • Maximum 2 MB</small>
+              <small>JPG, PNG or WEBP • Maximum 2 MB. Choose carefully. Your photo is final once saved.</small>
+              </>}
             </div>
           </div>
         </section>
@@ -729,8 +731,8 @@ export default function Profile() {
                 <div>
                   <span>Profile Photo</span>
 
-                  <strong className={profilePhoto ? "verified" : "pending"}>
-                    {profilePhoto ? "Uploaded" : "Not Uploaded"}
+                  <strong className={photoUploaded ? "verified" : "pending"}>
+                    {photoUploaded ? "Uploaded" : "Not Uploaded"}
                   </strong>
                 </div>
               </div>
