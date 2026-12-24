@@ -105,7 +105,7 @@ async function photoResponse(photo) {
     }
   }
 
-  return { url, publicId: "" };
+  return { url, publicId: "", uploaded: Boolean(photo?.url || photo?.publicId) };
 }
 
 async function viewMyAadhaar(req, res) {
@@ -468,12 +468,15 @@ async function updateProfilePhoto(req, res) {
       return fail(res, 404, "Student not found.");
     }
 
+    const lockedMessage = "Your profile photo has already been uploaded.";
+    if (student.photo?.url || student.photo?.publicId) return fail(res, 409, lockedMessage);
+
     newKey = await uploadToR2(req.file, student.studentId, "photo");
     const photo = { url: "", publicId: newKey };
 
-    // Read the photo this write actually replaces.
+    // Two simultaneous first uploads must not replace one another.
     const previous = await Student.findOneAndUpdate(
-      { _id: student._id },
+      { _id: student._id, "photo.url": { $in: [null, ""] }, "photo.publicId": { $in: [null, ""] } },
       { $set: { photo } },
       { new: false, runValidators: true },
     ).select("+aadhaarBackKey").lean();
@@ -482,10 +485,9 @@ async function updateProfilePhoto(req, res) {
 
     if (!previous) {
       await removeObject(newKey);
-      return fail(res, 404, "Student not found.");
+      return fail(res, 409, lockedMessage);
     }
 
-    await removeObject(previous.photo?.publicId);
 
     return res.json({
       success: true,
