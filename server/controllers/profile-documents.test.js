@@ -84,3 +84,14 @@ test("only the verified student's own requested side opens, including legacy fro
   student.accountStatus="blocked";
   assert.equal((await open("front")).code,403);
 });
+
+test("student cannot replace a saved photo, including legacy and R2-only records",async t=>{
+  const {updateProfilePhoto}=require("./studentController");
+  let photo;
+  t.mock.method(Student,"findById",()=>query({_id:id,photo}));
+  for(photo of [{url:"/uploads/first.jpg"},{publicId:"students/LIBTEST/photo/first.jpg"}]){
+    const res=result();
+    await updateProfilePhoto({user:{id},file:{buffer:Buffer.from("replacement")}},res);
+    assert.equal(res.code,409);
+  }
+});
