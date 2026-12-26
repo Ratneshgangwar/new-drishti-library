@@ -74,4 +74,7 @@ router.put("/students/:id/aadhaar/:side", authMiddleware, adminMiddleware,
     next();
   }), replaceAadhaar);
 
+router.patch("/students/:id/personal-details", authMiddleware, adminMiddleware, require("../controllers/adminPersonalDetails"));
+
 module.exports = router;
+
