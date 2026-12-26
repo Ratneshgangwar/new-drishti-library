@@ -1,3 +1,4 @@
+import PersonalDetailsEditor from "./PersonalDetailsEditor";
 import AadhaarDocuments from "./AadhaarDocuments";
 import ProfileAccounts from "../memberServices/ProfileAccounts";
 
@@ -2769,6 +2770,14 @@ export default function AdminDashboard() {
                         </div>
                       </div>
 
+                      <PersonalDetailsEditor key={student._id} student={student} save={async changes => {
+                        const {data} = await adminApi.patch("/admin/students/" + student._id + "/personal-details", changes, {
+                          headers: {Authorization: "Bearer " + getAdminToken()}
+                        });
+                        setSelectedStudent(current => current?.student?._id === student._id
+                          ? {...current, student: {...current.student, ...data.details}} : current);
+                        void loadStudents(search, statusFilter);
+                      }} />
                       <div className="admin-detail-grid">
                         <div>
                           <label>Full Name</label>
@@ -3009,3 +3018,4 @@ export default function AdminDashboard() {
     </main>
   );
 }
+
