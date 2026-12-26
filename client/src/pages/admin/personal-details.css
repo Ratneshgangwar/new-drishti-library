@@ -1,0 +1,11 @@
+.personal-edit-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.personal-edit-form label {display:grid;gap:.35rem;font-weight:600}
+.personal-edit-form input {box-sizing:border-box;min-width:0;width:100%;padding:.7rem;border:1px solid #bdb6c0;border-radius:.6rem;font:inherit}
+.personal-edit-actions {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.75rem;grid-column:1/-1}
+.personal-edit-actions button {min-height:44px;padding:.55rem 1rem;border-radius:.7rem;font:inherit}
+.personal-edit-form + .admin-detail-grid {display:none}
+@media (max-width: 640px) {
+  #root .admin-student-detail-content nav.student-detail-switcher {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.5rem;padding:.5rem;width:100%;box-sizing:border-box}
+  #root .admin-student-detail-content nav.student-detail-switcher button {display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:.5rem}
+  #root .admin-student-detail-content nav.student-detail-switcher button:last-child:nth-child(odd) {grid-column:1/-1}
+}
