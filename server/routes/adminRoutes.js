@@ -76,5 +76,11 @@ router.put("/students/:id/aadhaar/:side", authMiddleware, adminMiddleware,
 
 router.patch("/students/:id/personal-details", authMiddleware, adminMiddleware, require("../controllers/adminPersonalDetails"));
 
+router.put("/students/:id/photo", authMiddleware, adminMiddleware,
+  (req, res, next) => require("../middleware/uploadMiddleware").single("photo")(req, res, error => {
+    if (error) return res.status(400).json({message: "Choose a JPG, PNG or WebP image up to 5 MB."});
+    next();
+  }), require("../controllers/adminStudentPhoto"));
+
 module.exports = router;
 

@@ -1,3 +1,4 @@
+import AdminStudentPhoto from "./AdminStudentPhoto";
 import PersonalDetailsEditor from "./PersonalDetailsEditor";
 import AadhaarDocuments from "./AadhaarDocuments";
 import ProfileAccounts from "../memberServices/ProfileAccounts";
@@ -2944,6 +2945,18 @@ export default function AdminDashboard() {
                             </div>
                           )}
                         </div>
+
+                        <AdminStudentPhoto key={student._id} save={async file => {
+                          const data = new FormData();
+                          data.append("photo", file);
+                          const result = await adminApi.put("/admin/students/" + student._id + "/photo", data, {
+                            headers: { Authorization: "Bearer " + getAdminToken(), "Content-Type": "multipart/form-data" }
+                          });
+                          const photo = result.data.photo;
+                          setSelectedStudent(current => current?.student?._id === student._id
+                            ? {...current, student: {...current.student, photo}} : current);
+                          setStudents(current => current.map(row => row._id === student._id ? {...row, photo} : row));
+                        }} />
 
                         <AadhaarDocuments key={student._id} student={student}
                           onChange={patch=>setSelectedStudent(current=>{
