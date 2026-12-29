@@ -114,6 +114,8 @@ function StudentAttendance({ token }) {
       <DashboardLink />
       <LanguageSwitch />
       <h1>My Attendance</h1>
+      <div className="attendance-workspace">
+      <aside className="attendance-check-in">
       <section className="att-location-card"><h2>Check in from your seat</h2>
         <p>Your phone’s location is saved with this check-in. Allow precise location within 15 metres of the library.</p>
         <button type="button" disabled={busy} onClick={() => checkIn(true)}>Mark attendance with location</button>
@@ -126,6 +128,9 @@ function StudentAttendance({ token }) {
         <p>You can also scan the reception QR.</p>
       )}
       <p role="status">{message}</p>
+      </aside>
+      <section className="attendance-history" aria-label="Attendance history">
+      <div className="att-tools">
       <label>
         Month{" "}
         <input
@@ -135,6 +140,7 @@ function StudentAttendance({ token }) {
         />
       </label>
       <button type="button" disabled={!data && !error} onClick={() => refresh(v => v + 1)}>{!data && !error ? "Refreshing…" : "Refresh"}</button>
+      </div>
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
@@ -176,6 +182,8 @@ function StudentAttendance({ token }) {
           )}
         </>
       )}
+      </section>
+      </div>
     </main>
   );
 }
