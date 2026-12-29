@@ -91,6 +91,8 @@ async function report(month, studentId) {
           const cell = daily(day, eligible, keyed.get(key), closed.has(day), now);
           if (cell && !["Present","Closed"].includes(cell.status) && approved.get(key) === cell.shift)
             return {shift:cell.shift, status:"Leave"};
+          const mark = keyed.get(key);
+          if (mark && cell?.status === "Present") return {...cell, method: mark.method || (mark.manualBy ? "Staff" : "QR"), location: mark.location || null};
           return cell;
         }),
       };
@@ -185,6 +187,7 @@ async function mark(req, manual) {
           day,
           shift: cell.shift,
           at: now,
+          method: manual ? "Staff" : "QR",
           manualBy: manual ? req.user.id : undefined,
         },
       ],
