@@ -882,7 +882,6 @@ export default function Home({ page = "home" }) {
         <div className="nd-footer-bottom">
           <p>© {new Date().getFullYear()} New Drishti Library.</p>
           <div className="dh-footer-utility">
-            <Link to="/admin/login">Admin Login</Link>
             <Link to="/">Back to top ↑</Link>
           </div>
         </div>
