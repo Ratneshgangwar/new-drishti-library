@@ -263,3 +263,7 @@ main.att {
     transition: none;
   }
 }
+
+.att .att-location-card {max-width:38rem;display:grid;gap:.8rem;justify-items:start;margin:1rem 0;padding:clamp(1rem,4vw,1.6rem);border:1px solid #dfcdd6;border-radius:16px;background:#fff8fb;color:#222d45}
+.att .att-location-card :is(h2,p) {margin:0}
+.att .att-location-card button {min-height:44px;white-space:normal}
