@@ -1,4 +1,3 @@
-import ApproveFacePhoto from "./ApproveFacePhoto";
 import AdminStudentPhoto from "./AdminStudentPhoto";
 import PersonalDetailsEditor from "./PersonalDetailsEditor";
 import AadhaarDocuments from "./AadhaarDocuments";
@@ -2947,7 +2946,6 @@ export default function AdminDashboard() {
                           )}
                         </div>
 
-                        {photoUrl && <ApproveFacePhoto key={student._id + photoUrl} student={student} token={getAdminToken()} />}
                         <AdminStudentPhoto key={student._id} save={async file => {
                           const data = new FormData();
                           data.append("photo", file);
