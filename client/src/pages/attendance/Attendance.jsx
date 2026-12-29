@@ -1,3 +1,4 @@
+import FaceCheckIn from "./FaceCheckIn";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useState } from "react";
@@ -104,6 +105,7 @@ function StudentAttendance({ token }) {
       <DashboardLink />
       <LanguageSwitch />
       <h1>My Attendance</h1>
+      <FaceCheckIn onSaved={result => {setMonth(result.day.slice(0,7)); refresh(v => v+1);}} />
       {token ? (
         <button disabled={busy} onClick={checkIn}>
           Mark my attendance
@@ -431,3 +433,4 @@ export function AdminAttendance() {
     </section>
   );
 }
+
