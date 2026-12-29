@@ -34,18 +34,18 @@ export default function SeatOverview() {
     availability = count === 0 ? "Full for this timing" : count <= 5
       ? "Only " + count + (count === 1 ? " seat left" : " seats left")
       : count + " seats available";
-  } else if (error || rows) availability = "Seat availability unavailable";
+  } else if (error || rows) availability = "Live counts could not be loaded.";
   return <section className="seat-overview" aria-label="Fees and study timings">
     <div><h2>Monthly fees</h2>
       <dl>{plans.map(plan => <div key={plan.name}><dt>{plan.name}</dt><dd>{plan.price}<small> / month</small></dd></div>)}</dl>
-      <Link to="/pricing">Seat plans &amp; facilities →</Link>
+      <Link to="/pricing">Seat Availability &amp; fees →</Link>
     </div>
-    <div><h2>Study timings</h2>
+    <div><h2>Seat Availability</h2>
       <label htmlFor="seat-overview-time">Check seats for your timing</label>
       <select id="seat-overview-time" value={timing} onChange={e => setTiming(e.target.value)}>
         {shifts.map(([name,time])=><option key={time} value={time}>{name} · {time}</option>)}
       </select>
-      <p role="status" data-low={count > 0 && count <= 5}>{availability}</p>
+      <p role="status" data-low={count > 0 && count <= 5}><span data-nosnippet="">{availability}</span></p>
       {error && <button type="button" onClick={()=>setRefresh(n=>n+1)}>Retry</button>}
       <Link to="/shifts">View all timings →</Link>
     </div>
