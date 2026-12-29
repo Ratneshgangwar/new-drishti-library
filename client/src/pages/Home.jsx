@@ -44,7 +44,7 @@ const slides = [
 ];
 
 const navItems = [
-  ["home","Home"], ["pricing","Seats & fees"], ["shifts","Study timings"],
+  ["home","Home"], ["pricing","Seat Availability"], ["shifts","Study timings"],
   ["features","Facilities"], ["courses","Exam preparation"], ["motivation","Study motivation"],
   ["gallery","Gallery"], ["reviews","Library reviews"], ["about","About"],
   ["faq","FAQs"], ["contact","Contact"]
@@ -289,6 +289,11 @@ function StudentAccountLink({ children, ...props }) {
 }
 
 export default function Home({ page = "home" }) {
+  useEffect(() => {
+    if (page !== "pricing") return;
+    document.title = "Seat Availability | New Drishti Library";
+    return () => { document.title = "New Drishti Library"; };
+  }, [page]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
