@@ -1,0 +1,7 @@
+.att .face-check {display:grid;gap:.85rem;background:#fff9fc;color:#202c45;border:1px solid #ddcbd4;border-radius:18px;padding:clamp(1rem,4vw,1.65rem);margin:1rem 0;max-width:40rem}
+.att .face-check :is(h2,p) {margin:0}
+.att .face-check label {display:flex;gap:.7rem;align-items:baseline;line-height:1.45}
+.att .face-check input {width:1.1rem;flex:none}
+.att .face-check video:not([hidden]) {display:block;width:100%;max-height:48vh;object-fit:contain;background:#202c45;border-radius:12px;transform:scaleX(-1)}
+.att .face-check button {min-height:44px;margin:.2rem .6rem .2rem 0}
+.att .face-check output:empty {display:none}
