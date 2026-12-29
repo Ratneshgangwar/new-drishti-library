@@ -152,6 +152,7 @@ function StudentAttendance({ token }) {
                             (cells[i].manual
                               ? " · staff entry"
                               : " · " + clock(cells[i].at))}
+                          <CheckInLocation cell={cells[i]} />
                         </td>
                       </tr>
                     ),
@@ -163,6 +164,18 @@ function StudentAttendance({ token }) {
       )}
     </main>
   );
+}
+
+function mapUrl(location) {
+  return "https://www.google.com/maps?q=" + location.latitude + "," + location.longitude;
+}
+
+function CheckInLocation({cell}) {
+  if (cell.status !== "Present") return null;
+  const fix = cell.location;
+  return <small style={{display:"block"}}>{cell.method || (cell.manual ? "Staff" : "QR")} · {fix
+    ? <>{fix.distance} m from library · ±{fix.accuracy} m · <a href={mapUrl(fix)} target="_blank" rel="noreferrer">View on map</a></>
+    : "Location not recorded"}</small>;
 }
 
 function Reception({ close }) {
@@ -251,6 +264,20 @@ async function downloadReport(report, shift, month) {
     ];
     XLSX.utils.book_append_sheet(book, worksheet, timing);
   }
+  const details = [["Student ID", "Name", "Date (IST)", "Time (IST)", "Shift", "Method", "Latitude", "Longitude", "Distance (m)", "GPS accuracy (m)", "Location"]];
+  for (const row of report.rows) {
+    row.cells.forEach((cell, index) => {
+      if (cell?.status !== "Present" || (shift && shift !== cell.shift)) return;
+      const fix = cell.location;
+      details.push([row.studentId, row.name, report.days[index], cell.at ? clock(cell.at) : "", cell.shift,
+        cell.method || (cell.manual ? "Staff" : "QR"), fix?.latitude, fix?.longitude, fix?.distance, fix?.accuracy,
+        fix ? {t:"s", v:"View on map", l:{Target:mapUrl(fix)}} : "Location not recorded"]);
+    });
+  }
+  const detailSheet = XLSX.utils.aoa_to_sheet(details);
+  detailSheet["!autofilter"] = {ref: detailSheet["!ref"]};
+  detailSheet["!cols"] = [15,25,15,15,20,12,16,16,18,18,24].map(wch => ({wch}));
+  XLSX.utils.book_append_sheet(book, detailSheet, "Check-in details");
   XLSX.writeFile(book, "Drishti-attendance-" + month + ".xlsx");
 }
 
@@ -372,6 +399,7 @@ export function AdminAttendance() {
                         (cell.manual
                           ? " · staff entry"
                           : " · " + clock(cell.at))}
+                      <CheckInLocation cell={cell} />
                       {["Absent", "Pending"].includes(cell.status) && (
                         <button
                           disabled={busy}

@@ -20,6 +20,8 @@ const markSchema = new Schema({
   shift: { type: String, enum: shifts, required: true },
   at: { type: Date, required: true },
   manualBy: Schema.Types.ObjectId,
+  method: {type: String, enum: ["QR", "Face", "Staff"]},
+  location: {type: new Schema({latitude: Number, longitude: Number, accuracy: Number, distance: Number}, {_id: false})},
 });
 markSchema.index({ student: 1, day: 1 }, { unique: true });
 const Mark = mongoose.model("AttendanceMark", markSchema);
