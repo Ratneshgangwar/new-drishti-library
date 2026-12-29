@@ -7,13 +7,15 @@ const Student = require("../models/Student");
 const { Period, Mark, Gate, Closure, shifts } = require("./store");
 const { dateAt, bounds, shiftDay, monthDays, daily } = require("./calendar");
 const { Leave } = require("../memberServices/models");
+const face = require("./face");
+const scan = require("multer")({limits:{fileSize:512*1024, files:2, fields:2}}).fields([{name:"first",maxCount:1},{name:"last",maxCount:1}]);
 const router = express.Router();
 const problem = (code, message) => Object.assign(new Error(message), { code });
 const handle = (fn) => async (req, res) => {
   try {
     res.set("Cache-Control", "no-store").json(await fn(req));
   } catch (e) {
-    const code = [400, 403, 404, 409].includes(e.code) ? e.code : 500;
+    const code = [400, 403, 404, 409, 503].includes(e.code) ? e.code : 500;
     if (code === 500) console.error("Attendance:", e.message);
     res.status(code).json({
       message:
@@ -132,7 +134,7 @@ router.put(
     return { success: true };
   }),
 );
-async function mark(req, manual) {
+async function mark(req, manual, verifiedFace) {
   const id = manual ? req.body.student : req.user.id;
   if (!mongoose.isObjectIdOrHexString(id))
     throw problem(400, "Invalid student.");
@@ -140,7 +142,7 @@ async function mark(req, manual) {
   return mongoose.connection.transaction(async (session) => {
     const now = new Date();
     const student = await Student.findById(id)
-      .select("role seat accountStatus")
+      .select("role seat accountStatus photo")
       .session(session);
     if (!student || student.role !== "student")
       throw problem(404, "Student not found.");
@@ -169,6 +171,10 @@ async function mark(req, manual) {
       const [start, end] = bounds(day, current.shift);
       if (+now < start || +now >= end || cell.shift !== current.shift)
         throw problem(409, "Check in during your assigned shift.");
+    }
+    if (verifiedFace && student.photo?.publicId !== verifiedFace.key)
+      throw problem(409, "Profile photo changed. Start again.");
+    if (!manual && !verifiedFace) {
       const token = req.body.token;
       if (typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token))
         throw problem(400, "Scan the reception QR.");
@@ -187,7 +193,8 @@ async function mark(req, manual) {
           day,
           shift: cell.shift,
           at: now,
-          method: manual ? "Staff" : "QR",
+          method: manual ? "Staff" : verifiedFace ? "Face" : "QR",
+          location: verifiedFace?.location,
           manualBy: manual ? req.user.id : undefined,
         },
       ],
@@ -205,4 +212,11 @@ router.post(
   admin,
   handle((req) => mark(req, true)),
 );
+router.get("/face/approval/:id", admin, handle(face.approval));
+router.post("/face/approval/:id", admin, handle(face.approve));
+router.post("/face/start", handle(face.start));
+router.post("/face/finish", (req,res,next) => scan(req,res,error => error
+  ? res.status(400).json({message:"Capture two small camera images and retry."}) : next()),
+  handle(async req => mark(req, false, await face.verify(req))));
 module.exports = router;
+
