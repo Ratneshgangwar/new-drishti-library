@@ -379,3 +379,61 @@
 #root .admin-photo-editor label {display: grid; gap: .5rem}
 #root .admin-photo-editor input {width: 100%; min-width: 0}
 #root .admin-photo-editor button {justify-self: start}
+
+/* Shared portal surfaces use the administration navigation and action colours. */
+@media screen {
+  :root {
+    --portal-navigation: #fff1f6;
+    --paper-tint: #f7f3f7;
+    --paper-panel: #fffcfe;
+    --library-muted: #525c70;
+    --portal-width: 78rem;
+  }
+  #root :is(.nd-library-page,.dashboard-page,.profile-page,.admin-dashboard-page,.admin-main,.register-form-side,.auth-form-side) {
+    background-color: var(--library-canvas);
+    color: var(--library-ink);
+  }
+  #root :is(.nd-section-label,.admin-page-label,.profile-student-id) {color:var(--library-deep)}
+  #root :is(.community-board,.eh,.ms,.att,.du,.feedback-card,.dashboard-card,.review-tile,.profile-section,.admin-panel) {
+    --ink:var(--library-ink); --rim:var(--library-line); --wash:var(--paper-tint);
+    background-color:var(--paper-panel); border-color:var(--library-line);
+  }
+  #root :is(.att,.att-reception) {--att-primary:var(--library-primary);--att-primary-dark:var(--library-deep);--att-soft:var(--paper-tint)}
+  #root .att tbody tr:nth-child(even) {background:var(--paper-tint)}
+  #root :is(.auth-visual,.register-visual) {background-color:var(--portal-navigation)}
+  #root .att .att-location-card {margin:0;background:var(--portal-navigation);border-color:var(--library-line)}
+  #root .attendance-history {min-width:0}
+  #root .attendance-history .att-tools {align-items:end}
+  #root .attendance-history .att-tools label {flex:0 1 14rem}
+  #root .attendance-history td small {margin-top:.3rem;line-height:1.45;color:var(--library-muted)}
+  #root .attendance-history td a {color:var(--library-deep);text-underline-offset:.15em}
+  /* Native picker keeps its filename, input label and keyboard interaction. */
+  #root :is(.admin-main,.admin-student-modal,.admin-document-detail-card,.admin-aadhaar-management,.community-form,.qr-file-label,.ms,.du) input[type=file] {
+    box-sizing:border-box;max-width:100%;width:100%;min-width:0;height:auto;
+    padding:.25rem;border:1px solid var(--library-line);border-radius:.65rem;
+    background:var(--paper-panel);color:var(--library-ink);font:inherit;text-overflow:ellipsis;
+  }
+  #root input[type=file]::file-selector-button,
+  #root :is(.community-form,.admin-aadhaar-management) input[type=file]::file-selector-button {
+    box-sizing:border-box;min-height:40px;margin-inline-end:.7rem;padding:.45rem .9rem;
+    font:inherit;font-weight:650;line-height:1.25;border:1px solid #d6b7c8;
+    border-radius:.45rem;background:var(--portal-navigation);color:var(--library-deep);cursor:pointer;
+  }
+  #root input[type=file]:enabled:hover::file-selector-button {background:#f5dbea;color:var(--library-ink)}
+  #root input[type=file]:focus-visible {outline:2px solid var(--library-primary);outline-offset:2px}
+  #root input[type=file]:disabled::file-selector-button {opacity:.6;cursor:default}
+}
+@media screen and (min-width: 960px) {
+  #root .nd-library-page .nd-section-container,
+  #root .dashboard-page .dashboard-content,
+  #root main.att {
+    box-sizing:border-box;width:min(calc(100% - 4rem),var(--portal-width));margin-inline:auto;
+  }
+  #root .admin-main .admin-content {box-sizing:border-box;max-width:calc(var(--portal-width) + 4rem);padding-inline:clamp(1.5rem,3vw,3rem)}
+  #root .admin-content > .att {width:100%;max-width:none}
+  #root .attendance-workspace {display:grid;grid-template-columns:minmax(16rem,.8fr) minmax(0,1.55fr);gap:clamp(1.5rem,3vw,3rem);align-items:start}
+  #root .attendance-history .att-tools {margin-block:0 1rem}
+  #root .attendance-history table {margin-top:.9rem}
+  #root .attendance-check-in .att-location-card h2 {font-size:clamp(1.25rem,1.7vw,1.65rem)}
+  #root .attendance-check-in > p {font-size:.92rem}
+}
