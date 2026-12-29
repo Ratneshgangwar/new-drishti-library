@@ -7,8 +7,7 @@ const Student = require("../models/Student");
 const { Period, Mark, Gate, Closure, shifts } = require("./store");
 const { dateAt, bounds, shiftDay, monthDays, daily } = require("./calendar");
 const { Leave } = require("../memberServices/models");
-const face = require("./face");
-const scan = require("multer")({limits:{fileSize:512*1024, files:2, fields:2}}).fields([{name:"first",maxCount:1},{name:"last",maxCount:1}]);
+const {checkLocation} = require("./location");
 const router = express.Router();
 const problem = (code, message) => Object.assign(new Error(message), { code });
 const handle = (fn) => async (req, res) => {
@@ -134,7 +133,8 @@ router.put(
     return { success: true };
   }),
 );
-async function mark(req, manual, verifiedFace) {
+async function mark(req, method) {
+  const manual = method === "Staff";
   const id = manual ? req.body.student : req.user.id;
   if (!mongoose.isObjectIdOrHexString(id))
     throw problem(400, "Invalid student.");
@@ -142,7 +142,7 @@ async function mark(req, manual, verifiedFace) {
   return mongoose.connection.transaction(async (session) => {
     const now = new Date();
     const student = await Student.findById(id)
-      .select("role seat accountStatus photo")
+      .select("role seat accountStatus")
       .session(session);
     if (!student || student.role !== "student")
       throw problem(404, "Student not found.");
@@ -172,9 +172,7 @@ async function mark(req, manual, verifiedFace) {
       if (+now < start || +now >= end || cell.shift !== current.shift)
         throw problem(409, "Check in during your assigned shift.");
     }
-    if (verifiedFace && student.photo?.publicId !== verifiedFace.key)
-      throw problem(409, "Profile photo changed. Start again.");
-    if (!manual && !verifiedFace) {
+    if (method === "QR") {
       const token = req.body.token;
       if (typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token))
         throw problem(400, "Scan the reception QR.");
@@ -193,8 +191,8 @@ async function mark(req, manual, verifiedFace) {
           day,
           shift: cell.shift,
           at: now,
-          method: manual ? "Staff" : verifiedFace ? "Face" : "QR",
-          location: verifiedFace?.location,
+          method,
+          location: method === "Location" ? checkLocation(req.body?.location, +now) : undefined,
           manualBy: manual ? req.user.id : undefined,
         },
       ],
@@ -205,18 +203,13 @@ async function mark(req, manual, verifiedFace) {
 }
 router.post(
   "/check-in",
-  handle((req) => mark(req, false)),
+  handle((req) => mark(req, "QR")),
 );
 router.post(
   "/manual",
   admin,
-  handle((req) => mark(req, true)),
+  handle((req) => mark(req, "Staff")),
 );
-router.get("/face/approval/:id", admin, handle(face.approval));
-router.post("/face/approval/:id", admin, handle(face.approve));
-router.post("/face/start", handle(face.start));
-router.post("/face/finish", (req,res,next) => scan(req,res,error => error
-  ? res.status(400).json({message:"Capture two small camera images and retry."}) : next()),
-  handle(async req => mark(req, false, await face.verify(req))));
+router.post("/location", handle(req => mark(req, "Location")));
 module.exports = router;
 
