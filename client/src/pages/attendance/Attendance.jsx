@@ -1,4 +1,3 @@
-import FaceCheckIn from "./FaceCheckIn";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useState } from "react";
@@ -78,12 +77,22 @@ function StudentAttendance({ token }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const cells = data?.rows[0]?.cells || [];
-  async function checkIn() {
+  async function checkIn(useLocationFix) {
     setBusy(true);
     try {
-      const { data: result } = await api.post("/attendance/check-in", {
-        token,
-      });
+      let result;
+      if (useLocationFix) {
+        setMessage("Getting your current location…");
+        if (!navigator.geolocation) throw new Error("Location unavailable. Open this page in your phone browser or use the reception QR.");
+        const fix = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve,
+          err => reject(new Error(err.code === 1 ? "Allow precise location in your browser settings and retry." : "Could not get a fresh location. Please retry.")),
+          {enableHighAccuracy:true, maximumAge:0, timeout:20000}));
+        const {latitude, longitude, accuracy} = fix.coords;
+        setMessage("Checking distance from the library…");
+        result = (await api.post("/attendance/location", {location:{latitude, longitude, accuracy, timestamp:fix.timestamp}})).data;
+      } else {
+        result = (await api.post("/attendance/check-in", {token})).data;
+      }
       setMessage(
         (result.already ? "Already present" : "Attendance saved") +
           " · " +
@@ -95,7 +104,7 @@ function StudentAttendance({ token }) {
       setMonth(result.day.slice(0, 7));
       refresh((v) => v + 1);
     } catch (e) {
-      setMessage(errorText(e));
+      setMessage(e.response?.data?.message || e.message || errorText(e));
     } finally {
       setBusy(false);
     }
@@ -105,13 +114,16 @@ function StudentAttendance({ token }) {
       <DashboardLink />
       <LanguageSwitch />
       <h1>My Attendance</h1>
-      <FaceCheckIn onSaved={result => {setMonth(result.day.slice(0,7)); refresh(v => v+1);}} />
+      <section className="att-location-card"><h2>Check in from your seat</h2>
+        <p>Your phone’s location is saved with this check-in. Allow precise location within 15 metres of the library.</p>
+        <button type="button" disabled={busy} onClick={() => checkIn(true)}>Mark attendance with location</button>
+      </section>
       {token ? (
-        <button disabled={busy} onClick={checkIn}>
+        <button disabled={busy} onClick={() => checkIn(false)}>
           Mark my attendance
         </button>
       ) : (
-        <p>Scan the QR shown at reception to check in.</p>
+        <p>You can also scan the reception QR.</p>
       )}
       <p role="status">{message}</p>
       <label>
