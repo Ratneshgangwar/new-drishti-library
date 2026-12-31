@@ -437,3 +437,32 @@
   #root .attendance-check-in .att-location-card h2 {font-size:clamp(1.25rem,1.7vw,1.65rem)}
   #root .attendance-check-in > p {font-size:.92rem}
 }
+
+@media screen {
+  #root .admin-document-detail-grid > form.admin-photo-editor {display:flex;flex-direction:column;align-items:stretch;gap:.7rem}
+  #root .admin-photo-editor label {font-weight:700}
+  #root .admin-photo-editor button[type=submit], #root .an-panel .an-publish-action button {
+    min-height:44px;padding:.65rem 1.2rem;border:1px solid transparent;border-radius:10px;
+    background:var(--library-primary);color:white;font:inherit;font-weight:700;cursor:pointer;
+  }
+  #root .admin-photo-editor button[type=submit] {margin-top:auto;width:100%}
+  #root .admin-photo-editor button:disabled {background:#eadfe6;color:#584654;cursor:default}
+  #root .admin-photo-editor [role=status]:empty {display:none}
+  #root .exam-admin-sections,#root .an-panel {display:grid;gap:1rem}
+  #root .exam-admin-sections > section,#root .an-panel .an-section {min-width:0;background:#fff;border:1px solid var(--library-line);border-radius:14px;padding:clamp(.85rem,2vw,1.35rem);margin:0}
+  #root .exam-admin-sections :is(h3,summary),#root .an-panel :is(h3,summary) {color:var(--library-ink);font-weight:700;line-height:1.4}
+  #root .exam-admin-sections h3,#root .an-panel h3 {margin:0 0 .65rem}
+  #root .exam-admin-sections .eh-roster-tools {background:var(--paper-tint);border-radius:10px;gap:.75rem}
+  #root .exam-admin-sections .eh-roster > article,#root .an-panel .an-row {background:#fffbfd;border:1px solid var(--library-line);border-radius:10px;padding:.85rem;margin-top:.7rem}
+  #root .an-panel form.an-form {display:grid;grid-template-columns:1fr;background:transparent;border:0;padding:0;gap:1rem;margin-top:1rem}
+  #root .an-form fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;min-width:0;margin:0;padding:1rem;border:1px solid var(--library-line);border-radius:12px}
+  #root .an-form legend {padding:0 .4rem;color:var(--library-deep);font-weight:700}
+  #root .an-form .an-wide {grid-column:1/-1}
+  #root .an-publish-action {display:flex;justify-content:flex-end}
+  #root .dh-footer-utility {display:flex;align-items:center;flex-wrap:wrap;gap:.85rem}
+  #root .nd-footer .dh-footer-utility a.footer-admin-login {display:inline-flex;align-items:center;min-height:42px;padding:0 .95rem;border-radius:9px;background:#fff1f6;color:#702044;font-weight:700}
+}
+@media screen and (max-width:600px) {
+  #root .an-form fieldset {grid-template-columns:minmax(0,1fr)}
+  #root .an-publish-action button {width:100%}
+}

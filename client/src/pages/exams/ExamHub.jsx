@@ -181,9 +181,10 @@ function ExamDetail({ exam, today, save, busy, revision }) {
 function AdminPanel({ data, save, busy, onViewStudent, revision }) {
   return (
     <>
-      <CentreReview revision={revision} />
+      <div className="exam-admin-sections">
+      <section className="exam-admin-group"><CentreReview revision={revision} /></section>
       <Suspense fallback={<p>Loading exam roster…</p>}><ExamRoster students={data.students||[]} onViewStudent={onViewStudent} save={save} busy={busy}/></Suspense>
-      <h3>Bus and route questions</h3>
+      <section className="exam-admin-group"><h3>Bus and route questions ({data.questions.length})</h3>
       {!data.questions.length && <p>No questions yet.</p>}
       {data.questions.map((q) => (
         <article key={q.id}>
@@ -231,6 +232,8 @@ function AdminPanel({ data, save, busy, onViewStudent, revision }) {
           )}
         </article>
       ))}
+      </section>
+      </div>
     </>
   );
 }
