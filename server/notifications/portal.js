@@ -7,14 +7,14 @@ const auth = require("../middleware/authMiddleware");
 const { keys, validSubscription } = require("../updates/reminders");
 const { Device } = require("../updates/models");
 const events = require("./events");
-const Phones = mongoose.model("PortalAlertPhone", new mongoose.Schema({ deliveryReady: Boolean, 
+const Phones = mongoose.model("PortalAlertPhone", new mongoose.Schema({ deliveryReady: Boolean, attendanceReminder: String, 
   endpoint:{type:String,unique:true},keys:{auth:String,p256dh:String},
   owner:{type:mongoose.Schema.Types.ObjectId,index:true,required:true},role:String
 }));
-async function send(phone, vapid, payload) {
+async function send(phone, vapid, payload, ttl = 3600) {
   try {
     await webpush.sendNotification({endpoint:phone.endpoint,keys:phone.keys},JSON.stringify(payload),{
-      TTL:3600,urgency:"high",timeout:8000,
+      TTL:ttl,urgency:"high",timeout:8000,
       vapidDetails:{subject:"https://newdrishtilibrary.live",publicKey:vapid.publicKey,privateKey:vapid.privateKey}
     });
   } catch(e) {
@@ -92,4 +92,5 @@ function observe(req,res,next){
   res.sendStatus=function(code){this.statusCode=code;queue({});return sendStatus.call(this,code);};
   next();
 }
-module.exports={router,observe};
+module.exports={router,observe,Phones,send};
+
