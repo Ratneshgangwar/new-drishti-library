@@ -133,13 +133,13 @@ router.put(
     return { success: true };
   }),
 );
-async function mark(req, method) {
+async function mark(req, method, existingSession) {
   const manual = method === "Staff";
   const id = manual ? req.body.student : req.user.id;
   if (!mongoose.isObjectIdOrHexString(id))
     throw problem(400, "Invalid student.");
   if (manual && !validDay(req.body.day)) throw problem(400, "Invalid date.");
-  return mongoose.connection.transaction(async (session) => {
+  const write = async (session) => {
     const now = new Date();
     const student = await Student.findById(id)
       .select("role seat accountStatus")
@@ -199,7 +199,8 @@ async function mark(req, method) {
       { session },
     );
     return { day, shift: cell.shift, at: now };
-  });
+  };
+  return existingSession ? write(existingSession) : mongoose.connection.transaction(write);
 }
 router.post(
   "/check-in",
@@ -211,5 +212,20 @@ router.post(
   handle((req) => mark(req, "Staff")),
 );
 router.post("/location", handle(req => mark(req, "Location")));
+const {today, Help, requestHelp} = require("./today");
+router.get("/today", handle(req => today(req.user.id)));
+router.post("/help", handle(requestHelp));
+router.get("/help", admin, handle(() => Help.find({resolved:false}).sort({createdAt:1}).lean()));
+router.post("/help/resolve", admin, handle(async req => {
+  if (typeof req.body.id !== "string" || typeof req.body.present !== "boolean")
+    throw problem(400, "Choose a request and an action.");
+  return mongoose.connection.transaction(async session => {
+    const item = await Help.findOneAndUpdate({_id:req.body.id,resolved:false},{$set:{resolved:true}},{session}).lean();
+    if (!item) throw problem(409, "This request is already closed or unavailable.");
+    if (req.body.present) await mark({user:req.user, body:{student:item.student,day:item.day,shift:item.shift}}, "Staff", session);
+    return {success:true};
+  });
+}));
 module.exports = router;
+
 
