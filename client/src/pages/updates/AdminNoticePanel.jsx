@@ -15,13 +15,13 @@ function PublishForm({shifts,busy,act}) {
   }
   return <details className="an-section"><summary>Publish a notice or offer</summary>
     <form onSubmit={publish} className="an-form">
-      <label>Type<select name="kind"><option>Notice</option><option>Offer</option></select></label>
+      <fieldset><legend>Audience &amp; type</legend><label>Type<select name="kind"><option>Notice</option><option>Offer</option></select></label>
       <label>Who can see it?<select name="audience">{["Public","Students",...shifts].map(x=><option key={x}>{x}</option>)}</select></label>
-      <label className="an-wide">Title<input required name="title" maxLength={100}/></label>
+      </fieldset><fieldset><legend>Notice content</legend><label className="an-wide">Title<input required name="title" maxLength={100}/></label>
       <label className="an-wide">Message<textarea required name="message" maxLength={600} rows={3}/></label>
-      <label>From (IST)<input required name="from" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
+      </fieldset><fieldset><legend>Display dates</legend><label>From (IST)<input required name="from" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
       <label>Through (IST)<input required name="through" type="date" min={from || undefined}/></label>
-      <div className="an-wide"><button disabled={busy}>Publish</button></div>
+      </fieldset><div className="an-wide an-publish-action"><button disabled={busy}>Publish to board</button></div>
     </form>
   </details>;
 }
