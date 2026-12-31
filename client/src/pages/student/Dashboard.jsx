@@ -1,3 +1,4 @@
+import {TodayAttendance} from "../attendance/AttendanceStatus";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import StudentTabs from "./StudentTabs";
 
@@ -373,6 +374,7 @@ export default function Dashboard() {
       ================================================= */}
 
       <main className="dashboard-content">
+        <TodayAttendance />
         <section className="welcome-section">
           <div>
             <p className="small-label">Welcome back</p>
@@ -690,3 +692,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
