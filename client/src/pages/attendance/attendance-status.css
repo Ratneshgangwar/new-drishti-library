@@ -1,0 +1,5 @@
+#root .today-attendance {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:clamp(1rem,3vw,1.65rem);margin-bottom:1rem;border:1px solid var(--library-line);border-radius:16px;background:var(--paper-panel);color:var(--library-ink)}
+.today-attendance h2 {font-size:clamp(1.15rem,2vw,1.5rem);margin:.35rem 0}
+.today-attendance small {color:var(--library-deep);font-weight:700}
+.today-attendance button,.attendance-assist button {min-height:44px;padding:.55rem 1rem;border:0;border-radius:.6rem;background:var(--library-primary);color:white;cursor:pointer}
+.attendance-assist {padding:.8rem 0}.attendance-assist article {border-top:1px solid var(--library-line);padding:.75rem 0}.attendance-assist button {margin:.25rem}.attendance-assist summary {cursor:pointer;font-weight:700}

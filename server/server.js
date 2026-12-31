@@ -147,6 +147,7 @@ async function startServer() {
   await Promise.all(
     Object.values(require("./updates/models")).map((model) => model.init()),
   );
+  require("./attendance/today").startReminders();
   console.log("Attendance initialized");
 
   app.listen(PORT, () => {
@@ -161,3 +162,4 @@ startServer().catch((error) => {
   console.error("Server startup failed:", error.message);
   process.exit(1);
 });
+

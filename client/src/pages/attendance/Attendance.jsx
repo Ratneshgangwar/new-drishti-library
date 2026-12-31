@@ -1,3 +1,5 @@
+import {AttendanceHelp, AdminHelp} from "./AttendanceStatus";
+import {locationCheckIn} from "./locationCheckIn";
 import { LanguageSwitch } from "../../language/LanguageBar";
 import DashboardLink from "../../components/DashboardLink";
 import { useEffect, useState } from "react";
@@ -76,25 +78,21 @@ function StudentAttendance({ token }) {
   const { data, error } = useReport(month, false, revision);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed,setFailed] = useState("");
   const cells = data?.rows[0]?.cells || [];
   async function checkIn(useLocationFix) {
     setBusy(true);
+    setFailed("");
     try {
       let result;
       if (useLocationFix) {
         setMessage("Getting your current location…");
-        if (!navigator.geolocation) throw new Error("Location unavailable. Open this page in your phone browser or use the reception QR.");
-        const fix = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve,
-          err => reject(new Error(err.code === 1 ? "Allow precise location in your browser settings and retry." : "Could not get a fresh location. Please retry.")),
-          {enableHighAccuracy:true, maximumAge:0, timeout:20000}));
-        const {latitude, longitude, accuracy} = fix.coords;
-        setMessage("Checking distance from the library…");
-        result = (await api.post("/attendance/location", {location:{latitude, longitude, accuracy, timestamp:fix.timestamp}})).data;
+        result = await locationCheckIn();
       } else {
         result = (await api.post("/attendance/check-in", {token})).data;
       }
       setMessage(
-        (result.already ? "Already present" : "Attendance saved") +
+        "Your attendance has been marked for today." +
           " · " +
           result.day +
           " · " +
@@ -104,7 +102,9 @@ function StudentAttendance({ token }) {
       setMonth(result.day.slice(0, 7));
       refresh((v) => v + 1);
     } catch (e) {
-      setMessage(e.response?.data?.message || e.message || errorText(e));
+      const reason=e.response?.data?.message || e.message || errorText(e);
+      setMessage(reason);
+      setFailed(reason);
     } finally {
       setBusy(false);
     }
@@ -128,6 +128,7 @@ function StudentAttendance({ token }) {
         <p>You can also scan the reception QR.</p>
       )}
       <p role="status">{message}</p>
+      {failed && <AttendanceHelp reason={failed} />}
       </aside>
       <section className="attendance-history" aria-label="Attendance history">
       <div className="att-tools">
@@ -341,6 +342,7 @@ export function AdminAttendance() {
   return (
     <section className="att">
       <h2>Daily attendance</h2>
+      <AdminHelp revision={revision} onRefresh={() => refresh(v=>v+1)} />
       <button onClick={() => show(true)}>Show reception QR</button>
       <div className="att-tools">
         <label>
@@ -453,4 +455,5 @@ export function AdminAttendance() {
     </section>
   );
 }
+
 
