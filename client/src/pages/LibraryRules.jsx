@@ -40,7 +40,15 @@ export default function LibraryRules() {
     <div className="nd-section-container">
       <h2 id="library-rules-title">Library rules</h2>
       <p>All students at New Drishti Library, Bisalpur must follow these rules to keep the hall quiet and ready for study.</p>
-      <ol>{rules.map(([heading, message]) => <li key={heading}><h3>{heading}</h3><p>{message}</p></li>)}</ol>
+      <ol role="list">
+        {rules.map(([heading, message], index) => (
+          <li key={heading}>
+            <span className="nd-rule-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <h3>{heading}</h3>
+            <p>{message}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>;
 }
