@@ -17,6 +17,9 @@ async function events(route, req, data, code) {
     return toAdmin(name + " " + action, panel);
   }
   switch (route) {
+    case "POST /attendance/help":
+      if (data.changed) return named("requested help with attendance.", "attendance");
+      break;
     case "POST /member-services/upi/:id/report":
       if (data.changed) return toAdmin(data.name+" ("+data.libraryId+") reported a UPI payment of ₹"+(data.amountPaise/100).toLocaleString("en-IN")+". Pending bank verification.","fees");
       break;
@@ -91,3 +94,4 @@ async function events(route, req, data, code) {
   }
 }
 module.exports = events;
+
