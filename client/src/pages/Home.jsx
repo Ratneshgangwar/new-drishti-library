@@ -1,3 +1,4 @@
+import LibraryRules from "./LibraryRules";
 import { LanguageSwitch } from "../language/LanguageBar";
 import Community from "./community/Community";
 import { Reviews } from "./feedback/Feedback";
@@ -268,6 +269,7 @@ function Logo({ onClick }) {
       <span className="nd-logo-text">
         <strong>New Drishti</strong>
         <small>LIBRARY</small>
+        <span className="nd-brand-tagline">Where Dreams Meet Dedication.</span>
       </span>
     </Link>
   );
@@ -851,7 +853,7 @@ export default function Home({ page = "home" }) {
             </div>
           </div>
         </section>)}
-        {page === "home" && <><div id="community-boards"><Community preview /></div><Reviews preview /></>}
+        {page === "home" && <><LibraryRules /><div id="community-boards"><Community preview /></div><Reviews preview /></>}
       {["lost","doubts","papers"].includes(page) && <section className="board-directory">
           <Link to="/#community-boards">← Community boards</Link>
           <Community only={page} />
