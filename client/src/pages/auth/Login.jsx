@@ -154,7 +154,7 @@ export default function Login() {
 
               <div>
                 <h1>New Drishti Library</h1>
-                <p>Smart Library Management System</p>
+                <p>Where Dreams Meet Dedication.</p>
               </div>
             </div>
 
