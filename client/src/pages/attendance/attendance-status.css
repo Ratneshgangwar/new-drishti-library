@@ -3,3 +3,23 @@
 .today-attendance small {color:var(--library-deep);font-weight:700}
 .today-attendance button,.attendance-assist button {min-height:44px;padding:.55rem 1rem;border:0;border-radius:.6rem;background:var(--library-primary);color:white;cursor:pointer}
 .attendance-assist {padding:.8rem 0}.attendance-assist article {border-top:1px solid var(--library-line);padding:.75rem 0}.attendance-assist button {margin:.25rem}.attendance-assist summary {cursor:pointer;font-weight:700}
+
+/* Keep the action and its live reply on separate rows, even in a narrow sidebar. */
+#root div.attendance-assist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+  min-width: 0;
+}
+#root div.attendance-assist > button,
+#root div.attendance-assist > [role="status"] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#root div.attendance-assist > button { justify-self: start; height: auto; }
+#root div.attendance-assist > [role="status"]:empty { display: none; }
